@@ -86,10 +86,9 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
         <div className="sheet-header">
           <div>
             <span className="sheet-kicker kalshi-kicker">
-              <TrendingUp size={13} /> {market.ticker} · LMSR LIVE MARKET
+              <TrendingUp size={13} /> {market.ticker}
             </span>
             <h3 id="trade-title">{market.question}</h3>
-            <p className="sheet-sub">{market.lineDetail}</p>
           </div>
           <button type="button" className="icon-close-btn" onClick={onClose} aria-label="Close">
             <X size={18} />
@@ -104,7 +103,7 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
               className={`mode-tab ${action === 'buy' ? 'active' : ''}`}
               onClick={() => setAction('buy')}
             >
-              Buy Contracts
+              Buy
             </button>
             <button
               type="button"
@@ -112,7 +111,7 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
               onClick={() => setAction('sell')}
               disabled={pos.yesShares <= 0.01 && pos.noShares <= 0.01}
             >
-              Sell Position
+              Sell
             </button>
           </div>
 
@@ -139,9 +138,9 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
           {action === 'buy' ? (
             <>
               <div className="stake-header">
-                <label htmlFor="stake-input">Wager ({mode.unitPlural})</label>
+                <label htmlFor="stake-input">Wager</label>
                 <span className="mono balance-chip">
-                  Available: {formatWager(player.balance, wagerMode)}
+                  Bal: {formatWager(player.balance, wagerMode)}
                 </span>
               </div>
 
@@ -154,7 +153,7 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
                     onClick={() => setStake(amt)}
                     disabled={amt > player.balance + 0.001}
                   >
-                    {formatWager(amt, wagerMode, true)}
+                    {wagerMode === 'cash' ? `$${amt}` : amt}
                   </button>
                 ))}
               </div>
@@ -171,28 +170,25 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
               />
 
               {buyPreview && (
-                <div className="trade-summary-card">
-                  <div className="summary-row">
-                    <span>Contracts received</span>
-                    <strong className="mono">{buyPreview.shares.toFixed(2)} shares</strong>
+                <div className="trade-glance-grid">
+                  <div className="trade-glance-cell payout">
+                    <span>If {side} wins</span>
+                    <strong className="mono">
+                      {formatWager(buyPreview.maxPayout, wagerMode)}
+                    </strong>
+                    <small className="mono">
+                      +{formatWager(buyPreview.potentialProfit, wagerMode, true)} profit
+                    </small>
                   </div>
-                  <div className="summary-row">
-                    <span>Avg fill price</span>
-                    <strong className="mono">{probToCents(buyPreview.avgPrice)}¢</strong>
-                  </div>
-                  <div className="summary-row">
-                    <span>Live market move (YES)</span>
+                  <div className="trade-glance-cell">
+                    <span>YES odds move</span>
                     <strong className="mono move-highlight">
-                      {probToCents(buyPreview.probBefore)}% <ArrowRight size={12} />{' '}
+                      {probToCents(buyPreview.probBefore)}% <ArrowRight size={13} />{' '}
                       {probToCents(buyPreview.probAfter)}%
                     </strong>
-                  </div>
-                  <div className="summary-row payout-row">
-                    <span>Payout if {side} wins</span>
-                    <strong className="mono">
-                      {formatWager(buyPreview.maxPayout, wagerMode)} (+
-                      {formatWager(buyPreview.potentialProfit, wagerMode, true)})
-                    </strong>
+                    <small className="mono">
+                      {buyPreview.shares.toFixed(1)} shares · {probToCents(buyPreview.avgPrice)}¢
+                    </small>
                   </div>
                 </div>
               )}
@@ -202,14 +198,14 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
                 className={`btn big full-width ${side === 'YES' ? 'kalshi' : 'kalshi-no'}`}
                 disabled={!canBuy}
               >
-                Buy {side} for {formatWager(stake, wagerMode)}
+                Buy {side} · {formatWager(stake, wagerMode)}
               </button>
             </>
           ) : (
             <>
               <div className="stake-header">
-                <label>Sell {side} shares</label>
-                <span className="mono balance-chip">You hold: {ownedShares.toFixed(2)} shares</span>
+                <label>Sell {side}</label>
+                <span className="mono balance-chip">{ownedShares.toFixed(1)} shares</span>
               </div>
               <div className="quick-stake-row">
                 {[25, 50, 75, 100].map((pct) => (
@@ -223,13 +219,13 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
                   </button>
                 ))}
               </div>
-              <div className="trade-summary-card">
-                <div className="summary-row">
-                  <span>Shares to sell</span>
-                  <strong className="mono">{sellShares.toFixed(2)}</strong>
+              <div className="trade-glance-grid">
+                <div className="trade-glance-cell">
+                  <span>Selling</span>
+                  <strong className="mono">{sellShares.toFixed(1)} shares</strong>
                 </div>
-                <div className="summary-row payout-row">
-                  <span>Instant AMM payout</span>
+                <div className="trade-glance-cell payout">
+                  <span>You get</span>
                   <strong className="mono">{formatWager(sellProceeds, wagerMode)}</strong>
                 </div>
               </div>
@@ -238,7 +234,7 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
                 className="btn big full-width kalshi-dark"
                 disabled={!canSell}
               >
-                Sell {sellShares.toFixed(2)} {side} Shares
+                Sell {side} · {formatWager(sellProceeds, wagerMode)}
               </button>
             </>
           )}

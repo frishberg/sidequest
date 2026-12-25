@@ -431,6 +431,49 @@ body.theme-palshi {
   color: #991b1b;
 }
 
+.trade-glance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.trade-glance-cell {
+  background: #f5fbf8;
+  border: 1px solid #d5e5dc;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.trade-glance-cell.payout {
+  background: #ebfff5;
+  border-color: #86efac;
+}
+
+.trade-glance-cell span {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #4b695b;
+}
+
+.trade-glance-cell strong {
+  font-size: 18px;
+  line-height: 1.2;
+  color: #0b2419;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.trade-glance-cell small {
+  font-size: 11px;
+  color: #4b695b;
+}
+
 .ios-dock.dock-kalshi {
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.94);
