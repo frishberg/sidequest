@@ -8,7 +8,7 @@ import {
   Vote,
   Sparkles,
   Trophy,
-  Eye,
+  ChevronDown,
   Activity,
   X,
   Users,
@@ -48,6 +48,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
   onToast,
 }) => {
   const [viewerId, setViewerId] = useState<string>(night.players[0]?.id || '');
+  const [viewerMenuOpen, setViewerMenuOpen] = useState(false);
   const [floorTab, setFloorTab] = useState<'markets' | 'tape' | 'portfolio'>('markets');
   const [selectedMarketId, setSelectedMarketId] = useState<string | null>(null);
   const [tradeTarget, setTradeTarget] = useState<{
@@ -432,54 +433,25 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
         </div>
       </header>
 
-      {/* Player Perspective Switcher (Critical for Hidden-Subject Privacy!) */}
-      <div className="viewer-bar">
-        <div className="wrap viewer-bar-inner">
-          <div className="viewer-label">
-            <Eye size={14} />
-            <span>VIEWING AS</span>
-          </div>
-          <div className="viewer-pills">
-            {night.players.map((pl) => (
-              <button
-                key={pl.id}
-                type="button"
-                className={`viewer-pill ${pl.id === viewer.id ? 'active' : ''}`}
-                onClick={() => setViewerId(pl.id)}
-                data-testid={`switch-player-${pl.name.toLowerCase()}`}
-              >
-                <span className="avatar-dot" style={{ background: pl.color }}>
-                  {pl.initials}
-                </span>
-                <span>{pl.name}</span>
-              </button>
-            ))}
-          </div>
-          <div className="viewer-balance mono">
-            {formatWager(viewer.balance, night.wagerMode)}
-          </div>
-        </div>
-      </div>
-
       {/* Night Hero Banner */}
       <section className="palshi-hero">
         <div className="wrap palshi-hero-inner">
-          <div>
+          <div style={{ width: '100%' }}>
             <div className="palshi-badges">
               <span className="k-live-pill">
                 <span className="k-dot" />
                 <span>
                   {night.phase === 'propose' && 'PHASE 1: PROPOSALS'}
                   {night.phase === 'vote' && 'PHASE 2: VOTING'}
-                  {night.phase === 'live' && 'LIVE EXCHANGE FLOOR'}
-                  {night.phase === 'closed' && 'CLOSING BELL REVEAL'}
+                  {night.phase === 'live' && 'LIVE FLOOR'}
+                  {night.phase === 'closed' && 'REVEALED'}
                 </span>
               </span>
               <span className="k-wager-pill mono">{wagerMeta.label}</span>
               <span className="k-rule-pill">
                 {isRevealed ? (
                   <>
-                    <Unlock size={12} /> Vaults open · Trading closed
+                    <Unlock size={12} /> Vaults open
                   </>
                 ) : (
                   <>
@@ -492,6 +464,55 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
             <p className="palshi-sub">
               {night.location} · {night.players.length} pals · {quorum} votes to settle
             </p>
+
+            {/* Clean inline Viewing As switcher */}
+            <div className="palshi-viewer-row">
+              <div className="palshi-viewer-picker">
+                <button
+                  type="button"
+                  className={`palshi-viewer-trigger ${viewerMenuOpen ? 'is-open' : ''}`}
+                  onClick={() => setViewerMenuOpen((o) => !o)}
+                  aria-expanded={viewerMenuOpen}
+                >
+                  <span className="palshi-viewer-prefix">Viewing as</span>
+                  <span className="avatar-dot" style={{ background: viewer.color }}>
+                    {viewer.initials}
+                  </span>
+                  <strong>{viewer.name}</strong>
+                  <ChevronDown size={14} strokeWidth={2.4} />
+                </button>
+
+                {viewerMenuOpen && (
+                  <div className="palshi-viewer-popover" role="menu">
+                    {night.players.map((pl) => (
+                      <button
+                        key={pl.id}
+                        type="button"
+                        role="menuitem"
+                        className={`palshi-viewer-opt ${pl.id === viewer.id ? 'active' : ''}`}
+                        onClick={() => {
+                          setViewerId(pl.id);
+                          setViewerMenuOpen(false);
+                        }}
+                        data-testid={`switch-player-${pl.name.toLowerCase()}`}
+                      >
+                        <span className="avatar-dot" style={{ background: pl.color }}>
+                          {pl.initials}
+                        </span>
+                        <span className="palshi-viewer-opt-name">{pl.name}</span>
+                        <span className="palshi-viewer-opt-bal mono">
+                          {formatWager(pl.balance, night.wagerMode)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <span className="palshi-viewer-balance mono">
+                {formatWager(viewer.balance, night.wagerMode)}
+              </span>
+            </div>
           </div>
 
           <div className="palshi-hero-actions">

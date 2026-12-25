@@ -1099,13 +1099,131 @@
 }
 
 .palshi-hero {
-  padding: 14px 0 14px !important;
+  background: transparent !important;
+  border-bottom: none !important;
+  padding: 16px 0 6px !important;
 }
 
 .palshi-hero h1 {
   font-size: 26px !important;
   line-height: 1.1 !important;
-  margin: 6px 0 4px !important;
+  margin: 8px 0 4px !important;
+}
+
+.palshi-main {
+  padding-top: 8px !important;
+}
+
+.palshi-viewer-row {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.palshi-viewer-picker {
+  position: relative;
+}
+
+.palshi-viewer-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 11px 0 12px;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-palshi);
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.palshi-viewer-trigger:hover,
+.palshi-viewer-trigger.is-open {
+  border-color: #00b67a;
+  box-shadow: 0 0 0 3px rgba(0, 182, 122, 0.1);
+}
+
+.palshi-viewer-prefix {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.palshi-viewer-trigger strong {
+  font-weight: 700;
+  color: #111111;
+}
+
+.palshi-viewer-trigger .avatar-dot {
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+
+.palshi-viewer-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 210px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+  display: grid;
+  gap: 2px;
+  z-index: 40;
+}
+
+.palshi-viewer-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #111111;
+  font-family: var(--font-palshi);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.palshi-viewer-opt:hover {
+  background: #f3f4f6;
+}
+
+.palshi-viewer-opt.active {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.palshi-viewer-opt-name {
+  flex: 1;
+}
+
+.palshi-viewer-opt-bal {
+  font-size: 11.5px;
+  color: #6b7280;
+}
+
+.palshi-viewer-balance {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #047857;
+  background: #ecfdf5;
+  border: 1px solid rgba(0, 182, 122, 0.22);
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .floor-tabs {
@@ -1113,6 +1231,9 @@
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 4px !important;
   padding: 4px !important;
+  border: 1px solid #e5e7eb !important;
+  background: #f3f4f6 !important;
+  box-shadow: none !important;
 }
 
 .floor-tab {
