@@ -2048,9 +2048,12 @@ body.theme-sushi {
   font-weight: 700 !important;
 }
 
-.launcher-sushi .launcher-inline-head h2 {
-  font-family: 'Bricolage Grotesque', var(--font-home) !important;
-  font-weight: 800 !important;
+.launcher-sushi .launcher-inline-head h2,
+.sushi-shell .game-nav-title,
+.sushi-hero h1,
+.lobby-theme-sushi .lobby-head h1 {
+  font-family: 'Fredoka', var(--font-home) !important;
+  font-weight: 700 !important;
 }
 
 .launcher-palshi .launcher-inline-head h2 {
