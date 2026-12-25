@@ -1285,7 +1285,8 @@
    edge-to-edge on phone) with clean single-line navigation & refined craft.
    ========================================================================= */
 :root {
-  --font-home: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-home: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hero: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-brand: 'Unbounded', 'Space Grotesk', sans-serif;
   --mobile-max: 402px;
 }
@@ -1657,7 +1658,7 @@ body.theme-sushi {
 }
 
 .home-title {
-  font-family: var(--font-home) !important;
+  font-family: var(--font-hero) !important;
   font-size: 29px !important;
   font-weight: 700 !important;
   line-height: 1.08 !important;
@@ -1674,7 +1675,7 @@ body.theme-sushi {
 }
 
 .home-lede {
-  font-family: var(--font-home) !important;
+  font-family: var(--font-hero) !important;
   font-size: 14.5px !important;
   font-weight: 500 !important;
   color: #717171 !important;
@@ -1749,6 +1750,21 @@ body.theme-sushi {
   letter-spacing: -0.025em !important;
 }
 
+.launcher-food .launcher-inline-head h2 {
+  font-family: 'Bricolage Grotesque', var(--font-home) !important;
+  font-weight: 800 !important;
+}
+
+.launcher-golf .launcher-inline-head h2 {
+  font-family: 'Fraunces', Georgia, serif !important;
+  font-weight: 700 !important;
+}
+
+.launcher-sushi .launcher-inline-head h2 {
+  font-family: 'Bricolage Grotesque', var(--font-home) !important;
+  font-weight: 800 !important;
+}
+
 .launcher-palshi .launcher-inline-head h2 {
   font-family: var(--font-palshi) !important;
   font-size: 22px !important;
@@ -1767,10 +1783,15 @@ body.theme-sushi {
 
 .launcher-desc {
   margin: 0 !important;
+  font-family: var(--font-home) !important;
   font-size: 13.5px !important;
   line-height: 1.38 !important;
   color: #5c5c66 !important;
   max-width: 92% !important;
+}
+
+.launcher-palshi .launcher-desc {
+  font-family: var(--font-palshi) !important;
 }
 
 .palshi-brand span:last-child {
