@@ -2038,9 +2038,13 @@ body.theme-sushi {
   letter-spacing: -0.025em !important;
 }
 
-.launcher-food .launcher-inline-head h2 {
-  font-family: 'Bricolage Grotesque', var(--font-home) !important;
-  font-weight: 800 !important;
+.launcher-food .launcher-inline-head h2,
+.food-shell .game-nav-title,
+.food-shell .food-hero-title,
+.lobby-theme-food .lobby-head h1 {
+  font-family: 'Shrikhand', Georgia, serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
 }
 
 .launcher-golf .launcher-inline-head h2 {
