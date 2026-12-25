@@ -263,7 +263,7 @@ export function App() {
       const players = cfg.players.map((name, i) => makeSushiPlayer(name, i, 0));
       setSushiSession({
         id: `sushi-${Date.now()}`,
-        restaurant: cfg.restaurant?.trim() || 'Kikoo Sushi',
+        restaurant: cfg.restaurant?.trim() || 'Shinju Sushi',
         neighborhood: 'NYC',
         pricePerPerson: cfg.sushiPrice || 38,
         unit: cfg.sushiUnit || 'pieces',

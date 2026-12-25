@@ -162,7 +162,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [activityMode, setActivityMode] = useState<ActivityMode>('constant_random');
 
   // Roll Call Setup (no hardcoded price presets - clean numeric input)
-  const [restaurant, setRestaurant] = useState('Kikoo Sushi');
+  const [restaurant, setRestaurant] = useState('Shinju Sushi');
   const [sushiPriceInput, setSushiPriceInput] = useState('38');
   const [sushiUnit, setSushiUnit] = useState<SushiUnit>('pieces');
   const sushiPrice = Math.max(1, Number(sushiPriceInput) || 0);
@@ -638,7 +638,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                       className="text-input setup-big-input"
                       value={restaurant}
                       onChange={(e) => setRestaurant(e.target.value)}
-                      placeholder="Kikoo Sushi"
+                      placeholder="Shinju Sushi"
                     />
                   </div>
 

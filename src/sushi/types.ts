@@ -38,8 +38,8 @@ export function makeSushiPlayer(name: string, idx: number, count = 0): SushiPlay
 export function createSeedSushiSession(): SushiSession {
   return {
     id: 'sushi-nyc-1',
-    restaurant: 'Kikoo Sushi',
-    neighborhood: 'East Village',
+    restaurant: 'Shinju Sushi',
+    neighborhood: 'NYC',
     pricePerPerson: 38,
     unit: 'pieces',
     players: [
