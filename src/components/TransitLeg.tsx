@@ -44,6 +44,13 @@ interface TransitLegProps {
   compact?: boolean;
 }
 
+function cleanWalkLabel(text: string): string {
+  return text
+    .replace(/\s+(north|south|east|west|uptown|downtown|northeast|northwest|southeast|southwest|nw|ne|sw|se)\b/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 export const TransitLeg: React.FC<TransitLegProps> = ({ legs, compact = false }) => {
   if (!legs || legs.length === 0) return null;
   return (
@@ -71,7 +78,7 @@ export const TransitLeg: React.FC<TransitLegProps> = ({ legs, compact = false })
           return (
             <span key={i} className="pizza-transit-pill">
               <WalkingIcon />
-              <span>{leg.text}</span>
+              <span>{cleanWalkLabel(leg.text)}</span>
             </span>
           );
         })}

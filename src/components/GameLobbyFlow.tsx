@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Check,
   Copy,
+  Crown,
   Fish,
   Flag,
   KeyRound,
@@ -380,7 +381,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         </div>
       </header>
 
-      <main className="wrap lobby-main">
+      <main className={`wrap lobby-main ${step === 'setup' ? 'is-setup' : ''}`}>
         {step === 'setup' ? (
           <section key={`step-${entryMode}`} className="lobby-stage tab-panel-enter">
             <div className="lobby-head">
@@ -397,7 +398,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 className={entryMode === 'host' ? 'active' : ''}
                 onClick={() => setEntryMode('host')}
               >
-                <Sparkles size={15} />
+                <Crown size={15} strokeWidth={2.3} />
                 <span>Host Game</span>
               </button>
               <button
@@ -407,8 +408,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 className={entryMode === 'join' ? 'active' : ''}
                 onClick={() => setEntryMode('join')}
               >
-                <KeyRound size={15} />
-                <span>Join with Code</span>
+                <KeyRound size={15} strokeWidth={2.3} />
+                <span>Join Code</span>
               </button>
             </div>
 

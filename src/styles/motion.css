@@ -875,27 +875,33 @@
 .lobby-mode-toggle {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 5px;
-  border-radius: 15px;
-  background: rgba(27, 23, 20, 0.07);
-  border: 1.5px solid rgba(27, 23, 20, 0.12);
+  gap: 5px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(27, 23, 20, 0.06);
+  border: 1px solid rgba(27, 23, 20, 0.1);
 }
 
 .lobby-mode-toggle button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 46px;
-  border-radius: 11px;
+  gap: 6px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
   border: none;
   background: transparent;
   color: #5b5147;
-  font-weight: 800;
-  font-size: 15px;
+  font-weight: 700;
+  font-size: 13.5px;
+  white-space: nowrap;
   cursor: pointer;
   transition: transform 0.14s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lobby-mode-toggle button svg {
+  flex-shrink: 0;
 }
 
 .lobby-mode-toggle button:active {
@@ -2223,9 +2229,31 @@ body.theme-sushi {
   flex: 1 !important;
   display: flex !important;
   flex-direction: column !important;
+  justify-content: flex-start !important;
+  padding-top: 12px !important;
+  padding-bottom: 120px !important;
+}
+
+.lobby-main.is-setup {
   justify-content: center !important;
-  padding-top: 10px !important;
-  padding-bottom: 116px !important;
+  padding-top: 8px !important;
+  padding-bottom: 74px !important;
+}
+
+/* Tighter, flat AI route chat bar connected cleanly to the stops list below */
+.tweaker-bar {
+  padding: 13px 14px !important;
+  margin-bottom: 4px !important;
+  gap: 9px !important;
+  background-image: none !important;
+}
+
+.tweaker-bar.tweaker-warm {
+  background: #fffbf0 !important;
+}
+
+.tweaker-bar.tweaker-golf {
+  background: #f4f8f5 !important;
 }
 
 .lobby-head {
@@ -2727,21 +2755,22 @@ body.theme-sushi {
   flex-shrink: 0;
 }
 
-/* Flexible numeric stepper & currency input in Setup */
+/* Compact numeric stepper & currency input in Setup */
 .setup-stepper {
   display: grid;
-  grid-template-columns: 48px 1fr 48px;
+  grid-template-columns: 34px 1fr 34px;
   align-items: center;
-  height: 54px;
-  padding: 4px;
-  border-radius: 14px;
-  border: 1.5px solid rgba(27, 23, 20, 0.22);
+  height: 42px;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(27, 23, 20, 0.18);
   background: #ffffff;
 }
 
 .setup-step-btn {
-  height: 44px;
-  border-radius: 10px;
+  height: 34px;
+  width: 34px;
+  border-radius: 8px;
   border: none;
   background: rgba(27, 23, 20, 0.06);
   color: #1b1714;
@@ -2749,6 +2778,11 @@ body.theme-sushi {
   place-items: center;
   cursor: pointer;
   transition: transform 0.12s ease, background-color 0.14s ease;
+}
+
+.setup-step-btn svg {
+  width: 15px;
+  height: 15px;
 }
 
 .setup-step-btn:hover:not(:disabled) {
@@ -2766,7 +2800,7 @@ body.theme-sushi {
 
 .setup-step-val {
   text-align: center;
-  font-size: 22px;
+  font-size: 17px;
   font-weight: 800;
 }
 
