@@ -145,24 +145,12 @@ export const GemsCrawlApp: React.FC<GemsCrawlAppProps> = ({
         <div className="wrap">
           <div className="hero-badges">
             <span className="gems-pill mono">
-              <Wand2 size={12} /> INTERESTING BAR CRAWL · {crawl.stops.length} GEMS
+              <Wand2 size={12} /> {crawl.stops.length} GEMS
             </span>
             <span className="gems-area-pill mono">{crawl.area.toUpperCase()}</span>
           </div>
 
           <h1>{crawl.title}</h1>
-          <p className="gems-sub">{crawl.subtitle}</p>
-
-          <div className="hero-ctas">
-            <button
-              type="button"
-              className="btn big gems-btn"
-              onClick={() => setPlannerOpen(true)}
-            >
-              <Sparkles size={17} />
-              <span>AI Plan Another Neighborhood</span>
-            </button>
-          </div>
         </div>
       </section>
 
@@ -250,7 +238,7 @@ export const GemsCrawlApp: React.FC<GemsCrawlAppProps> = ({
                       <div>
                         <h3>{stop.name}</h3>
                         <p className="stop-meta">
-                          <MapPin size={13} /> {stop.neighborhood} · {stop.address}
+                          <MapPin size={13} /> {stop.neighborhood}
                         </p>
                       </div>
                       <div className="stop-card-actions">
@@ -265,7 +253,7 @@ export const GemsCrawlApp: React.FC<GemsCrawlAppProps> = ({
                           }}
                         >
                           <RefreshCw size={13} />
-                          <span>Meh · Swap</span>
+                          <span>Meh</span>
                         </button>
                         <button
                           type="button"
@@ -273,30 +261,20 @@ export const GemsCrawlApp: React.FC<GemsCrawlAppProps> = ({
                           onClick={() => openVibeCheck(stop)}
                         >
                           <Star size={13} />
-                          <span>Vibe Check</span>
+                          <span>Rate</span>
                         </button>
                       </div>
                     </div>
 
-                    <div className="gem-hook-box">
-                      <span className="gem-hook-tag mono">THE GIMMICK</span>
-                      <p>{stop.gimmickHook}</p>
-                    </div>
+                    <p className="gem-hook-line">{stop.gimmickHook}</p>
 
-                    <div className="gem-meta-grid">
-                      <div className="gem-meta-cell">
-                        <span className="gem-meta-label mono">
-                          <Palette size={11} /> AESTHETIC
-                        </span>
-                        <strong>{stop.aesthetic}</strong>
-                      </div>
-                      <div className="gem-meta-cell">
-                        <span className="gem-meta-label mono">
-                          <KeyRound size={11} /> SECRET TIP &amp; ORDER
-                        </span>
-                        <strong>{stop.signatureOrder}</strong>
-                        <p>{stop.secretTip}</p>
-                      </div>
+                    <div className="gem-compact-meta">
+                      <span>
+                        <KeyRound size={12} /> <strong>{stop.signatureOrder}</strong>
+                      </span>
+                      <span>
+                        <Palette size={12} /> {stop.aesthetic}
+                      </span>
                     </div>
 
                     {stop.ratings.length > 0 && (

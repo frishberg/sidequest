@@ -229,17 +229,12 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
           </div>
 
           <h1>{course.title}</h1>
-          <p className="golf-sub">
-            Lowest score to Par wins the Green Jacket. Each sip counts as 1 stroke; rule breaks and
-            spills add penalty strokes.
-          </p>
 
           {/* 4 Activity Modes Selector */}
           <div className="box activity-mode-card">
             <div className="activity-mode-head">
               <div>
-                <span className="eyebrow">BAR ACTIVITIES &amp; RULES</span>
-                <strong>Choose how challenges work at each bar</strong>
+                <span className="eyebrow">BAR RULES</span>
               </div>
               {course.activityMode === 'constant_random' && (
                 <button type="button" className="btn small ghost" onClick={handleRerollConstant}>

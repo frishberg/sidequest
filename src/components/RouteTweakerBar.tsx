@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Send, X } from 'lucide-react';
+import { Sparkles, X } from 'lucide-react';
 
 interface RouteTweakerBarProps {
   placeholder: string;
@@ -32,16 +32,6 @@ export const RouteTweakerBar: React.FC<RouteTweakerBarProps> = ({
 
   return (
     <div className={`box tweaker-bar tweaker-${accent}`}>
-      <div className="tweaker-head">
-        <span className="tweaker-title">
-          <Sparkles size={14} />
-          <span>Tweak this route with AI</span>
-        </span>
-        <span className="tweaker-hint">
-          Say what to swap, tighten distance, or shift the vibe
-        </span>
-      </div>
-
       <form onSubmit={handleSubmit} className="tweaker-form">
         <input
           type="text"
@@ -52,7 +42,7 @@ export const RouteTweakerBar: React.FC<RouteTweakerBarProps> = ({
           aria-label="Tweak route with AI"
         />
         <button type="submit" className="btn small tweaker-send">
-          <Send size={13} />
+          <Sparkles size={13} />
           <span>Tweak</span>
         </button>
       </form>
