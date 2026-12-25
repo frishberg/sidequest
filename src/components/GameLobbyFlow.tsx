@@ -96,7 +96,7 @@ const GAME_META: Record<
     ctaLabel: 'Start Food Crawl',
   },
   palshi: {
-    name: 'PALSHI',
+    name: 'Palshi',
     eyebrow: 'SETUP · PREDICTION NIGHT',
     accentClass: 'lobby-theme-palshi',
     icon: <TrendingUp size={22} strokeWidth={2.5} />,

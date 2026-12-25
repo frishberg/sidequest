@@ -421,7 +421,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
               <span className="palshi-mark">
                 <TrendingUp size={16} strokeWidth={2.8} />
               </span>
-              <span>PALSHI</span>
+              <span>Palshi</span>
             </div>
           </div>
 

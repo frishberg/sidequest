@@ -1567,6 +1567,24 @@ body.theme-sushi {
   margin: 2px 0 4px !important;
 }
 
+.launcher-palshi .launcher-body h2 {
+  font-family: var(--font-palshi) !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.04em !important;
+  text-transform: none !important;
+  color: #00b67a !important;
+}
+
+.palshi-brand span:last-child {
+  font-family: var(--font-palshi) !important;
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.04em !important;
+  text-transform: none !important;
+  color: #00b67a !important;
+}
+
 .launcher-body p {
   font-size: 13.5px !important;
   line-height: 1.4 !important;
