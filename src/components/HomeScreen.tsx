@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Compass, Camera, Flag, Gem, Fish, Maximize2 } from 'lucide-react';
+import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Compass, Camera, Flag, Fish, Maximize2 } from 'lucide-react';
 import { DevinBadge } from './DevinBadge';
 import type { FoodCrawl } from '../food/types';
 import { WAGER_MODES } from '../palshi/types';
@@ -26,12 +26,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenFood,
   onOpenPalshi,
   onOpenGolf,
-  onOpenGems,
   onOpenSushi,
   activeCrawl,
   palshiNight,
   golfCourse,
-  gemCrawl,
   sushiSession,
 }) => {
   const ratedStops = activeCrawl.stops.filter((s) => Object.keys(s.ratings).length > 0).length;
@@ -63,7 +61,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="home-kicker-row">
             <span className="live-pill">
               <span className="dot" />
-              <span>5 LIVE APPS READY</span>
+              <span>4 LIVE APPS READY</span>
             </span>
             <span className="ios-chip">iOS App Preview</span>
           </div>
@@ -208,51 +206,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
           </button>
 
-          {/* App 4: Hidden Gems (Interesting Bar Crawl) */}
-          <button
-            type="button"
-            className="box launcher-card launcher-gems"
-            onClick={onOpenGems}
-            data-testid="launch-hidden-gems"
-          >
-            <div className="launcher-card-top">
-              <div className="launcher-icon-tile gems-tile">
-                <Gem size={25} strokeWidth={2.4} />
-              </div>
-              <span className="launcher-pill gems-pill-tag">
-                <Sparkles size={12} />
-                Gimmicks &amp; Aesthetics
-              </span>
-            </div>
-
-            <div className="launcher-body">
-              <div className="launcher-eyebrow gems-eyebrow">INTERESTING BAR CRAWL</div>
-              <h2>Hidden Gems</h2>
-              <p>Secret entrances, pinball speakeasies, and wild-aesthetic bars.</p>
-            </div>
-
-            <div className="launcher-preview-strip gems-strip">
-              <div className="preview-stat">
-                <span className="preview-label">Featured Route</span>
-                <strong>{gemCrawl.title}</strong>
-              </div>
-              <div className="preview-stat">
-                <span className="preview-label">Lineup</span>
-                <strong className="mono">
-                  {gemCrawl.stops.length} unique bars
-                </strong>
-              </div>
-            </div>
-
-            <div className="launcher-cta-row">
-              <span className="launcher-cta-text">Explore Hidden Gems</span>
-              <span className="launcher-arrow gems-arrow">
-                <ArrowRight size={18} strokeWidth={2.6} />
-              </span>
-            </div>
-          </button>
-
-          {/* App 5: Roll Call (AYCE Sushi) */}
+          {/* App 4: Roll Call (AYCE Sushi) — Hidden Gems archived in code for now */}
           <button
             type="button"
             className="box launcher-card launcher-sushi"
