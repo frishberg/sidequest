@@ -2429,19 +2429,16 @@ body.theme-sushi {
 }
 
 .liquid-dock.is-droplet {
-  width: 34px;
-  height: 34px;
+  width: 54px;
+  height: 54px;
   padding: 0;
-  border-radius: 4% 50% 50% 50%;
+  border-radius: 999px;
   background: #ffffff;
   border: 1px solid #e5e7eb;
-  transform: translateX(-50%) translateY(145px) rotate(45deg);
+  transform: translateX(-50%) translateY(145px);
   opacity: 0;
   pointer-events: none;
-  box-shadow:
-    inset -2px -3px 6px rgba(15, 23, 42, 0.06),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.95),
-    0 12px 24px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.14);
 }
 
 .liquid-dock.is-droplet .liquid-droplet-btn {
@@ -2526,46 +2523,46 @@ body.theme-sushi {
     border-radius: 999px;
     background: #ffffff;
     border-color: #e5e7eb;
-    transform: translateX(-50%) translateY(0) rotate(0deg);
+    transform: translateX(-50%) translateY(0);
     opacity: 1;
   }
-  40% {
-    width: 36px;
-    height: 36px;
-    border-radius: 4% 50% 50% 50%;
+  42% {
+    width: 54px;
+    height: 54px;
+    border-radius: 999px;
     background: #ffffff;
     border-color: #e5e7eb;
-    transform: translateX(-50%) translateY(4px) rotate(45deg);
+    transform: translateX(-50%) translateY(4px);
     opacity: 1;
   }
   100% {
-    width: 32px;
-    height: 32px;
-    border-radius: 4% 50% 50% 50%;
+    width: 54px;
+    height: 54px;
+    border-radius: 999px;
     background: #ffffff;
     border-color: #e5e7eb;
-    transform: translateX(-50%) translateY(145px) rotate(45deg);
+    transform: translateX(-50%) translateY(145px);
     opacity: 0;
   }
 }
 
 @keyframes ldWaterDropRiseBloom {
   0% {
-    width: 32px;
-    height: 32px;
-    border-radius: 4% 50% 50% 50%;
+    width: 54px;
+    height: 54px;
+    border-radius: 999px;
     background: #ffffff;
     border-color: #e5e7eb;
-    transform: translateX(-50%) translateY(135px) rotate(45deg);
+    transform: translateX(-50%) translateY(135px);
     opacity: 0;
   }
-  40% {
-    width: 36px;
-    height: 36px;
-    border-radius: 4% 50% 50% 50%;
+  42% {
+    width: 54px;
+    height: 54px;
+    border-radius: 999px;
     background: #ffffff;
     border-color: #e5e7eb;
-    transform: translateX(-50%) translateY(-4px) rotate(45deg);
+    transform: translateX(-50%) translateY(-4px);
     opacity: 1;
   }
   100% {
@@ -2574,7 +2571,7 @@ body.theme-sushi {
     border-radius: 999px;
     background: #ffffff;
     border-color: #e5e7eb;
-    transform: translateX(-50%) translateY(0) rotate(0deg);
+    transform: translateX(-50%) translateY(0);
     opacity: 1;
   }
 }
