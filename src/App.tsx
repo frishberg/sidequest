@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Home, History, KeyRound, Lock, Unlock } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
 import { loadHistory, saveHistory } from './utils/historyStore';
@@ -506,7 +506,7 @@ export function App() {
     else window.scrollTo(0, 0);
   }, [tab, lobbyGame]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (prevHomeRef.current !== isHomeScreen) {
       setDockPulse(isHomeScreen ? 'expand' : 'compress');
       prevHomeRef.current = isHomeScreen;
