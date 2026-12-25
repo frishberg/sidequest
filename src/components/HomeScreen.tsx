@@ -4,23 +4,30 @@ import { DevinBadge } from './DevinBadge';
 import type { FoodCrawl } from '../food/types';
 import { WAGER_MODES } from '../palshi/types';
 import type { PalshiNight } from '../palshi/types';
+import { ACTIVITY_MODES } from '../golf/types';
+import type { PubGolfCourse } from '../golf/types';
 
 interface HomeScreenProps {
   onOpenFood: () => void;
   onOpenPalshi: () => void;
+  onOpenGolf: () => void;
   activeCrawl: FoodCrawl;
   palshiNight: PalshiNight;
+  golfCourse: PubGolfCourse;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenFood,
   onOpenPalshi,
+  onOpenGolf,
   activeCrawl,
   palshiNight,
+  golfCourse,
 }) => {
   const ratedStops = activeCrawl.stops.filter((s) => Object.keys(s.ratings).length > 0).length;
   const openMarkets = palshiNight.markets.filter((m) => !m.resolvedOutcome).length;
   const wagerMeta = WAGER_MODES[palshiNight.wagerMode];
+  const golfMode = ACTIVITY_MODES[golfCourse.activityMode];
 
   return (
     <div className="home-shell fade-in">
@@ -44,7 +51,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="home-kicker-row">
             <span className="live-pill">
               <span className="dot" />
-              <span>2 LIVE APPS READY</span>
+              <span>3 LIVE APPS READY</span>
             </span>
             <span className="ios-chip">iOS App Preview</span>
           </div>
@@ -153,6 +160,52 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </span>
             </div>
           </button>
+
+          {/* App 3: Pub Golf */}
+          <button
+            type="button"
+            className="box launcher-card launcher-golf"
+            onClick={onOpenGolf}
+            data-testid="launch-pub-golf"
+          >
+            <div className="launcher-card-top">
+              <div className="launcher-icon-tile golf-tile">
+                <Flag size={25} strokeWidth={2.5} />
+              </div>
+              <span className="launcher-pill golf-pill-tag">
+                {golfMode.shortLabel}
+              </span>
+            </div>
+
+            <div className="launcher-body">
+              <div className="launcher-eyebrow golf-eyebrow">BAR CRAWL SCORECARD</div>
+              <h2>Pub Golf</h2>
+              <p>
+                9-hole NYC pub crawl scorecard with pars, birdies, hazards, and custom bar
+                activities: None, Constant Random, Totally Random, or Pre-set rules.
+              </p>
+            </div>
+
+            <div className="launcher-preview-strip golf-strip">
+              <div className="preview-stat">
+                <span className="preview-label">Active Course</span>
+                <strong>{golfCourse.title}</strong>
+              </div>
+              <div className="preview-stat">
+                <span className="preview-label">Holes &amp; Rules</span>
+                <strong className="mono">
+                  {golfCourse.holes.length} holes · {golfMode.shortLabel}
+                </strong>
+              </div>
+            </div>
+
+            <div className="launcher-cta-row">
+              <span className="launcher-cta-text">Tee Off Pub Golf</span>
+              <span className="launcher-arrow golf-arrow">
+                <ArrowRight size={18} strokeWidth={2.6} />
+              </span>
+            </div>
+          </button>
         </section>
 
         {/* Subtle upcoming modules strip to sell the umbrella iOS vision */}
@@ -162,16 +215,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <span className="upcoming-sub">More games for the crew</span>
           </div>
           <div className="upcoming-grid">
-            <div className="upcoming-card">
-              <span className="upcoming-icon">
-                <Flag size={18} />
-              </span>
-              <div>
-                <strong>Bar Golf</strong>
-                <span>9-hole pub scorecard with pars and hazards</span>
-              </div>
-              <span className="soon-tag">SOON</span>
-            </div>
             <div className="upcoming-card">
               <span className="upcoming-icon">
                 <Camera size={18} />

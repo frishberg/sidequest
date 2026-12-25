@@ -267,8 +267,8 @@
 
 .app-launcher-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
   margin-bottom: 34px;
 }
 
@@ -2468,6 +2468,495 @@
 }
 
 /* =========================================================
+   PUB GOLF (CLUBHOUSE GREEN & SCORECARD CREAM)
+   ========================================================= */
+
+.launcher-golf {
+  background: linear-gradient(165deg, #fffdf8 0%, #eef7f1 100%);
+}
+
+.golf-tile {
+  background: #185a37;
+  color: #fff;
+}
+
+.golf-pill-tag {
+  background: #e6f4ea;
+  color: #185a37;
+  border-color: #185a37;
+}
+
+.golf-eyebrow {
+  color: #185a37;
+}
+
+.golf-strip {
+  background: #f5fbf7;
+  border-color: #cde3d5;
+}
+
+.golf-arrow {
+  background: #185a37;
+  color: #fff;
+}
+
+.golf-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(251, 245, 233, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--ink);
+}
+
+.golf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.golf-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #185a37;
+  color: #fff;
+  border: 2px solid var(--ink);
+  display: grid;
+  place-items: center;
+}
+
+.btn.golf-btn {
+  background: #185a37;
+  color: #fff;
+}
+
+.btn.golf-btn:hover:not(:disabled) {
+  background: #1f6f45;
+}
+
+.golf-hero {
+  background: linear-gradient(180deg, #eef7f1 0%, var(--paper) 100%);
+  border-bottom: 2px solid var(--ink);
+  padding: 26px 0 32px;
+}
+
+.golf-hero h1 {
+  font-family: var(--display);
+  font-size: clamp(30px, 4.5vw, 46px);
+  margin: 12px 0 8px;
+  letter-spacing: -0.03em;
+}
+
+.golf-sub {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 15.5px;
+  max-width: 640px;
+}
+
+.golf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #185a37;
+  color: #fff;
+  border: 2px solid var(--ink);
+}
+
+.golf-city-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+}
+
+.activity-mode-card {
+  padding: 18px;
+}
+
+.activity-mode-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.activity-mode-head strong {
+  font-size: 16px;
+}
+
+.mode-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mode-pill-grid.compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mode-choice-btn {
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.mode-choice-btn strong {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 3px;
+}
+
+.mode-choice-btn span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.mode-choice-btn.active {
+  background: #e6f4ea;
+  border: 2px solid #185a37;
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+}
+
+.active-rule-banner {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #185a37;
+  color: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.active-rule-banner p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rule-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--cheese);
+  color: var(--ink);
+}
+
+.golf-main {
+  padding-top: 28px;
+}
+
+.golf-section {
+  margin-bottom: 34px;
+}
+
+.golf-lb-card {
+  overflow: hidden;
+}
+
+.golf-lb-header,
+.golf-lb-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 74px 86px 82px;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 8px;
+}
+
+.golf-lb-header {
+  background: #185a37;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.golf-lb-row {
+  border-top: 1.5px solid var(--line);
+  font-size: 14.5px;
+}
+
+.golf-lb-row.leader {
+  background: #fff8de;
+}
+
+.golf-pos {
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+}
+
+.golf-player-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.to-par-pill {
+  text-align: center;
+  font-weight: 800;
+  font-size: 13.5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.to-par-pill.under {
+  background: #e6f4ea;
+  color: #185a37;
+}
+
+.to-par-pill.even {
+  background: var(--paper-deep);
+  color: var(--ink);
+}
+
+.to-par-pill.over {
+  background: var(--sauce-soft);
+  color: var(--sauce);
+}
+
+.holes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.hole-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hole-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hole-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hole-num {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #185a37;
+  color: #fff;
+}
+
+.par-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--cheese);
+  border: 1.5px solid var(--ink);
+}
+
+.hole-hood {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.hole-card h3 {
+  font-family: var(--display);
+  font-size: 21px;
+  margin: 0;
+}
+
+.hole-drink-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.drink-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--paper-deep);
+  color: var(--muted);
+}
+
+.hazard-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--sauce);
+  font-weight: 700;
+}
+
+.hole-activity-box {
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hole-activity-box.constant {
+  background: #eef7f1;
+  border: 1.5px solid #b6dac3;
+}
+
+.hole-activity-box.random {
+  background: #fff8de;
+  border: 1.5px solid #ebd17a;
+}
+
+.hole-activity-box.preset {
+  background: var(--paper);
+  border: 1.5px dashed var(--line);
+}
+
+.act-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.act-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #185a37;
+}
+
+.reroll-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--ink);
+  background: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hole-scores-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.score-cell {
+  padding: 8px 6px;
+  border-radius: 11px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.score-cell:hover {
+  transform: translateY(-1px);
+  border-color: var(--ink);
+}
+
+.score-cell.birdie {
+  background: #e6f4ea;
+  border-color: #185a37;
+}
+
+.score-cell.par {
+  background: #fff8de;
+  border-color: var(--ink);
+}
+
+.score-cell.bogey {
+  background: var(--sauce-soft);
+  border-color: var(--sauce);
+}
+
+.score-cell-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.score-cell strong {
+  font-size: 18px;
+}
+
+.score-cell-term {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.stroke-stepper-box {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  text-align: center;
+}
+
+.stroke-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.stroke-readout strong {
+  display: block;
+  font-size: 38px;
+  line-height: 1;
+}
+
+.stroke-readout span {
+  font-size: 13px;
+  font-weight: 800;
+  color: #185a37;
+}
+
+/* =========================================================
    RESPONSIVE (MOBILE-FIRST iOS POLISH)
    ========================================================= */
 
@@ -2476,8 +2965,24 @@
   .markets-grid,
   .proposal-grid,
   .vote-groups,
-  .upcoming-grid {
+  .upcoming-grid,
+  .holes-grid {
     grid-template-columns: 1fr;
+  }
+
+  .mode-pill-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .golf-topbar .devin-pill {
+    display: none;
+  }
+
+  .golf-lb-header,
+  .golf-lb-row {
+    grid-template-columns: 38px 1fr 56px 66px 64px;
+    padding: 10px 12px;
+    font-size: 13px;
   }
 
   .stats-strip {
@@ -2568,14 +3073,14 @@
   }
 
   .ios-dock {
-    padding: 5px;
-    gap: 4px;
-    max-width: calc(100vw - 20px);
+    padding: 4px;
+    gap: 2px;
+    max-width: calc(100vw - 14px);
   }
 
   .dock-item {
-    padding: 8px 12px;
-    font-size: 12.5px;
-    gap: 5px;
+    padding: 7px 9px;
+    font-size: 11.5px;
+    gap: 4px;
   }
 }
