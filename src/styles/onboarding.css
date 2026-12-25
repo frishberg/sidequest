@@ -1,23 +1,155 @@
 /* ==========================================================================
-   SIDEQUEST ONBOARDING (Devin Bots Hardware Palette × Gatsby.bot SMS Flow)
-   Palette: #E1E1D7 putty, #D9DDA2 pistachio, #A6B279 sage, #646C5C moss, #2B302B charcoal
+   SIDEQUEST ONBOARDING — GATSBY MINIMALISM × SOFT WHIMSICAL DEVIN BOTS PALETTE
+   Zero clutter. Generous breathing room. Pure simplicity.
+   Palette: #F3F4EC soft warm putty, #D9DDA2 pistachio glow, #A6B279 sage, #1D211D ink
    ========================================================================== */
 
+.onb-splash,
+.onb-done-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 44%, #e9ecc2 0%, #f3f4ec 52%, #eceee3 100%);
+  color: #1d211d;
+  font-family: var(--font-ui, 'DM Sans', -apple-system, sans-serif);
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.onb-splash-glow {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(217, 221, 162, 0.55) 0%, rgba(217, 221, 162, 0) 70%);
+  pointer-events: none;
+  animation: onbPulseGlow 4.2s ease-in-out infinite;
+}
+
+@keyframes onbPulseGlow {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+.onb-splash-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.onb-splash-wordmark {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: -0.045em;
+  color: #1d211d;
+  line-height: 1;
+}
+
+.onb-splash-dots {
+  display: inline-flex;
+  gap: 7px;
+}
+
+.onb-splash-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(29, 33, 29, 0.34);
+}
+
+.onb-splash-cue,
+.onb-done-cue {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: rgba(29, 33, 29, 0.45);
+  text-transform: uppercase;
+}
+
+/* Done Confirmation (Exact Gatsby "you're booked" simplicity) */
+.onb-done-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: onbFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.onb-done-circle {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #1d211d;
+  color: #d9dda2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 14px 36px rgba(29, 33, 29, 0.16);
+}
+
+.onb-done-title {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #1d211d;
+}
+
+.onb-done-sub {
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  color: rgba(29, 33, 29, 0.46);
+}
+
+.onb-done-cue {
+  position: absolute;
+  bottom: 44px;
+}
+
+@keyframes onbFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Texting Thread Screen */
 .onb-screen {
   position: relative;
   min-height: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
-  background-color: #e8e8df;
-  background-image: radial-gradient(rgba(43, 48, 43, 0.08) 1px, transparent 1px);
-  background-size: 16px 16px;
-  color: #2b302b;
+  background: linear-gradient(180deg, #f3f4ec 0%, #eff1e5 100%);
+  color: #1d211d;
   font-family: var(--font-ui, 'DM Sans', -apple-system, sans-serif);
   overflow: hidden;
 }
 
-/* Simulated Native iOS SMS Autofill Banner */
+/* Native iOS SMS Autofill Banner */
 .onb-sms-banner {
   position: absolute;
   top: 10px;
@@ -29,11 +161,11 @@
   gap: 10px;
   padding: 11px 13px;
   border-radius: 18px;
-  border: 1px solid rgba(43, 48, 43, 0.14);
+  border: 1px solid rgba(29, 33, 29, 0.1);
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 12px 28px rgba(43, 48, 43, 0.18);
+  box-shadow: 0 12px 28px rgba(29, 33, 29, 0.14);
   text-align: left;
   cursor: pointer;
   animation: onbBannerDrop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -72,7 +204,7 @@
 .onb-sms-copy strong {
   font-size: 12px;
   font-weight: 700;
-  color: #2b302b;
+  color: #1d211d;
 }
 
 .onb-sms-copy span {
@@ -82,191 +214,52 @@
 }
 
 .onb-sms-copy b {
-  color: #2b302b;
+  color: #1d211d;
   letter-spacing: 0.06em;
 }
 
-/* Header */
+/* Whisper-quiet Header */
 .onb-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 18px 8px;
-}
-
-.onb-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.onb-brand-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: #ef4444;
-  box-shadow: 0 1px 0 rgba(43, 48, 43, 0.25);
+  padding: 18px 22px 10px;
 }
 
 .onb-wordmark {
   font-family: 'Outfit', sans-serif;
-  font-weight: 800;
-  font-size: 18px;
-  letter-spacing: -0.03em;
-  color: #2b302b;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+  color: rgba(29, 33, 29, 0.55);
 }
 
 .onb-skip-btn {
-  border: 1px solid rgba(43, 48, 43, 0.16);
-  background: rgba(255, 255, 255, 0.65);
-  color: #646c5c;
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 5px 11px;
-  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(29, 33, 29, 0.42);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px 2px;
   cursor: pointer;
 }
 
 .onb-skip-btn:hover {
-  background: #ffffff;
-  color: #2b302b;
+  color: #1d211d;
 }
 
-/* Whimsical Tactile Sidequest Buddy (Devin Bots × Early-Aughts Hardware) */
-.onb-buddy-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 18px 12px;
-}
-
-.sq-buddy {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: buddyBob 3.4s ease-in-out infinite;
-}
-
-@keyframes buddyBob {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-.sq-buddy-antenna {
-  width: 4px;
-  height: 10px;
-  background: #646c5c;
-  border-radius: 2px 2px 0 0;
-  position: relative;
-}
-
-.sq-buddy-antenna::before {
-  content: '';
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #ef4444;
-  border: 1.5px solid #2b302b;
-}
-
-.sq-buddy-bezel {
-  width: 74px;
-  height: 54px;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #e7eab6 0%, #d9dda2 62%, #c3ca86 100%);
-  border: 2px solid #2b302b;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.7),
-    0 4px 0 #2b302b,
-    0 10px 20px rgba(43, 48, 43, 0.14);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7px;
-}
-
-.sq-buddy-screen {
-  width: 100%;
-  height: 100%;
-  border-radius: 9px;
-  background: #232823;
-  border: 1.5px solid #161916;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
-}
-
-.sq-buddy-leds {
-  display: flex;
-  gap: 5px;
-  margin-top: 6px;
-}
-
-.sq-buddy-leds .led-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1px solid #2b302b;
-}
-
-.sq-buddy-leds .led-red {
-  background: #ef4444;
-}
-
-.sq-buddy-leds .led-lime {
-  background: #a6b279;
-}
-
-/* Step pills */
-.onb-step-pills {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(43, 48, 43, 0.1);
-}
-
-.onb-pill {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #646c5c;
-  padding: 3px 9px;
-  border-radius: 999px;
-  transition: all 0.2s ease;
-}
-
-.onb-pill.active {
-  background: #2b302b;
-  color: #d9dda2;
-}
-
-.onb-pill.done {
-  background: #d9dda2;
-  color: #2b302b;
-}
-
-/* Chat Thread */
+/* Thread pushed gracefully toward bottom like iMessage */
 .onb-thread {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 6px 16px 14px;
+  padding: 12px 20px 18px;
   display: flex;
   flex-direction: column;
   gap: 9px;
+}
+
+.onb-thread-spacer {
+  flex: 1 1 auto;
 }
 
 .onb-bubble-row {
@@ -285,7 +278,7 @@
   }
 }
 
-.onb-bubble-row.bot {
+.onb-bubble-row.app {
   justify-content: flex-start;
 }
 
@@ -294,40 +287,39 @@
 }
 
 .onb-bubble {
-  max-width: 82%;
-  padding: 10px 14px;
-  font-size: 15px;
+  max-width: 80%;
+  padding: 11px 16px;
+  font-size: 15.5px;
   line-height: 1.38;
   font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
-.onb-bubble.bot {
+.onb-bubble.app {
   background: #ffffff;
-  color: #2b302b;
-  border: 1.5px solid #d5d6cb;
-  border-radius: 18px 18px 18px 6px;
-  box-shadow: 0 2px 6px rgba(43, 48, 43, 0.05);
+  color: #1d211d;
+  border-radius: 20px 20px 20px 6px;
+  box-shadow: 0 2px 10px rgba(29, 33, 29, 0.05);
 }
 
 .onb-bubble.user {
-  background: #2b302b;
-  color: #f4f4ec;
-  border-radius: 18px 18px 6px 18px;
-  box-shadow: 0 3px 10px rgba(43, 48, 43, 0.14);
+  background: #1d211d;
+  color: #f4f5ed;
+  border-radius: 20px 20px 6px 20px;
 }
 
 .onb-typing {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 12px 15px;
+  padding: 13px 16px;
 }
 
 .onb-typing span {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #646c5c;
+  background: #a6b279;
   animation: onbDots 1.1s infinite ease-in-out;
 }
 
@@ -352,14 +344,13 @@
 
 /* Composer */
 .onb-composer-wrap {
-  padding: 8px 14px 18px;
-  background: linear-gradient(180deg, rgba(232, 232, 223, 0) 0%, #e8e8df 22%);
+  padding: 8px 16px 24px;
 }
 
 .onb-error-hint {
-  margin: 0 0 6px 6px;
+  margin: 0 0 6px 10px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: #dc2626;
 }
 
@@ -367,11 +358,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 5px 5px 15px;
+  padding: 5px 5px 5px 18px;
   border-radius: 999px;
   background: #ffffff;
-  border: 1.5px solid #2b302b;
-  box-shadow: 0 3px 0 rgba(43, 48, 43, 0.15);
+  border: 1px solid rgba(29, 33, 29, 0.12);
+  box-shadow: 0 6px 20px rgba(29, 33, 29, 0.06);
 }
 
 .onb-composer input {
@@ -383,19 +374,19 @@
   font-family: inherit;
   font-size: 16px;
   font-weight: 500;
-  color: #2b302b;
+  color: #1d211d;
 }
 
 .onb-composer input::placeholder {
-  color: #8b9284;
+  color: rgba(29, 33, 29, 0.35);
 }
 
 .onb-send-btn {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: none;
-  background: #2b302b;
+  background: #1d211d;
   color: #d9dda2;
   display: inline-flex;
   align-items: center;
@@ -406,43 +397,12 @@
 }
 
 .onb-send-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.25;
   cursor: default;
 }
 
 .onb-send-btn:not(:disabled):active {
   transform: scale(0.92);
-}
-
-.onb-enter-btn {
-  width: 100%;
-  height: 48px;
-  border-radius: 16px;
-  border: 2px solid #2b302b;
-  background: #d9dda2;
-  color: #2b302b;
-  font-family: inherit;
-  font-size: 15.5px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-shadow: 0 3px 0 #2b302b;
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
-}
-
-.onb-enter-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #2b302b;
-}
-
-.onb-privacy-note {
-  margin: 8px 0 0;
-  text-align: center;
-  font-size: 11.5px;
-  color: #646c5c;
 }
 
 /* ==========================================================================
