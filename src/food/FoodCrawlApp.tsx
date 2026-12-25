@@ -68,31 +68,33 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
     <div className="food-shell fade-in">
       {/* Sticky Topbar */}
       <header className="topbar solid">
-        <div className="wrap nav">
-          <div className="nav-left">
-            <button type="button" className="back-pill" onClick={onBackHome}>
-              <ArrowLeft size={15} strokeWidth={2.6} />
-              <span>Sidequest</span>
-            </button>
-            <span className="brand-inline">
-              <span>Food Crawl</span>
-            </span>
+        <div className="wrap game-nav-bar">
+          <button
+            type="button"
+            className="game-back-circle"
+            aria-label="Back to Sidequest Home"
+            onClick={onBackHome}
+          >
+            <ArrowLeft size={16} strokeWidth={2.5} />
+          </button>
+
+          <div className="game-nav-center">
+            <span className="game-nav-title">Food Crawl</span>
           </div>
-          <div className="nav-actions">
-            <button
-              type="button"
-              className="btn small"
-              onClick={() =>
-                setRateTarget({
-                  stopId: stats.nextStop?.id || crawl.stops[0]?.id || null,
-                  reviewerId: crawl.crew[0]?.id || null,
-                })
-              }
-            >
-              <Star size={14} />
-              <span>Rate Stop</span>
-            </button>
-          </div>
+
+          <button
+            type="button"
+            className="game-nav-action"
+            onClick={() =>
+              setRateTarget({
+                stopId: stats.nextStop?.id || crawl.stops[0]?.id || null,
+                reviewerId: crawl.crew[0]?.id || null,
+              })
+            }
+          >
+            <Star size={13} strokeWidth={2.5} />
+            <span>Rate</span>
+          </button>
         </div>
       </header>
 

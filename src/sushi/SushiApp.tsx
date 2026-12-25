@@ -176,30 +176,32 @@ export const SushiApp: React.FC<SushiAppProps> = ({
   return (
     <div className="sushi-shell fade-in">
       <header className="sushi-topbar">
-        <div className="wrap nav">
-          <div className="nav-left">
-            <button type="button" className="back-pill" onClick={onBackHome}>
-              <ArrowLeft size={15} strokeWidth={2.6} />
-              <span>Sidequest</span>
-            </button>
-            <div className="sushi-brand">
-              <span className="sushi-mark">
-                <Fish size={15} strokeWidth={2.5} />
-              </span>
-              <span>Roll Call</span>
-            </div>
+        <div className="wrap game-nav-bar">
+          <button
+            type="button"
+            className="game-back-circle"
+            aria-label="Back to Sidequest Home"
+            onClick={onBackHome}
+          >
+            <ArrowLeft size={16} strokeWidth={2.5} />
+          </button>
+
+          <div className="game-nav-center">
+            <span className="sushi-mark">
+              <Fish size={14} strokeWidth={2.5} />
+            </span>
+            <span className="game-nav-title">Roll Call</span>
           </div>
 
-          <div className="nav-actions">
-            <button
-              type="button"
-              className="btn small sushi-btn"
-              onClick={() => setFullscreen(true)}
-            >
-              <Maximize2 size={14} />
-              <span>Fullscreen</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            className="game-back-circle"
+            aria-label="Fullscreen counter"
+            title="Fullscreen counter"
+            onClick={() => setFullscreen(true)}
+          >
+            <Maximize2 size={15} strokeWidth={2.4} />
+          </button>
         </div>
       </header>
 

@@ -196,21 +196,24 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
     <div className="golf-shell fade-in">
       {/* Clubhouse Topbar */}
       <header className="golf-topbar">
-        <div className="wrap nav">
-          <div className="nav-left">
-            <button type="button" className="back-pill" onClick={onBackHome}>
-              <ArrowLeft size={15} strokeWidth={2.6} />
-              <span>Sidequest</span>
-            </button>
-            <div className="golf-brand">
-              <span className="golf-mark">
-                <Flag size={15} strokeWidth={2.6} />
-              </span>
-              <span>Pub Golf</span>
-            </div>
+        <div className="wrap game-nav-bar">
+          <button
+            type="button"
+            className="game-back-circle"
+            aria-label="Back to Sidequest Home"
+            onClick={onBackHome}
+          >
+            <ArrowLeft size={16} strokeWidth={2.5} />
+          </button>
+
+          <div className="game-nav-center">
+            <span className="golf-mark">
+              <Flag size={14} strokeWidth={2.6} />
+            </span>
+            <span className="game-nav-title">Pub Golf</span>
           </div>
 
-          <div className="nav-actions" />
+          <span className="lobby-topbar-spacer" aria-hidden="true" />
         </div>
       </header>
 

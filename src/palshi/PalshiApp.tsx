@@ -411,21 +411,24 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
     <div className="palshi-shell fade-in">
       {/* Kalshi-inspired Topbar */}
       <header className="palshi-topbar">
-        <div className="wrap nav">
-          <div className="nav-left">
-            <button type="button" className="back-pill back-pill-kalshi" onClick={onBackHome}>
-              <ArrowLeft size={15} strokeWidth={2.6} />
-              <span>Sidequest</span>
-            </button>
-            <div className="palshi-brand">
-              <span className="palshi-mark">
-                <TrendingUp size={16} strokeWidth={2.8} />
-              </span>
-              <span>Palshi</span>
-            </div>
+        <div className="wrap game-nav-bar">
+          <button
+            type="button"
+            className="game-back-circle"
+            aria-label="Back to Sidequest Home"
+            onClick={onBackHome}
+          >
+            <ArrowLeft size={16} strokeWidth={2.5} />
+          </button>
+
+          <div className="game-nav-center">
+            <span className="palshi-mark">
+              <TrendingUp size={15} strokeWidth={2.8} />
+            </span>
+            <span className="game-nav-title palshi-nav-title">Palshi</span>
           </div>
 
-          <div className="nav-actions" />
+          <span className="lobby-topbar-spacer" aria-hidden="true" />
         </div>
       </header>
 

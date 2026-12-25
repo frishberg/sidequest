@@ -876,6 +876,84 @@
   height: 34px;
 }
 
+/* Unified single-line iOS nav bar for all 4 live game pages */
+.game-nav-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 52px;
+  gap: 8px;
+}
+
+.game-nav-bar > :first-child {
+  justify-self: start;
+}
+
+.game-nav-bar > :last-child {
+  justify-self: end;
+}
+
+.game-back-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.92);
+  color: #111111;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.game-back-circle:active {
+  transform: scale(0.92);
+}
+
+.game-nav-center {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.game-nav-title {
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+.palshi-nav-title {
+  font-family: "Kalshi Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 17px;
+  color: #003221;
+}
+
+.game-nav-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid #1b1714;
+  background: #f7c234;
+  color: #1b1714;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.game-nav-action:active {
+  transform: scale(0.95);
+}
+
 .compact-rule-banner {
   margin-top: 12px;
   display: flex;
