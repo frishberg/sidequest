@@ -515,6 +515,8 @@
 .lobby-stage {
   display: grid;
   gap: 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .lobby-head {
@@ -541,11 +543,13 @@
 .lobby-card {
   background: #ffffff;
   border: 2px solid #1b1714;
-  border-radius: 22px;
-  box-shadow: 0 6px 0 #1b1714;
-  padding: 24px;
+  border-radius: 20px;
+  box-shadow: 0 5px 0 #1b1714;
+  padding: 18px;
   display: grid;
-  gap: 18px;
+  gap: 14px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .lobby-theme-palshi .lobby-card {
@@ -704,13 +708,15 @@
   text-align: center;
   display: grid;
   justify-items: center;
-  gap: 14px;
-  padding: 12px 0 4px;
+  gap: 12px;
+  padding: 6px 0 2px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .room-code-tiles {
   display: flex;
-  gap: 12px;
+  gap: 9px;
   background: transparent;
   border: none;
   padding: 0;
@@ -733,15 +739,15 @@
 }
 
 .code-tile {
-  width: clamp(64px, 17vw, 84px);
-  height: clamp(76px, 20vw, 96px);
-  border-radius: 18px;
+  width: 62px;
+  height: 72px;
+  border-radius: 15px;
   background: #ffffff;
-  border: 2.5px solid #1b1714;
-  box-shadow: 0 6px 0 #1b1714;
+  border: 2px solid #1b1714;
+  box-shadow: 0 4px 0 #1b1714;
   display: grid;
   place-items: center;
-  font-size: clamp(36px, 9vw, 48px);
+  font-size: 32px;
   font-weight: 800;
   color: #1b1714;
   animation: codeTilePop 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -846,16 +852,28 @@
 .lobby-add-form {
   display: flex;
   gap: 8px;
+  min-width: 0;
+  width: 100%;
 }
 
 .lobby-add-form .text-input {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px !important;
+  font-size: 14.5px !important;
+  padding: 0 12px !important;
 }
 
 .lobby-add-btn {
-  height: 50px;
-  padding: 0 18px !important;
-  border-radius: 13px !important;
+  height: 44px;
+  padding: 0 14px !important;
+  border-radius: 12px !important;
+  flex-shrink: 0;
+}
+
+.lobby-topbar-spacer {
+  width: 34px;
+  height: 34px;
 }
 
 .compact-rule-banner {

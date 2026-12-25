@@ -123,7 +123,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   initialMode = 'host',
   onSwitchGame,
   onBackHome,
-  onResumeActive,
   onStartGame,
   onToast,
 }) => {
@@ -370,14 +369,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             <span>{meta.name}</span>
           </div>
 
-          <button
-            type="button"
-            className="lobby-resume-link"
-            onClick={onResumeActive}
-          >
-            <span>Resume</span>
-            <ArrowRight size={13} strokeWidth={2.4} />
-          </button>
+          <span className="lobby-topbar-spacer" aria-hidden="true" />
         </div>
       </header>
 
