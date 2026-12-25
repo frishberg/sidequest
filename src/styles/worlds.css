@@ -2,8 +2,10 @@
    SIDEQUEST — 4 COMPLETELY DISTINCT HUMAN-CRAFTED DESIGN SYSTEMS
    1. Food Crawl: Two Bites warm paper, Bricolage Grotesque, ink & hard shadow
    2. Palshi: Sleek hairline fintech exchange, Space Grotesk, soft elevation
-   3. Pub Golf: Heritage country-club linen scorecard, Fraunces serif, navy & lime
-   4. Hidden Gems: Vintage NYC cocktail matchbook, Instrument Serif, espresso & brass
+   3. Pub Golf: Preppy Ivy/Nantucket Country Club, Fraunces serif, blazer navy,
+      powder blue, Nantucket red & buttercream gold
+   4. Hidden Gems: Bright NYC Risograph / Klein-Cobalt Gallery Zine,
+      Instrument Serif, crisp gallery paper, electric cobalt & vermilion
    ========================================================================= */
 
 :root {
@@ -108,39 +110,50 @@
   color: #1b1714;
 }
 
-/* --- Home Card 3: Pub Golf (Heritage Country-Club Linen Scorecard) --- */
+/* --- Home Card 3: Pub Golf (Preppy Ivy / Nantucket Clubhouse) --- */
 .launcher-golf {
   position: relative;
   overflow: hidden;
   border-radius: 6px;
-  background: #fbf8ee;
-  border: 1.5px solid #132440;
-  outline: 1px solid rgba(19, 36, 64, 0.18);
+  background: #fdfbf5;
+  border: 1.5px solid #13294b;
+  outline: 1px solid rgba(19, 41, 75, 0.18);
   outline-offset: -6px;
-  box-shadow: 0 6px 20px rgba(19, 36, 64, 0.08);
-  color: #132440;
+  box-shadow: 0 6px 20px rgba(19, 41, 75, 0.08);
+  color: #13294b;
 }
 
+/* Classic Ivy Blazer-Stripe Top Piping */
 .launcher-golf::before {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 5px;
-  background: linear-gradient(90deg, #132440 0%, #132440 62%, #c5f53b 62%, #c5f53b 86%, #d63230 86%, #d63230 100%);
+  height: 6px;
+  background: linear-gradient(
+    90deg,
+    #13294b 0%,
+    #13294b 46%,
+    #d94f4f 46%,
+    #d94f4f 64%,
+    #f4cf65 64%,
+    #f4cf65 82%,
+    #8ecae6 82%,
+    #8ecae6 100%
+  );
 }
 
 .launcher-golf:hover {
   transform: translateY(-3px);
-  box-shadow: 0 14px 28px rgba(19, 36, 64, 0.14);
+  box-shadow: 0 14px 28px rgba(19, 41, 75, 0.14);
 }
 
 .golf-tile {
-  border-radius: 6px;
-  background: #c5f53b;
+  border-radius: 8px;
+  background: #8ecae6;
   color: #1b1714;
-  border: 1.5px solid #132440;
+  border: 1.5px solid #13294b;
   box-shadow: none;
 }
 
@@ -148,126 +161,108 @@
   font-family: var(--font-golf);
   font-weight: 800;
   letter-spacing: -0.02em;
+  color: #13294b;
 }
 
 .launcher-golf .launcher-body p {
-  color: #465773;
+  color: #465a78;
 }
 
 .golf-pill-tag {
   border-radius: 3px;
-  background: #fff0f0;
-  color: #c82333;
-  border: 1px solid #e6a8ae;
+  background: #fdf0ef;
+  color: #c93d3d;
+  border: 1px solid #eab3b3;
   letter-spacing: 0.04em;
 }
 
 .golf-eyebrow {
-  color: #132440;
-  opacity: 0.7;
+  color: #13294b;
+  opacity: 0.72;
   letter-spacing: 0.14em;
 }
 
 .golf-strip {
   border-radius: 4px;
-  background: #f3efe0;
-  border: 1px solid #d4ccb4;
+  background: #f4f1e6;
+  border: 1px solid #d7d0be;
 }
 
 .golf-arrow {
   border-radius: 4px;
-  background: #132440;
-  color: #c5f53b;
+  background: #13294b;
+  color: #f4cf65;
   border: none;
 }
 
-/* --- Home Card 4: Hidden Gems (Vintage NYC Espresso & Brass Matchbook — ZERO NEON!) --- */
+/* --- Home Card 4: Hidden Gems (Bright NYC Risograph / Klein-Cobalt Gallery Zine!) --- */
 .launcher-gems {
   position: relative;
   overflow: hidden;
-  border-radius: 10px;
-  background: #1a1512;
-  border: 1.5px solid #3c3026;
-  outline: 1px solid rgba(217, 173, 98, 0.24);
-  outline-offset: -7px;
-  box-shadow: 0 10px 28px rgba(20, 15, 11, 0.24);
-  color: #f4ecdd;
-}
-
-.launcher-gems::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 6px;
-  background: repeating-linear-gradient(
-    90deg,
-    #8f2d28 0px,
-    #8f2d28 8px,
-    #6e201c 8px,
-    #6e201c 12px
-  );
+  border-radius: 18px;
+  background: #f2f4fb;
+  border: 1.5px solid #1d39d8;
+  box-shadow: 5px 5px 0 #c7d4ff;
+  color: #122170;
 }
 
 .launcher-gems:hover {
-  transform: translateY(-3px);
-  border-color: #d9ad62;
-  box-shadow: 0 16px 36px rgba(20, 15, 11, 0.34);
+  transform: translate(-2px, -3px);
+  box-shadow: 8px 8px 0 #b3c5ff;
 }
 
 .gems-tile {
-  border-radius: 8px;
-  background: #e2b768;
+  border-radius: 12px;
+  background: #b8c8ff;
   color: #1b1714;
-  border: 1px solid #f4d89c;
+  border: 1.5px solid #1d39d8;
   box-shadow: none;
 }
 
 .launcher-gems .launcher-body h2 {
   font-family: var(--font-gems);
-  font-size: 36px;
+  font-size: 38px;
   font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: 0.01em;
-  color: #f7f0e2;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  color: #122170;
 }
 
 .launcher-gems .launcher-body p {
-  color: #bfb3a1;
+  color: #3f4e8f;
 }
 
 .gems-pill-tag {
-  border-radius: 3px;
-  background: #271f1a;
-  color: #e2b768;
-  border: 1px solid rgba(226, 183, 104, 0.38);
+  border-radius: 999px;
+  background: #fff1ee;
+  color: #e03c20;
+  border: 1px solid #f7b6a8;
 }
 
 .gems-eyebrow {
-  color: #d9ad62;
-  letter-spacing: 0.16em;
+  color: #1d39d8;
+  letter-spacing: 0.14em;
 }
 
 .gems-strip {
-  border-radius: 6px;
-  background: #231c17;
-  border: 1px solid #382e26;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #d5dffc;
 }
 
 .launcher-gems .preview-label {
-  color: #c9a059;
+  color: #e03c20;
 }
 
 .launcher-gems .preview-stat strong,
 .launcher-gems .launcher-cta-text {
-  color: #f7f0e2;
+  color: #122170;
 }
 
 .gems-arrow {
-  border-radius: 6px;
-  background: #e2b768;
-  color: #1b1714;
+  border-radius: 999px;
+  background: #1d39d8;
+  color: #ffffff;
   border: none;
 }
 
@@ -488,19 +483,19 @@ body.theme-palshi {
 }
 
 /* =========================================================================
-   2. PUB GOLF WORLD — ELEVATED HERITAGE COUNTRY-CLUB SCORECARD
-      Augusta / Pebble Beach paper stock: Fraunces serif + Crisp Navy (#132440)
-      + Fairway Lime (#c5f53b) + Flagstick Red (#d63230) + Warm Linen (#f8f5ea)
+   2. PUB GOLF WORLD — PREPPY IVY / NANTUCKET COUNTRY CLUB
+      Blazer Navy (#13294b) + Powder Blue (#8ecae6) + Nantucket Red (#d94f4f)
+      + Buttercream Gold (#f4cf65) + Crisp Chino Linen (#f8f6ef)
    ========================================================================= */
 body.theme-golf {
-  background: #f6f3e8;
-  color: #132440;
+  background: #f8f6ef;
+  color: #13294b;
 }
 
 .golf-shell {
   min-height: 100vh;
-  background: #f6f3e8;
-  color: #132440;
+  background: #f8f6ef;
+  color: #13294b;
 }
 
 .golf-shell h1,
@@ -512,23 +507,23 @@ body.theme-golf {
 }
 
 .golf-topbar {
-  background: #fbf8ee;
-  border-bottom: 1.5px solid #132440;
-  box-shadow: 0 3px 0 #c5f53b;
+  background: #fdfbf5;
+  border-bottom: 1.5px solid #13294b;
+  box-shadow: 0 4px 0 #d94f4f;
 }
 
 .golf-mark {
-  border-radius: 5px;
-  background: #c5f53b;
+  border-radius: 6px;
+  background: #8ecae6;
   color: #1b1714;
-  border: 1.5px solid #132440;
+  border: 1.5px solid #13294b;
 }
 
 .golf-shell .back-pill {
   border-radius: 4px;
-  border: 1.5px solid #132440;
-  background: #fffdf7;
-  color: #132440;
+  border: 1.5px solid #13294b;
+  background: #ffffff;
+  color: #13294b;
   box-shadow: none;
 }
 
@@ -540,106 +535,112 @@ body.theme-golf {
 }
 
 .btn.golf-btn {
-  background: #132440;
-  color: #c5f53b;
-  border-color: #132440;
+  background: #13294b;
+  color: #f4cf65;
+  border-color: #13294b;
 }
 
 .btn.golf-btn:hover:not(:disabled) {
-  background: #1d355c;
+  background: #1d3c6b;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(19, 36, 64, 0.22);
+  box-shadow: 0 4px 12px rgba(19, 41, 75, 0.22);
 }
 
+/* Whisper-Light Seersucker Stripe Hero */
 .golf-hero {
-  background:
-    linear-gradient(180deg, #faf7ec 0%, #f1ecdc 100%);
-  border-bottom: 3px double #132440;
+  background-color: #f5f2e8;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(142, 202, 230, 0.14) 0px,
+    rgba(142, 202, 230, 0.14) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+  border-bottom: 3px double #13294b;
   padding: 28px 0 24px;
 }
 
 .golf-hero h1 {
   font-size: clamp(32px, 5vw, 48px);
-  color: #132440;
+  color: #13294b;
 }
 
 .golf-pill {
   border-radius: 3px;
-  background: #c5f53b;
-  color: #1b1714;
-  border: 1.5px solid #132440;
+  background: #f4cf65;
+  color: #13294b;
+  border: 1.5px solid #13294b;
   letter-spacing: 0.08em;
 }
 
 .golf-city-pill {
   border-radius: 3px;
-  background: #132440;
-  color: #fbf8ee;
-  border: 1.5px solid #132440;
+  background: #13294b;
+  color: #fdfbf5;
+  border: 1.5px solid #13294b;
 }
 
-/* Printed Linen Scorecard Slips */
+/* Crisp Polo-White Country-Club Cards */
 .golf-shell .box {
   border-radius: 6px;
-  background: #fffef9;
-  border: 1.5px solid #132440;
-  box-shadow: 0 4px 16px rgba(19, 36, 64, 0.06);
+  background: #ffffff;
+  border: 1.5px solid #13294b;
+  box-shadow: 0 4px 16px rgba(19, 41, 75, 0.06);
 }
 
 .golf-shell .activity-mode-card {
-  border-top: 4px solid #132440;
+  border-top: 4px solid #d94f4f;
   padding: 18px 20px;
 }
 
 .golf-shell .mode-choice-btn {
   border-radius: 4px;
-  background: #f8f5ea;
-  border: 1px solid #d5cdb6;
+  background: #faf8f2;
+  border: 1px solid #d7d0be;
   padding: 11px 12px;
 }
 
 .golf-shell .mode-choice-btn.active {
-  background: #eefbb8;
-  border: 1.5px solid #132440;
-  box-shadow: inset 3px 0 0 #132440;
+  background: #e9f5fb;
+  border: 1.5px solid #13294b;
+  box-shadow: inset 3px 0 0 #d94f4f;
 }
 
 .golf-shell .active-rule-banner {
   border-radius: 4px;
-  background: #132440;
-  color: #fbf8ee;
-  border-left: 4px solid #c5f53b;
+  background: #13294b;
+  color: #fdfbf5;
+  border-left: 4px solid #f4cf65;
 }
 
 .golf-shell .rule-tag {
   border-radius: 2px;
-  background: #c5f53b;
-  color: #1b1714;
+  background: #f4cf65;
+  color: #13294b;
 }
 
-/* Official PGA / Country-Club Leaderboard Table */
+/* Preppy Clubhouse Leaderboard */
 .golf-leaderboard {
   overflow: hidden;
 }
 
 .golf-lb-header {
-  background: #132440;
-  color: #c5f53b;
-  border-bottom: 3px solid #c5f53b;
+  background: #13294b;
+  color: #f4cf65;
+  border-bottom: 3px solid #d94f4f;
   letter-spacing: 0.1em;
 }
 
 .golf-lb-row {
-  border-top: 1px solid #dfd8c3;
-  transition: background 0.15s ease;
+  border-top: 1px solid #e2dccb;
 }
 
 .golf-lb-row:nth-child(even) {
-  background: #fbf9f1;
+  background: #fcfaf4;
 }
 
 .golf-lb-row.leader {
-  background: #f4fcd2;
+  background: #eef7fc;
 }
 
 .to-par-pill {
@@ -647,36 +648,36 @@ body.theme-golf {
 }
 
 .to-par-pill.under {
-  background: #c5f53b;
-  color: #1b1714;
-  border: 1px solid #132440;
+  background: #e9f5fb;
+  color: #13294b;
+  border: 1px solid #8ecae6;
 }
 
 .to-par-pill.over {
-  background: #fff0f0;
-  color: #c82333;
-  border: 1px solid #e6a8ae;
+  background: #fdf0ef;
+  color: #c93d3d;
+  border: 1px solid #eab3b3;
 }
 
-/* Hole Scorecard Cards — Crisp Ruled Paper */
+/* Hole Scorecard Cards */
 .hole-card {
   position: relative;
-  border-top: 4px solid #132440;
+  border-top: 4px solid #13294b;
   padding: 18px 20px;
 }
 
 .hole-num {
   border-radius: 3px;
-  background: #132440;
-  color: #c5f53b;
+  background: #13294b;
+  color: #f4cf65;
   letter-spacing: 0.08em;
 }
 
 .par-badge {
   border-radius: 3px;
-  background: #f8d848;
-  color: #132440;
-  border: 1px solid #132440;
+  background: #f4cf65;
+  color: #13294b;
+  border: 1px solid #13294b;
 }
 
 .hole-activity-box {
@@ -684,24 +685,24 @@ body.theme-golf {
 }
 
 .hole-activity-box.constant {
-  background: #f4fcd2;
-  border: 1px solid #9cc722;
+  background: #eef7fc;
+  border: 1px solid #8ecae6;
 }
 
 .act-tag {
-  color: #132440;
+  color: #13294b;
 }
 
-/* Authentic PGA Scorecard Cells: Red Circle = Birdie, Navy Square = Bogey */
+/* Authentic PGA Scorecard Cells: Nantucket-Red Birdie Circle, Navy Bogey Square */
 .score-cell {
   border-radius: 4px;
-  border: 1px solid #d5cdb6;
-  background: #faf7ec;
+  border: 1px solid #d7d0be;
+  background: #faf8f2;
 }
 
 .score-cell.birdie {
-  background: #f3fcd0;
-  border: 1.5px solid #132440;
+  background: #eef7fc;
+  border: 1.5px solid #13294b;
 }
 
 .score-cell.birdie strong {
@@ -710,19 +711,19 @@ body.theme-golf {
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  border: 2px solid #d63230;
-  color: #d63230;
+  border: 2px solid #d94f4f;
+  color: #d94f4f;
   font-size: 16px;
 }
 
 .score-cell.par {
-  background: #fff9e0;
-  border-color: #132440;
+  background: #fef8e4;
+  border-color: #13294b;
 }
 
 .score-cell.bogey {
-  background: #fff2f2;
-  border-color: #d63230;
+  background: #fdf0ef;
+  border-color: #d94f4f;
 }
 
 .score-cell.bogey strong {
@@ -731,31 +732,31 @@ body.theme-golf {
   width: 28px;
   height: 28px;
   border-radius: 2px;
-  border: 2px solid #132440;
+  border: 2px solid #13294b;
   font-size: 16px;
 }
 
 .stroke-readout span {
-  color: #d63230;
+  color: #d94f4f;
 }
 
 .tweaker-bar.tweaker-golf {
-  background: #fffef9;
-  border: 1.5px solid #132440;
-  border-left: 5px solid #c5f53b;
-  box-shadow: 0 4px 14px rgba(19, 36, 64, 0.06);
+  background: #ffffff;
+  border: 1.5px solid #13294b;
+  border-left: 5px solid #d94f4f;
+  box-shadow: 0 4px 14px rgba(19, 41, 75, 0.06);
 }
 
 .ios-dock.dock-golf {
   border-radius: 8px;
-  background: #132440;
-  border: 1.5px solid #132440;
-  box-shadow: 0 10px 26px rgba(19, 36, 64, 0.24);
+  background: #13294b;
+  border: 1.5px solid #13294b;
+  box-shadow: 0 10px 26px rgba(19, 41, 75, 0.24);
 }
 
 .ios-dock.dock-golf .dock-item {
   border-radius: 5px;
-  color: #cbd5e1;
+  color: #c9d6e8;
 }
 
 .ios-dock.dock-golf .dock-item:hover {
@@ -763,31 +764,31 @@ body.theme-golf {
 }
 
 .ios-dock.dock-golf .dock-item.active {
-  background: #c5f53b;
-  color: #1b1714;
+  background: #f4cf65;
+  color: #13294b;
 }
 
 .toast-pill.toast-golf {
   border-radius: 5px;
-  background: #132440;
-  color: #c5f53b;
-  border: 1.5px solid #c5f53b;
+  background: #13294b;
+  color: #f4cf65;
+  border: 1.5px solid #f4cf65;
 }
 
 /* =========================================================================
-   3. HIDDEN GEMS WORLD — VINTAGE NYC COCKTAIL MATCHBOOK & SPEAKEASY GUIDE
-      Warm Espresso Charcoal (#15110e) + Aged Brass (#e2b768) + Linen Cream (#f4ecdd)
-      + Oxblood Burgundy (#8f2d28) + Instrument Serif. ZERO NEON. ZERO AI VIBES.
+   3. HIDDEN GEMS WORLD — BRIGHT NYC RISOGRAPH / KLEIN-COBALT GALLERY ZINE
+      Cool Gallery Paper (#f2f4fb) + Electric Klein Cobalt (#1d39d8)
+      + Vermilion Red-Orange (#e03c20) + Periwinkle (#b8c8ff) + Instrument Serif
    ========================================================================= */
 body.theme-gems {
-  background: #14100d;
-  color: #f4ecdd;
+  background: #f2f4fb;
+  color: #122170;
 }
 
 .gems-shell {
   min-height: 100vh;
-  background: #14100d;
-  color: #f4ecdd;
+  background: #f2f4fb;
+  color: #122170;
 }
 
 .gems-shell h1,
@@ -796,220 +797,182 @@ body.theme-gems {
 .gems-shell .gems-brand {
   font-family: var(--font-gems);
   font-weight: 400;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
 }
 
 .gems-shell h1 {
-  font-size: clamp(38px, 6vw, 58px);
-  line-height: 1.02;
+  font-size: clamp(40px, 6vw, 60px);
+  line-height: 1;
+  color: #122170;
 }
 
 .gems-shell .sec-head h2 {
-  font-size: 32px;
-  color: #f7f0e2;
+  font-size: 34px;
+  color: #122170;
 }
 
 .gems-shell .gem-stop-card h3 {
-  font-size: 28px;
-  line-height: 1.08;
+  font-size: 30px;
+  line-height: 1.05;
+  color: #122170;
 }
 
 .gems-topbar {
-  background: rgba(20, 16, 13, 0.94);
-  border-bottom: 1px solid #352b23;
+  background: rgba(242, 244, 251, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1.5px solid #1d39d8;
 }
 
 .gems-shell .back-pill {
-  border-radius: 5px;
-  background: #201a15;
-  color: #f4ecdd;
-  border: 1px solid #44372c;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #122170;
+  border: 1.5px solid #1d39d8;
   box-shadow: none;
 }
 
 .gems-shell .back-pill:hover {
-  background: #2c241d;
-  border-color: #d9ad62;
+  background: #e6ecff;
 }
 
 .gems-brand {
-  font-size: 24px;
-  color: #f7f0e2;
+  font-size: 25px;
+  color: #122170;
 }
 
 .gems-mark {
-  border-radius: 6px;
-  background: #e2b768;
+  border-radius: 8px;
+  background: #b8c8ff;
   color: #1b1714;
-  border: 1px solid #f4d89c;
+  border: 1.5px solid #1d39d8;
   box-shadow: none;
 }
 
 .devin-pill-neon {
-  border-radius: 5px;
-  background: #201a15;
-  color: #f4ecdd;
-  border: 1px solid #44372c;
-  box-shadow: none;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #122170;
+  border: 1.5px solid #1d39d8;
+  box-shadow: 2px 2px 0 #c7d4ff;
 }
 
 .gems-shell .btn {
-  border-radius: 5px;
-  border-width: 1px;
+  border-radius: 999px;
+  border-width: 1.5px;
   box-shadow: none;
 }
 
 .btn.gems-btn {
-  background: #e2b768;
-  color: #1b1714;
-  border: 1px solid #f4d89c;
+  background: #1d39d8;
+  color: #ffffff;
+  border-color: #1d39d8;
 }
 
 .btn.gems-btn:hover:not(:disabled) {
-  background: #ecc67d;
+  background: #162eb3;
   transform: translateY(-1px);
 }
 
 .gems-shell .btn.ghost {
-  background: #201a15;
-  color: #f4ecdd;
-  border: 1px solid #44372c;
+  background: #ffffff;
+  color: #122170;
+  border-color: #b8c8ff;
 }
 
 .gems-shell .btn.ghost:hover:not(:disabled) {
-  border-color: #d9ad62;
-  color: #e2b768;
+  border-color: #1d39d8;
+  background: #eef2ff;
 }
 
 .gems-hero {
-  background: #1a1511;
-  border-bottom: 1px solid #352b23;
-  box-shadow: inset 0 -4px 0 #8f2d28;
+  background: #e8edfc;
+  border-bottom: 1.5px solid #1d39d8;
+  padding: 28px 0 24px;
 }
 
 .gems-pill {
-  border-radius: 3px;
-  background: #8f2d28;
-  color: #f7f0e2;
-  border: 1px solid #b5453f;
+  border-radius: 999px;
+  background: #e03c20;
+  color: #ffffff;
+  border: none;
   letter-spacing: 0.08em;
 }
 
 .gems-area-pill {
-  border-radius: 3px;
-  background: #241d17;
-  color: #e2b768;
-  border: 1px solid rgba(226, 183, 104, 0.4);
-}
-
-.gems-sub {
-  color: #bfb3a1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1d39d8;
+  border: 1.5px solid #1d39d8;
 }
 
 .gems-shell .eyebrow {
-  color: #d9ad62;
-  letter-spacing: 0.16em;
+  color: #e03c20;
+  letter-spacing: 0.14em;
 }
 
-/* Warm Tactile Cardstock Matchbook Cards */
+/* Crisp Risograph Postcard Cards */
 .gems-shell .box {
-  border-radius: 8px;
-  background: #1e1814;
-  color: #f4ecdd;
-  border: 1px solid #382e26;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
-}
-
-.gems-shell .gem-stop-card {
-  border-top: 3px solid #d9ad62;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #122170;
+  border: 1.5px solid #1d39d8;
+  box-shadow: 4px 4px 0 #cdd8ff;
 }
 
 .gems-shell .gems-rank-1 {
-  background: #241d17;
-  border: 1px solid #d9ad62;
+  background: #f5f7ff;
+  border: 1.5px solid #1d39d8;
+  box-shadow: 4px 4px 0 #e03c20;
 }
 
 .gems-shell .lb-rank {
-  border-radius: 4px;
-  background: #2b231b;
-  color: #e2b768;
-  border: 1px solid rgba(226, 183, 104, 0.4);
+  border-radius: 999px;
+  background: #e8edfc;
+  color: #1d39d8;
+  border: 1.5px solid #1d39d8;
 }
 
 .gems-shell .lb-sub,
 .gems-shell .stop-meta {
-  color: #b8ab97;
+  color: #4b5b99;
 }
 
 .gems-shell .lb-total {
-  color: #e2b768;
+  color: #e03c20;
 }
 
 .gems-shell .stop-score-pill {
-  border-radius: 4px;
-  background: #e2b768;
-  color: #1b1714;
+  border-radius: 999px;
+  background: #1d39d8;
+  color: #ffffff;
   border: none;
 }
 
 .gems-shell .stop-unrated-pill {
-  border-radius: 4px;
-  background: #261f19;
-  color: #b8ab97;
-  border: 1px solid #3c3128;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4b5b99;
+  border: 1px solid #c7d4ff;
 }
 
 .gem-num {
-  border-radius: 4px;
-  background: #e2b768;
-  color: #1b1714;
+  border-radius: 999px;
+  background: #1d39d8;
+  color: #ffffff;
 }
 
 .gem-gimmick-pill {
-  border-radius: 3px;
-  background: #2e1b19;
-  color: #f0b2a8;
-  border: 1px solid #8f2d28;
-}
-
-.gem-hook-box {
-  border-radius: 6px;
-  background: #17120e;
-  border: 1px solid #362c24;
-  border-left: 3px solid #d9ad62;
-}
-
-.gem-hook-tag {
-  color: #d9ad62;
-}
-
-.gem-hook-box p {
-  color: #f4ecdd;
-}
-
-.gem-meta-cell {
-  border-radius: 6px;
-  background: #17120e;
-  border: 1px solid #2e251e;
-}
-
-.gem-meta-label {
-  color: #c9a059;
-}
-
-.gem-meta-cell strong {
-  color: #f7f0e2;
-}
-
-.gem-meta-cell p {
-  color: #b8ab97;
+  border-radius: 999px;
+  background: #fff1ee;
+  color: #e03c20;
+  border: 1px solid #f7b6a8;
 }
 
 .gem-hook-line {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.45;
-  color: #e9dfce;
+  font-size: 15px;
+  line-height: 1.42;
+  color: #1e2d78;
 }
 
 .gem-compact-meta {
@@ -1017,9 +980,9 @@ body.theme-gems {
   flex-wrap: wrap;
   gap: 8px 18px;
   padding-top: 10px;
-  border-top: 1px solid #30271f;
+  border-top: 1px solid #e1e8fc;
   font-size: 12.5px;
-  color: #b8ab97;
+  color: #4b5b99;
 }
 
 .gem-compact-meta span {
@@ -1029,168 +992,92 @@ body.theme-gems {
 }
 
 .gem-compact-meta strong {
-  color: #e2b768;
+  color: #1d39d8;
   font-weight: 700;
 }
 
 .gems-shell .rev-card {
-  border-radius: 6px;
-  background: #17120e;
-  border: 1px solid #30271f;
-  color: #f4ecdd;
+  border-radius: 12px;
+  background: #f5f7ff;
+  border: 1px solid #d5dffc;
+  color: #122170;
 }
 
 .gems-shell .rev-note {
-  color: #d9cebc;
+  color: #3a4988;
 }
 
 .gems-shell .transit-pill {
-  border-radius: 4px;
-  background: #201a15;
-  color: #cbbda7;
-  border: 1px solid #3a3027;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1d39d8;
+  border: 1px solid #b8c8ff;
 }
 
-/* Warm Brass AI Tweaker Bar */
+/* Cobalt AI Tweaker Bar */
 .tweaker-bar.tweaker-gems {
-  border-radius: 8px;
-  background: #1e1814;
-  border: 1px solid #4d3d2f;
-  border-left: 4px solid #e2b768;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
-}
-
-.tweaker-bar.tweaker-gems .tweaker-title {
-  color: #e2b768;
-}
-
-.tweaker-bar.tweaker-gems .tweaker-hint {
-  color: #b8ab97;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid #1d39d8;
+  box-shadow: 4px 4px 0 #cdd8ff;
 }
 
 .tweaker-bar.tweaker-gems .tweaker-input {
-  border-radius: 5px;
-  background: #14100d;
-  color: #f7f0e2;
-  border: 1px solid #44372c;
-}
-
-.tweaker-bar.tweaker-gems .tweaker-input::placeholder {
-  color: #8c7f6d;
+  border-radius: 999px;
+  padding-left: 16px;
+  background: #f5f7ff;
+  color: #122170;
+  border: 1.5px solid #b8c8ff;
 }
 
 .tweaker-bar.tweaker-gems .tweaker-send {
-  background: #e2b768;
-  color: #1b1714;
-  border: 1px solid #f4d89c;
+  background: #1d39d8;
+  color: #ffffff;
+  border-color: #1d39d8;
 }
 
 .tweaker-bar.tweaker-gems .tweaker-chip {
-  border-radius: 4px;
-  background: #14100d;
-  color: #e6dccb;
-  border: 1px solid #44372c;
+  background: #f5f7ff;
+  color: #122170;
+  border: 1px solid #c7d4ff;
 }
 
 .tweaker-bar.tweaker-gems .tweaker-chip:hover {
-  background: #e2b768;
-  color: #1b1714;
-  border-color: #e2b768;
+  background: #1d39d8;
+  color: #ffffff;
+  border-color: #1d39d8;
 }
 
 .tweaker-bar.tweaker-gems .tweaker-reply {
-  border-radius: 6px;
-  background: #120e0b;
-  border: 1px solid #d9ad62;
+  border-radius: 12px;
+  background: #122170;
+  color: #ffffff;
 }
 
-/* Espresso & Brass Modals */
-.gems-shell .modal-sheet {
-  border-radius: 10px;
-  background: #1e1814;
-  color: #f4ecdd;
-  border: 1px solid #4d3d2f;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
-}
-
-.gems-shell .sheet-header {
-  border-bottom-color: #352b23;
-}
-
-.gems-shell .sheet-kicker {
-  color: #d9ad62;
-}
-
-.gems-shell .sheet-sub {
-  color: #b8ab97;
-}
-
-.gems-shell .icon-close-btn {
-  border-radius: 5px;
-  background: #2b231b;
-  color: #f4ecdd;
-  border: 1px solid #44372c;
-}
-
-.gems-shell .text-input {
-  border-radius: 5px;
-  background: #14100d;
-  color: #f7f0e2;
-  border: 1px solid #44372c;
-}
-
-.gems-shell .pick-chip {
-  border-radius: 4px;
-  background: #14100d;
-  color: #f4ecdd;
-  border: 1px solid #44372c;
-}
-
-.gems-shell .pick-chip.active {
-  background: #e2b768;
-  color: #1b1714;
-  border-color: #e2b768;
-}
-
-.gems-shell .slider-card {
-  border-radius: 6px;
-  background: #17120e;
-  border: 1px solid #352b23;
-}
-
-.gems-shell .slider-hint {
-  color: #b8ab97;
-}
-
-.gems-shell .slider-val {
-  color: #e2b768;
-}
-
-/* Espresso & Brass Floating Dock */
+/* Bright Cobalt Floating Dock */
 .ios-dock.dock-gems {
-  border-radius: 10px;
-  background: rgba(26, 21, 17, 0.96);
-  border: 1px solid #4d3d2f;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid #1d39d8;
+  box-shadow: 0 10px 28px rgba(29, 57, 216, 0.16);
 }
 
 .ios-dock.dock-gems .dock-item {
-  border-radius: 6px;
-  color: #b8ab97;
+  color: #4b5b99;
 }
 
 .ios-dock.dock-gems .dock-item:hover {
-  color: #f7f0e2;
+  color: #122170;
 }
 
 .ios-dock.dock-gems .dock-item.active {
-  background: #e2b768;
-  color: #1b1714;
+  background: #1d39d8;
+  color: #ffffff;
 }
 
 .toast-pill.toast-gems {
-  border-radius: 5px;
-  background: #e2b768;
-  color: #1b1714;
-  border: 1px solid #1b1714;
+  border-radius: 999px;
+  background: #1d39d8;
+  color: #ffffff;
+  border: none;
 }

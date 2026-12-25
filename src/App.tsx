@@ -19,7 +19,7 @@ type AppTab = 'home' | 'food' | 'palshi' | 'golf' | 'gems';
 const STORAGE_CRAWLS_KEY = 'sidequest_crawls_v1';
 const STORAGE_PALSHI_KEY = 'sidequest_palshi_v1';
 const STORAGE_GOLF_KEY = 'sidequest_golf_v1';
-const STORAGE_GEMS_KEY = 'sidequest_gems_v1';
+const STORAGE_GEMS_KEY = 'sidequest_gems_v2';
 
 function loadCrawls(): FoodCrawl[] {
   try {

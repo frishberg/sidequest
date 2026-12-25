@@ -22,7 +22,7 @@ const GEM_AREAS: Record<string, GemTemplate[]> = {
       address: '860 Manhattan Ave',
       gimmickTag: 'Hidden Laundromat Pinball Bar',
       gimmickHook:
-        'A real working coin-op laundromat up front: walk past the washers and push through the fake dryer door in the back into a glowing 30-machine vintage pinball bar.',
+        'Push through the back dryer into a 30-machine vintage pinball bar.',
       aesthetic: 'Retro neon arcade meets gritty Brooklyn secret door',
       signatureOrder: 'Craft Can + $5 in Pinball Quarters',
       secretTip: 'Bring a few bucks in cash for the change machine; try Addams Family or Medieval Madness.',
@@ -36,7 +36,7 @@ const GEM_AREAS: Record<string, GemTemplate[]> = {
       address: '298 Bedford Ave',
       gimmickTag: 'Absinthe Fountains & Secret Garden',
       gimmickHook:
-        '19th-century New Orleans absinthe parlor with dripping brass absinthe fountains, a horseshoe marble oyster bar, and a lush ivy-wrapped courtyard.',
+        '1920s absinthe fountains, marble oyster bar, and ivy-wrapped garden.',
       aesthetic: 'Old-world Parisian-NOLA velvet & antique brass',
       signatureOrder: 'Old King Cole Absinthe Drip & East Coast Oysters',
       secretTip: 'Ask for the back garden if the weather is nice, or sit right at the horseshoe bar.',
@@ -48,7 +48,7 @@ const GEM_AREAS: Record<string, GemTemplate[]> = {
       address: '514 Union St',
       gimmickTag: '10 Indoor Shuffleboard Courts',
       gimmickHook:
-        'A 17,000 sq ft Miami-retro warehouse packed with regulation shuffleboard courts, giant palm wallpaper, tropical drinks, and a rotating indoor food truck.',
+        '10 indoor regulation shuffleboard courts with tiki pitchers and retro palms.',
       aesthetic: '1970s Boca Raton resort meets Brooklyn warehouse',
       signatureOrder: 'Tropical Punch Pitcher & Court Rental',
       secretTip: 'Put your crew’s name on the court waitlist the second you walk in while you grab round one.',
@@ -61,7 +61,7 @@ const GEM_AREAS: Record<string, GemTemplate[]> = {
       address: '372 Fulton St (2nd Floor)',
       gimmickTag: 'Shipwrecked Explorer Cocktail Den',
       gimmickHook:
-        'Hidden up a quiet staircase above Gage & Tollner, designed like a sunken 19th-century wooden ship cabin with portholes, nautical artifacts, and tropical thunder.',
+        'Shipwrecked tropical cocktail cabin hidden upstairs above Gage & Tollner.',
       aesthetic: 'Moody maritime shipwreck meets high-craft tiki',
       signatureOrder: 'Black Pearl or House Grog',
       secretTip: 'No reservations: arrive early or put your name down at the podium and grab a quick stroll.',
@@ -74,7 +74,7 @@ const GEM_AREAS: Record<string, GemTemplate[]> = {
       address: '1260 Myrtle Ave',
       gimmickTag: 'Astrology & Neon Zodiac Bar',
       gimmickHook:
-        'Every house cocktail is crafted around a zodiac sign in a glowing pink-and-ultraviolet room with a killer dance floor and astrology menus.',
+        'Zodiac-sign cocktails and late-night dancing under an astrological ceiling.',
       aesthetic: 'Dreamy magenta neon & retro cosmic lounge',
       signatureOrder: 'Your Own Zodiac Sign Cocktail',
       secretTip: 'Order a friend’s sign for them and compare whether the flavor actually matches their personality.',
@@ -86,7 +86,7 @@ const GEM_AREAS: Record<string, GemTemplate[]> = {
       address: '1237 Flushing Ave',
       gimmickTag: 'Sci-Fi Cyberpunk Bunker',
       gimmickHook:
-        'Feels like stepping into a Blade Runner cantina: brutalist concrete walls, custom analog rotary sound system, and glowing synth-wave lighting.',
+        'Blade Runner concrete bunker with an audiophile rotary sound system.',
       aesthetic: 'Retro-futuristic Star Wars cantina & audiophile club',
       signatureOrder: 'House Mezcal Highball or Japanese Whisky',
       secretTip: 'Peak vibe hits after 10 PM when the vinyl DJ locks in.',
@@ -98,7 +98,7 @@ const GEM_AREAS: Record<string, GemTemplate[]> = {
       address: '709 Lorimer St',
       gimmickTag: 'Miniature Train-Car Back Room',
       gimmickHook:
-        'Front room looks like a nostalgic neighborhood bar; step through the back curtain into a tiny velvet-lined railway-car music hall.',
+        'Walk past the front bar into a tiny velvet train-car music hall.',
       aesthetic: 'Cozy vintage apothecary & secret cabaret',
       signatureOrder: 'Crisp Draft or Pickleback',
       secretTip: 'Check the chalkboard for free indie sets or quirky late-night trivia.',
@@ -111,7 +111,7 @@ const GEM_AREAS: Record<string, GemTemplate[]> = {
       address: '82 Berry St',
       gimmickTag: 'Turn-of-the-Century Velvet Parlor',
       gimmickHook:
-        'Looks like a hidden 1900s European grand hotel lobby with antique chandeliers, tin ceilings, and plush salon seating.',
+        '1900s European grand-hotel parlor with chandeliers and tufted leather booths.',
       aesthetic: 'Candlelit gilded-age salon',
       signatureOrder: 'Smoky Mezcal Negroni or Raw Bar Tower',
       secretTip: 'Grab one of the tufted leather corner booths for the best group conversation spot.',
@@ -123,7 +123,7 @@ const GEM_AREAS: Record<string, GemTemplate[]> = {
       address: '152 Metropolitan Ave',
       gimmickTag: 'Honky-Tonk & Peanut-Shell Floor',
       gimmickHook:
-        'Full-blown Texas roadhouse dropped into Brooklyn with live country bands, taxidermy, free peanuts you toss on the floor, and frozen boozy coffee.',
+        'Texas honky-tonk with live country, peanut-shell floors, and frozen coffee.',
       aesthetic: 'Neon Nashville honky-tonk roadhouse',
       signatureOrder: 'Willie’s Frozen Coffee',
       secretTip: 'Yes, the frozen coffee is dangerously smooth. Pace yourself.',
@@ -135,7 +135,7 @@ const GEM_AREAS: Record<string, GemTemplate[]> = {
       address: '388 Union Ave',
       gimmickTag: '40+ Classic 80s Arcade Cabinets',
       gimmickHook:
-        'Original Brooklyn arcade-bar pioneer stocked with Ms. Pac-Man, Donkey Kong, NBA Jam, and a rotating all-American craft beer tap list.',
+        '40+ classic 80s arcade cabinets paired with all-American craft beers.',
       aesthetic: 'Industrial brick & glowing CRT cabinets',
       signatureOrder: 'Local IPA + 4-Player Simpsons Arcade',
       secretTip: 'Loser of 4-player NBA Jam buys the next round of tokens.',
@@ -150,7 +150,7 @@ const GEM_AREAS: Record<string, GemTemplate[]> = {
       address: '113 St Marks Pl',
       gimmickTag: 'Hot Dog Shop Phone-Booth Entrance',
       gimmickHook:
-        'Walk down into Crif Dogs, step inside the vintage wooden phone booth, dial 1, and the back wall slides open into a dim taxidermy-lined cocktail den.',
+        'Dial 1 in Crif Dogs’ phone booth to slide into a hidden cocktail den.',
       aesthetic: 'Secret Prohibition parlor behind a hot dog joint',
       signatureOrder: 'Benton’s Old Fashioned + Tater Tots from Crif Dogs',
       secretTip: 'You can order Crif Dogs hot dogs straight to your speakeasy table.',
@@ -163,7 +163,7 @@ const GEM_AREAS: Record<string, GemTemplate[]> = {
       address: '41 E 7th St',
       gimmickTag: 'Whisper-Only Monk Beer Temple',
       gimmickHook:
-        'Monastery-themed Belgian beer sanctuary with murals of robed monks where bartenders literally SHUSH the whole room if voices rise above a whisper.',
+        'Monastery beer temple where bartenders shush anyone talking above a whisper.',
       aesthetic: 'Medieval abbey meets quirky East Village dive',
       signatureOrder: 'Trappist Belgian Tripel in a Chalice',
       secretTip: 'See how long your crew lasts before getting shushed by the bartender.',
