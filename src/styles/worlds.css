@@ -20,8 +20,8 @@
 }
 
 .sq-logo-mark {
-  background: #ff5a2f;
-  color: #fff;
+  background: #ff784f;
+  color: #1b1714;
   border: 2px solid var(--ink);
   box-shadow: 2.5px 2.5px 0 var(--ink);
 }
@@ -109,9 +109,9 @@
 
 .golf-tile {
   background: #c5f53b;
-  color: #162647;
-  border-color: #162647;
-  box-shadow: 3px 3px 0 #162647;
+  color: #1b1714;
+  border-color: #1b1714;
+  box-shadow: 3px 3px 0 #1b1714;
 }
 
 .golf-pill-tag {
@@ -163,9 +163,9 @@
 }
 
 .gems-tile {
-  background: #ff3d9a;
-  color: #150f24;
-  border: 2px solid #ffbe3b;
+  background: #ff4fa3;
+  color: #1b1714;
+  border: 2px solid #1b1714;
   box-shadow: 3px 3px 0 #ffbe3b;
 }
 
@@ -231,8 +231,8 @@ body.theme-golf {
 
 .golf-mark {
   background: #c5f53b;
-  color: #162647;
-  border: 2px solid #162647;
+  color: #1b1714;
+  border: 2px solid #1b1714;
 }
 
 .btn.golf-btn {
@@ -413,8 +413,8 @@ body.theme-gems {
 }
 
 .gems-mark {
-  background: #ff3d9a;
-  color: #120c1f;
+  background: #ff4fa3;
+  color: #1b1714;
   border: 2px solid #ffbe3b;
 }
 
