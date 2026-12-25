@@ -18,7 +18,6 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import { DevinBadge } from './DevinBadge';
 import type { HistoryEntry } from '../utils/historyStore';
 import type { FoodCrawl } from '../food/types';
 import { WAGER_MODES } from '../palshi/types';
@@ -118,7 +117,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <span className="sq-brand-name">Sidequest</span>
           </div>
           <div className="home-nav-actions">
-            <DevinBadge variant="warm" />
             <button type="button" className="home-join-pill" onClick={onQuickJoin}>
               <KeyRound size={12} strokeWidth={2.4} />
               <span>Join</span>

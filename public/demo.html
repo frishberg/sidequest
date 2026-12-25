@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Sidequest — Logo &amp; Font Mixer</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=Geist:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&f[]=general-sans@500,600,700&f[]=clash-grotesk@500,600,700&f[]=cabinet-grotesk@500,700,800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f6f6f4;
+        --surface: #ffffff;
+        --ink: #111111;
+        --ink-2: #52525b;
+        --ink-3: #8a8a93;
+        --line: rgba(17, 17, 17, 0.09);
+        --line-strong: rgba(17, 17, 17, 0.18);
+        --cobalt: #2563eb;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 20px 16px 56px;
+        display: grid;
+        grid-template-columns: 390px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      @media (max-width: 880px) {
+        .page {
+          grid-template-columns: 1fr;
+          padding: 14px 12px 48px;
+          gap: 16px;
+        }
+      }
+
+      /* Left sticky live mobile preview */
+      .preview-col {
+        position: sticky;
+        top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      @media (max-width: 880px) {
+        .preview-col {
+          position: static;
+        }
+      }
+
+      .phone-mock {
+        background: #ffffff;
+        border: 1px solid var(--line-strong);
+        border-radius: 34px;
+        overflow: hidden;
+        box-shadow: 0 18px 48px rgba(17, 17, 17, 0.08);
+      }
+
+      .phone-status {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 24px 6px;
+        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        color: #111;
+      }
+
+      .phone-island {
+        width: 88px;
+        height: 22px;
+        border-radius: 999px;
+        background: #111;
+      }
+
+      .app-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px 10px;
+        border-bottom: 1px solid rgba(17, 17, 17, 0.06);
+      }
+
+      .brand-lockup {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .brand-mark-wrap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+      }
+
+      .brand-mark-wrap.style-bare {
+        width: 28px;
+        height: 28px;
+        border-radius: 0;
+        background: transparent;
+        color: #111111;
+      }
+
+      .brand-mark-wrap.style-ink {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: #111111;
+        color: #ffffff;
+      }
+
+      .brand-mark-wrap.style-cobalt {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: #2563eb;
+        color: #ffffff;
+      }
+
+      .brand-wordmark {
+        font-size: 18px;
+        line-height: 1;
+        color: #111111;
+        white-space: nowrap;
+        transition: font-family 0.15s ease;
+      }
+
+      .join-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(17, 17, 17, 0.14);
+        background: #ffffff;
+        color: #111111;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .app-hero {
+        padding: 24px 20px 18px;
+      }
+
+      .app-hero-title {
+        margin: 0 0 8px;
+        font-size: 31px;
+        line-height: 1.06;
+        color: #111111;
+      }
+
+      .app-hero-sub {
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 1.4;
+        color: #6b7280;
+        font-weight: 450;
+      }
+
+      .sample-card-wrap {
+        padding: 0 18px 20px;
+      }
+
+      .sample-card {
+        border-radius: 20px;
+        border: 1px solid rgba(17, 17, 17, 0.08);
+        background: #faf9f6;
+        padding: 15px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .sample-card-left {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .sample-card-kicker {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #c2410c;
+      }
+
+      .sample-card-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #111111;
+        letter-spacing: -0.02em;
+      }
+
+      .sample-card-sub {
+        font-size: 12.5px;
+        color: #6b7280;
+      }
+
+      .sample-card-arrow {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        background: #111111;
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        font-size: 14px;
+      }
+
+      /* Combo readout bar under phone */
+      .combo-bar {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .combo-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .combo-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+        line-height: 1.3;
+      }
+
+      .combo-label span {
+        color: var(--ink-3);
+        font-weight: 500;
+      }
+
+      .combo-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        appearance: none;
+        border: 1px solid var(--line-strong);
+        background: #ffffff;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        height: 32px;
+        padding: 0 11px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: transform 0.12s ease, background 0.12s ease;
+      }
+
+      .btn:hover {
+        background: #f4f4f5;
+      }
+
+      .btn:active {
+        transform: scale(0.96);
+      }
+
+      .btn-primary {
+        background: #111111;
+        color: #ffffff;
+        border-color: #111111;
+      }
+
+      .btn-primary:hover {
+        background: #27272a;
+      }
+
+      .mini-toggles {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .seg {
+        display: inline-flex;
+        background: #f1f1ef;
+        padding: 3px;
+        border-radius: 999px;
+        gap: 2px;
+      }
+
+      .seg button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--ink-2);
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      .seg button.active {
+        background: #ffffff;
+        color: #111111;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+
+      /* Right controls column */
+      .controls-col {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 16px;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .panel-title {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .panel-count {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--ink-3);
+      }
+
+      .stepper {
+        display: inline-flex;
+        gap: 4px;
+      }
+
+      .step-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 1px solid var(--line-strong);
+        background: #fff;
+        color: #111;
+        font-size: 14px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+
+      .step-btn:hover {
+        background: #f4f4f5;
+      }
+
+      /* 10 Logos Grid */
+      .logo-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      @media (max-width: 600px) {
+        .logo-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .logo-item {
+        appearance: none;
+        border: 1.5px solid var(--line);
+        background: #fafaf9;
+        border-radius: 14px;
+        padding: 12px 8px 10px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+        transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+      }
+
+      .logo-item:hover {
+        border-color: var(--line-strong);
+        background: #ffffff;
+      }
+
+      .logo-item.active {
+        border-color: #111111;
+        background: #ffffff;
+        box-shadow: 0 4px 14px rgba(17, 17, 17, 0.08);
+      }
+
+      .logo-item-glyph {
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        color: #111111;
+      }
+
+      .logo-item-name {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink);
+        line-height: 1.2;
+      }
+
+      .logo-item-num {
+        font-size: 10px;
+        color: var(--ink-3);
+        font-weight: 600;
+      }
+
+      /* 10 Fonts Grid */
+      .font-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      @media (max-width: 600px) {
+        .font-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .font-item {
+        appearance: none;
+        border: 1.5px solid var(--line);
+        background: #fafaf9;
+        border-radius: 14px;
+        padding: 11px 13px;
+        cursor: pointer;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        transition: border-color 0.14s ease, background 0.14s ease;
+      }
+
+      .font-item:hover {
+        border-color: var(--line-strong);
+        background: #ffffff;
+      }
+
+      .font-item.active {
+        border-color: #111111;
+        background: #ffffff;
+        box-shadow: 0 4px 14px rgba(17, 17, 17, 0.08);
+      }
+
+      .font-item-sample {
+        font-size: 18px;
+        color: #111111;
+        line-height: 1.15;
+      }
+
+      .font-item-meta {
+        font-family: 'Geist', sans-serif;
+        font-size: 11px;
+        color: var(--ink-3);
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .hint {
+        font-size: 11.5px;
+        color: var(--ink-3);
+        text-align: center;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(16px);
+        background: #111111;
+        color: #ffffff;
+        padding: 9px 15px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 600;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        z-index: 50;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <!-- Live Mobile Preview -->
+      <div class="preview-col">
+        <div class="phone-mock" id="phonePreview">
+          <div class="phone-status">
+            <span>9:41</span>
+            <span class="phone-island" aria-hidden="true"></span>
+            <span>5G</span>
+          </div>
+
+          <header class="app-topbar">
+            <div class="brand-lockup">
+              <span class="brand-mark-wrap style-bare" id="previewLogoWrap"></span>
+              <span class="brand-wordmark" id="previewBrand">Sidequest</span>
+            </div>
+            <span class="join-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                <path d="m21 2-9.6 9.6"></path>
+                <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+              </svg>
+              <span>Join</span>
+            </span>
+          </header>
+
+          <section class="app-hero">
+            <h1 class="app-hero-title" id="previewHeroTitle">What's the move tonight?</h1>
+            <p class="app-hero-sub" id="previewHeroSub">Pick a game and send the room code.</p>
+          </section>
+
+          <div class="sample-card-wrap">
+            <div class="sample-card">
+              <div class="sample-card-left">
+                <span class="sample-card-kicker">Food Crawl</span>
+                <span class="sample-card-title" id="previewCardTitle">Best slice in SoHo</span>
+                <span class="sample-card-sub">5 stops · walking route</span>
+              </div>
+              <span class="sample-card-arrow">→</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="combo-bar">
+          <div class="combo-top">
+            <div class="combo-label" id="comboReadout">Logo 01 + Font 01</div>
+          </div>
+
+          <div class="mini-toggles">
+            <div class="seg" id="markStyleSeg" role="group" aria-label="Logo framing">
+              <button type="button" data-style="bare" class="active">No Box</button>
+              <button type="button" data-style="ink">Black Tile</button>
+              <button type="button" data-style="cobalt">Cobalt Tile</button>
+            </div>
+            <div class="seg" id="caseSeg" role="group" aria-label="Wordmark casing">
+              <button type="button" data-case="title" class="active">Sidequest</button>
+              <button type="button" data-case="lower">sidequest</button>
+              <button type="button" data-case="upper">SIDEQUEST</button>
+            </div>
+          </div>
+
+          <div class="combo-actions">
+            <button type="button" class="btn" id="shuffleBtn">Shuffle Combo</button>
+            <button type="button" class="btn btn-primary" id="copyBtn">Copy Winner</button>
+          </div>
+        </div>
+
+        <div class="hint">Keys: ← / → swap logo · ↑ / ↓ swap font · Space shuffles</div>
+      </div>
+
+      <!-- Selectors -->
+      <div class="controls-col">
+        <section class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span>10 Logos</span>
+              <span class="panel-count" id="logoCounter">1 / 10</span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="prevLogo" aria-label="Previous logo">‹</button>
+              <button type="button" class="step-btn" id="nextLogo" aria-label="Next logo">›</button>
+            </div>
+          </div>
+          <div class="logo-grid" id="logoGrid"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span>10 Fonts</span>
+              <span class="panel-count" id="fontCounter">1 / 10</span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="prevFont" aria-label="Previous font">‹</button>
+              <button type="button" class="step-btn" id="nextFont" aria-label="Next font">›</button>
+            </div>
+          </div>
+          <div class="font-grid" id="fontGrid"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="toast" id="toast">Copied combo</div>
+
+    <script>
+      const LOGOS = [
+        {
+          id: '01',
+          name: 'Clean Fork',
+          svg: `<svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+            <path d="M22 50V14" stroke="currentColor" stroke-opacity="0.32" stroke-width="6" stroke-linecap="round"/>
+            <path d="M22 50V43C22 33 30 28 42 24" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="45" cy="22" r="5" fill="currentColor"/>
+          </svg>`,
+        },
+        {
+          id: '02',
+          name: 'Sharp Exit',
+          svg: `<svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+            <path d="M21 51V13" stroke="currentColor" stroke-opacity="0.3" stroke-width="6" stroke-linecap="round"/>
+            <path d="M21 41L45 17" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            <path d="M33 17H45V29" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+        },
+        {
+          id: '03',
+          name: '90° Elbow',
+          svg: `<svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+            <path d="M20 51V13" stroke="currentColor" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"/>
+            <path d="M20 51V33C20 27.5 24.5 23 30 23H46" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="47" cy="23" r="4.5" fill="currentColor"/>
+          </svg>`,
+        },
+        {
+          id: '04',
+          name: 'Split Spine',
+          svg: `<svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+            <path d="M26 52V14" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M26 36C26 27 33 21 44 17" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+            <circle cx="46" cy="16" r="4.5" fill="currentColor"/>
+          </svg>`,
+        },
+        {
+          id: '05',
+          name: 'Detour Dots',
+          svg: `<svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+            <path d="M21 51V13" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="33" cy="34" r="3.6" fill="currentColor" fill-opacity="0.55"/>
+            <circle cx="40" cy="26" r="4.2" fill="currentColor" fill-opacity="0.8"/>
+            <circle cx="47" cy="18" r="5" fill="currentColor"/>
+          </svg>`,
+        },
+        {
+          id: '06',
+          name: 'Lane Shift',
+          svg: `<svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+            <path d="M20 51V14" stroke="currentColor" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"/>
+            <path d="M20 51V39C20 33 25 30 32 30C39 30 44 27 44 21V14" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+          </svg>`,
+        },
+        {
+          id: '07',
+          name: 'Sliced Block',
+          svg: `<svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+            <rect x="12" y="12" width="40" height="40" rx="11" fill="currentColor"/>
+            <path d="M25 46V20" stroke="#ffffff" stroke-opacity="0.4" stroke-width="4.8" stroke-linecap="round"/>
+            <path d="M25 46V39C25 31 31 27 41 24" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"/>
+            <circle cx="43" cy="23" r="3.4" fill="#ffffff"/>
+          </svg>`,
+        },
+        {
+          id: '08',
+          name: 'Y-Junction',
+          svg: `<svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+            <path d="M32 52V33L18 15" stroke="currentColor" stroke-opacity="0.3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M32 52V33L46 15" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+        },
+        {
+          id: '09',
+          name: 'Switchback',
+          svg: `<svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+            <path d="M18 50V14" stroke="currentColor" stroke-opacity="0.28" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M18 42L34 26L46 34" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="48" cy="18" r="5" fill="currentColor"/>
+          </svg>`,
+        },
+        {
+          id: '10',
+          name: 'Arc Break',
+          svg: `<svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+            <path d="M20 51V13" stroke="currentColor" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"/>
+            <path d="M20 51A26 26 0 0 1 46 25" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+            <rect x="42" y="15" width="9" height="9" rx="2.5" transform="rotate(45 46.5 19.5)" fill="currentColor"/>
+          </svg>`,
+        },
+      ];
+
+      const FONTS = [
+        {
+          id: '01',
+          name: 'Geist',
+          vibe: 'Crisp modern iOS',
+          family: "'Geist', -apple-system, sans-serif",
+          brandWeight: 700,
+          brandTrack: '-0.035em',
+          heroWeight: 700,
+          heroTrack: '-0.04em',
+        },
+        {
+          id: '02',
+          name: 'Satoshi',
+          vibe: 'Warm consumer app',
+          family: "'Satoshi', -apple-system, sans-serif",
+          brandWeight: 700,
+          brandTrack: '-0.03em',
+          heroWeight: 700,
+          heroTrack: '-0.035em',
+        },
+        {
+          id: '03',
+          name: 'General Sans',
+          vibe: 'Clean Swiss restraint',
+          family: "'General Sans', -apple-system, sans-serif",
+          brandWeight: 600,
+          brandTrack: '-0.025em',
+          heroWeight: 600,
+          heroTrack: '-0.03em',
+        },
+        {
+          id: '04',
+          name: 'Clash Grotesk',
+          vibe: 'NYC social energy',
+          family: "'Clash Grotesk', -apple-system, sans-serif",
+          brandWeight: 600,
+          brandTrack: '-0.02em',
+          heroWeight: 600,
+          heroTrack: '-0.025em',
+        },
+        {
+          id: '05',
+          name: 'Cabinet Grotesk',
+          vibe: 'Punchy & distinctive',
+          family: "'Cabinet Grotesk', -apple-system, sans-serif",
+          brandWeight: 800,
+          brandTrack: '-0.03em',
+          heroWeight: 800,
+          heroTrack: '-0.035em',
+        },
+        {
+          id: '06',
+          name: 'DM Sans',
+          vibe: 'Friendly geometric',
+          family: "'DM Sans', -apple-system, sans-serif",
+          brandWeight: 700,
+          brandTrack: '-0.03em',
+          heroWeight: 700,
+          heroTrack: '-0.035em',
+        },
+        {
+          id: '07',
+          name: 'Archivo',
+          vibe: 'Tight NYC poster',
+          family: "'Archivo', -apple-system, sans-serif",
+          brandWeight: 700,
+          brandTrack: '-0.03em',
+          heroWeight: 700,
+          heroTrack: '-0.035em',
+        },
+        {
+          id: '08',
+          name: 'Syne',
+          vibe: 'Bold studio wordmark',
+          family: "'Syne', -apple-system, sans-serif",
+          brandWeight: 700,
+          brandTrack: '-0.03em',
+          heroWeight: 700,
+          heroTrack: '-0.03em',
+        },
+        {
+          id: '09',
+          name: 'Space Grotesk',
+          vibe: 'Sharp & technical',
+          family: "'Space Grotesk', -apple-system, sans-serif",
+          brandWeight: 700,
+          brandTrack: '-0.04em',
+          heroWeight: 700,
+          heroTrack: '-0.04em',
+        },
+        {
+          id: '10',
+          name: 'Newsreader',
+          vibe: 'Editorial serif',
+          family: "'Newsreader', Georgia, serif",
+          brandWeight: 600,
+          brandTrack: '-0.02em',
+          heroWeight: 600,
+          heroTrack: '-0.025em',
+        },
+      ];
+
+      let logoIdx = 0;
+      let fontIdx = 0;
+      let markStyle = 'bare';
+      let wordCase = 'title';
+
+      const logoGrid = document.getElementById('logoGrid');
+      const fontGrid = document.getElementById('fontGrid');
+      const previewLogoWrap = document.getElementById('previewLogoWrap');
+      const previewBrand = document.getElementById('previewBrand');
+      const previewHeroTitle = document.getElementById('previewHeroTitle');
+      const previewHeroSub = document.getElementById('previewHeroSub');
+      const previewCardTitle = document.getElementById('previewCardTitle');
+      const comboReadout = document.getElementById('comboReadout');
+      const logoCounter = document.getElementById('logoCounter');
+      const fontCounter = document.getElementById('fontCounter');
+      const toast = document.getElementById('toast');
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(window.__t);
+        window.__t = setTimeout(() => toast.classList.remove('show'), 1800);
+      }
+
+      function renderGrids() {
+        logoGrid.innerHTML = LOGOS.map(
+          (l, i) => `
+          <button type="button" class="logo-item ${i === logoIdx ? 'active' : ''}" data-logo="${i}">
+            <span class="logo-item-glyph">${l.svg}</span>
+            <span class="logo-item-name">${l.name}</span>
+            <span class="logo-item-num">${l.id}</span>
+          </button>`
+        ).join('');
+
+        fontGrid.innerHTML = FONTS.map(
+          (f, i) => `
+          <button type="button" class="font-item ${i === fontIdx ? 'active' : ''}" data-font="${i}">
+            <span class="font-item-sample" style="font-family:${f.family};font-weight:${f.brandWeight};letter-spacing:${f.brandTrack}">Sidequest</span>
+            <span class="font-item-meta">
+              <span>${f.id} · ${f.name}</span>
+              <span>${f.vibe}</span>
+            </span>
+          </button>`
+        ).join('');
+      }
+
+      function applyCombo() {
+        const logo = LOGOS[logoIdx];
+        const font = FONTS[fontIdx];
+
+        previewLogoWrap.className = `brand-mark-wrap style-${markStyle}`;
+        // For Sliced Block (#07) inside a filled tile, keep clean contrast
+        let svgHtml = logo.svg;
+        if (logo.id === '07' && markStyle !== 'bare') {
+          svgHtml = `<svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+            <path d="M22 50V14" stroke="currentColor" stroke-opacity="0.38" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M22 50V42C22 32 29 27 42 23" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>
+            <circle cx="44" cy="22" r="4.8" fill="currentColor"/>
+          </svg>`;
+        }
+        previewLogoWrap.innerHTML = svgHtml;
+
+        const labelText =
+          wordCase === 'lower' ? 'sidequest' : wordCase === 'upper' ? 'SIDEQUEST' : 'Sidequest';
+        previewBrand.textContent = labelText;
+        previewBrand.style.fontFamily = font.family;
+        previewBrand.style.fontWeight = font.brandWeight;
+        previewBrand.style.letterSpacing = wordCase === 'upper' ? '0.06em' : font.brandTrack;
+        previewBrand.style.fontSize = wordCase === 'upper' ? '14.5px' : '18.5px';
+
+        previewHeroTitle.style.fontFamily = font.family;
+        previewHeroTitle.style.fontWeight = font.heroWeight;
+        previewHeroTitle.style.letterSpacing = font.heroTrack;
+
+        previewHeroSub.style.fontFamily = font.id === '10' ? "'Geist', sans-serif" : font.family;
+        previewCardTitle.style.fontFamily = font.family;
+
+        comboReadout.innerHTML = `Logo ${logo.id} (${logo.name}) + Font ${font.id} (${font.name}) <span>· ${markStyle === 'bare' ? 'No Box' : markStyle === 'ink' ? 'Black Tile' : 'Cobalt Tile'} · ${labelText}</span>`;
+        logoCounter.textContent = `${logoIdx + 1} / ${LOGOS.length}`;
+        fontCounter.textContent = `${fontIdx + 1} / ${FONTS.length}`;
+
+        document.querySelectorAll('.logo-item').forEach((el, i) => el.classList.toggle('active', i === logoIdx));
+        document.querySelectorAll('.font-item').forEach((el, i) => el.classList.toggle('active', i === fontIdx));
+      }
+
+      logoGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-logo]');
+        if (!btn) return;
+        logoIdx = Number(btn.dataset.logo);
+        applyCombo();
+      });
+
+      fontGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-font]');
+        if (!btn) return;
+        fontIdx = Number(btn.dataset.font);
+        applyCombo();
+      });
+
+      document.getElementById('prevLogo').addEventListener('click', () => {
+        logoIdx = (logoIdx - 1 + LOGOS.length) % LOGOS.length;
+        applyCombo();
+      });
+      document.getElementById('nextLogo').addEventListener('click', () => {
+        logoIdx = (logoIdx + 1) % LOGOS.length;
+        applyCombo();
+      });
+      document.getElementById('prevFont').addEventListener('click', () => {
+        fontIdx = (fontIdx - 1 + FONTS.length) % FONTS.length;
+        applyCombo();
+      });
+      document.getElementById('nextFont').addEventListener('click', () => {
+        fontIdx = (fontIdx + 1) % FONTS.length;
+        applyCombo();
+      });
+
+      document.getElementById('markStyleSeg').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-style]');
+        if (!btn) return;
+        markStyle = btn.dataset.style;
+        document.querySelectorAll('#markStyleSeg button').forEach((b) => b.classList.toggle('active', b === btn));
+        applyCombo();
+      });
+
+      document.getElementById('caseSeg').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-case]');
+        if (!btn) return;
+        wordCase = btn.dataset.case;
+        document.querySelectorAll('#caseSeg button').forEach((b) => b.classList.toggle('active', b === btn));
+        applyCombo();
+      });
+
+      document.getElementById('shuffleBtn').addEventListener('click', () => {
+        logoIdx = Math.floor(Math.random() * LOGOS.length);
+        fontIdx = Math.floor(Math.random() * FONTS.length);
+        applyCombo();
+      });
+
+      document.getElementById('copyBtn').addEventListener('click', () => {
+        const logo = LOGOS[logoIdx];
+        const font = FONTS[fontIdx];
+        const styleName = markStyle === 'bare' ? 'No Box' : markStyle === 'ink' ? 'Black Tile' : 'Cobalt Tile';
+        const labelText =
+          wordCase === 'lower' ? 'sidequest' : wordCase === 'upper' ? 'SIDEQUEST' : 'Sidequest';
+        const text = `Logo ${logo.id} (${logo.name}) + Font ${font.id} (${font.name}) · ${styleName} · ${labelText}`;
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        showToast(`Copied: ${text}`);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          logoIdx = (logoIdx + 1) % LOGOS.length;
+          applyCombo();
+        } else if (e.key === 'ArrowLeft') {
+          logoIdx = (logoIdx - 1 + LOGOS.length) % LOGOS.length;
+          applyCombo();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          fontIdx = (fontIdx + 1) % FONTS.length;
+          applyCombo();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          fontIdx = (fontIdx - 1 + FONTS.length) % FONTS.length;
+          applyCombo();
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          logoIdx = Math.floor(Math.random() * LOGOS.length);
+          fontIdx = Math.floor(Math.random() * FONTS.length);
+          applyCombo();
+        }
+      });
+
+      // Swipe support on the phone preview to cycle logos horizontally
+      let touchStartX = null;
+      const phonePreview = document.getElementById('phonePreview');
+      phonePreview.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      phonePreview.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 40) {
+          logoIdx = dx < 0 ? (logoIdx + 1) % LOGOS.length : (logoIdx - 1 + LOGOS.length) % LOGOS.length;
+          applyCombo();
+        }
+      }, { passive: true });
+
+      renderGrids();
+      applyCombo();
+    </script>
+  </body>
+</html>
