@@ -7,7 +7,6 @@ import {
   Minus,
   Plus,
   RotateCcw,
-  Settings2,
   Trophy,
   X,
 } from 'lucide-react';
@@ -196,14 +195,6 @@ export const SushiApp: React.FC<SushiAppProps> = ({
             <DevinBadge variant="warm" />
             <button
               type="button"
-              className="btn small ghost"
-              onClick={() => setSetupOpen(true)}
-            >
-              <Settings2 size={14} />
-              <span>Table</span>
-            </button>
-            <button
-              type="button"
               className="btn small sushi-btn"
               onClick={() => setFullscreen(true)}
             >
@@ -234,14 +225,6 @@ export const SushiApp: React.FC<SushiAppProps> = ({
                 <span className="sushi-mini-label mono">NOW COUNTING</span>
                 <h2>{activePlayer.name}</h2>
               </div>
-              <button
-                type="button"
-                className="btn small ghost"
-                onClick={() => setFullscreen(true)}
-              >
-                <Maximize2 size={13} />
-                <span>Go Fullscreen</span>
-              </button>
             </div>
 
             <div className="sushi-counter-row">

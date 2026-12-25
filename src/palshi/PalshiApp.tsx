@@ -4,7 +4,6 @@ import {
   Lock,
   Unlock,
   TrendingUp,
-  Plus,
   CheckCircle2,
   Vote,
   Sparkles,
@@ -29,7 +28,7 @@ import {
   requiredResolutionVotes,
   sharesForStake,
 } from './lmsr';
-import { createDemoNight, formatWager, makePlayer, PROPOSAL_IDEAS } from './seedData';
+import { formatWager, makePlayer, PROPOSAL_IDEAS } from './seedData';
 import { ProbChart } from './ProbChart';
 import { TradeDrawer } from './TradeDrawer';
 import { MarketDetailView } from './MarketDetailView';
@@ -412,15 +411,6 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
 
           <div className="nav-actions">
             <DevinBadge variant="kalshi" />
-            <button
-              type="button"
-              className="btn small kalshi"
-              onClick={() => setSetupOpen(true)}
-              data-testid="new-palshi-night"
-            >
-              <Plus size={14} />
-              <span>New Night</span>
-            </button>
           </div>
         </div>
       </header>
@@ -505,12 +495,9 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
               <button
                 type="button"
                 className="btn small kalshi-ghost"
-                onClick={() => {
-                  onUpdateNight(createDemoNight());
-                  onToast('Reset to fresh Friday Night demo!');
-                }}
+                onClick={onBackHome}
               >
-                <span>Load Fresh Demo Night</span>
+                <span>Back to Home</span>
               </button>
             )}
           </div>

@@ -198,14 +198,6 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
 
           <div className="nav-actions">
             <DevinBadge variant="warm" />
-            <button
-              type="button"
-              className="btn small ghost"
-              onClick={() => setSetupOpen(true)}
-            >
-              <Sparkles size={14} />
-              <span>Re-plan</span>
-            </button>
           </div>
         </div>
       </header>
@@ -334,7 +326,11 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
           />
 
           <div className="holes-grid">
-            {course.holes.map((hole) => (
+            {course.holes.map((hole, idx) => {
+              const isLast = idx === course.holes.length - 1;
+              const mins = 3 + ((idx * 2) % 6);
+              const miles = (mins * 0.05).toFixed(2);
+              return (
               <article key={hole.id} className="box hole-card">
                 <div className="hole-head">
                   <div className="hole-badges">
@@ -343,7 +339,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                   </div>
                   <div className="hole-head-right">
                     <span className="hole-hood">
-                      <MapPin size={12} /> {hole.neighborhood}
+                      <MapPin size={12} /> {hole.neighborhood}, {course.city}
                     </span>
                   </div>
                 </div>
@@ -354,14 +350,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                   <strong>{hole.drink}</strong>
                 </div>
 
-                {/* Per-hole Activity Block based on selected Activity Mode */}
-                {course.activityMode === 'constant_random' && (
-                  <div className="hole-activity-box constant">
-                    <span className="act-tag mono">CONSTANT RULE</span>
-                    <span>{course.constantRule}</span>
-                  </div>
-                )}
-
+                {/* Per-hole Activity Block (constant rule lives once in hero) */}
                 {course.activityMode === 'totally_random' && (
                   <div className="hole-activity-box random">
                     <div className="act-top-row">
@@ -426,8 +415,14 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                     );
                   })}
                 </div>
+                {!isLast && (
+                  <div className="hole-next-walk mono">
+                    Next bar: {mins} min walk · {miles} mi
+                  </div>
+                )}
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
       </main>

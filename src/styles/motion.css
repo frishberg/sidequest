@@ -1086,6 +1086,15 @@
   border-radius: 999px;
 }
 
+.hole-next-walk {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(19, 41, 75, 0.14);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #4f6482;
+}
+
 .plan-stop-num {
   width: 30px;
   height: 30px;
