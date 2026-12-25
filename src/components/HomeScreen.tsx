@@ -7,7 +7,6 @@ import {
   Flag,
   Fish,
   KeyRound,
-  History,
   MoreHorizontal,
   Share2,
   RotateCcw,
@@ -24,6 +23,7 @@ import type { GemCrawl } from '../gems/types';
 import type { SushiSession } from '../sushi/types';
 
 interface HomeScreenProps {
+  view: 'home' | 'history';
   onOpenFood: () => void;
   onOpenPalshi: () => void;
   onOpenGolf: () => void;
@@ -45,6 +45,7 @@ interface HomeScreenProps {
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
+  view,
   onOpenFood,
   onOpenPalshi,
   onOpenGolf,
@@ -112,12 +113,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </header>
 
       <main className="wrap home-main">
-        <section className="home-hero">
-          <h1 className="home-title">What&apos;s the move tonight?</h1>
-          <p className="home-lede">Pick a game and send the room code.</p>
-        </section>
+        {view === 'home' ? (
+          <>
+            <section className="home-hero">
+              <h1 className="home-title">What&apos;s the move tonight?</h1>
+              <p className="home-lede">Pick a game and send the room code.</p>
+            </section>
 
-        <section className="app-launcher-grid" aria-label="Choose an activity">
+            <section className="app-launcher-grid" aria-label="Choose an activity">
           {/* App 1: Food Crawl */}
           <button
             type="button"
@@ -181,26 +184,27 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
             <p className="launcher-desc">All-you-can-eat sushi tally with a fullscreen table counter.</p>
           </button>
-        </section>
+            </section>
+          </>
+        ) : (
+          <section id="game-history" className="history-page fade-in" aria-label="Game History">
+            <section className="home-hero">
+              <h1 className="home-title">Game History</h1>
+              <p className="home-lede">
+                {history.length === 0
+                  ? 'No games played yet.'
+                  : `${history.length} recent ${history.length === 1 ? 'session' : 'sessions'}. Tap any game to reopen.`}
+              </p>
+            </section>
 
-        {/* Game History with three-dot overflow menu */}
-        <section id="game-history" className="history-section" aria-label="Game History">
-          <div className="history-head">
-            <div className="history-title-wrap">
-              <History size={16} />
-              <strong>Game History</strong>
-            </div>
-            <span className="history-sub mono">{history.length} recent</span>
-          </div>
-
-          <div className="history-list">
-            {history.map((entry) => {
-              const isHost = entry.isHost !== false;
-              const isMenuOpen = openMenuId === entry.id;
-              const isArmedUnlock = armedUnlockId === entry.id;
-              const isArmedDelete = armedDeleteId === entry.id;
-              const isRenaming = renamingId === entry.id;
-              const openUpward = true;
+            <div className="history-list">
+              {history.map((entry, idx) => {
+                const isHost = entry.isHost !== false;
+                const isMenuOpen = openMenuId === entry.id;
+                const isArmedUnlock = armedUnlockId === entry.id;
+                const isArmedDelete = armedDeleteId === entry.id;
+                const isRenaming = renamingId === entry.id;
+                const openUpward = idx >= 2 && idx >= history.length - 2;
               const GameIcon =
                 entry.game === 'food'
                   ? Utensils
@@ -398,7 +402,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               );
             })}
           </div>
-        </section>
+          </section>
+        )}
       </main>
     </div>
   );

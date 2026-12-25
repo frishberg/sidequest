@@ -535,14 +535,10 @@ export function App() {
       setTab('home');
     }
     window.setTimeout(() => {
-      const el = document.getElementById('game-history');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        el.classList.remove('history-flash');
-        void el.offsetWidth;
-        el.classList.add('history-flash');
-      }
-    }, 60);
+      const scroller = document.querySelector('.iphone-scroll');
+      if (scroller) scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 30);
   };
 
   const handleDockJoin = () => {
@@ -607,6 +603,7 @@ export function App() {
 
       {!lobbyGame && tab === 'home' && (
         <HomeScreen
+          view={homeDockFocus}
           onOpenFood={() => {
             setLobbyInitialMode('host');
             setLobbyGame('food');
