@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sidequest · Game Card Font Studio</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@700;800&family=Bodoni+Moda:opsz,wght@6..96,700;6..96,800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Cormorant+Garamond:wght@700&family=DM+Sans:opsz,wght@9..40,400..800&family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Fredoka:wght@600;700&family=Instrument+Serif&family=Libre+Baskerville:wght@700&family=Lora:wght@700&family=Manrope:wght@700;800&family=Newsreader:opsz,wght@6..72,700&family=Oswald:wght@600;700&family=Outfit:wght@600;700;800&family=Paytone+One&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@700;800&family=Rubik:wght@600;700;800&family=Shrikhand&family=Sora:wght@700;800&family=Space+Grotesk:wght@700&family=Syne:wght@700;800&family=Unbounded:wght@700;800&family=Young+Serif&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @font-face {
+        font-family: "Kalshi Sans";
+        src: url("./fonts/KalshiSans-SemiBold.woff2") format("woff2");
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Kalshi Sans";
+        src: url("./fonts/KalshiSans-Bold.woff2") format("woff2");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #f3f1ec;
+        color: #111111;
+        font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .studio {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 20px 60px;
+        display: grid;
+        grid-template-columns: 390px 1fr;
+        gap: 32px;
+        align-items: start;
+      }
+
+      @media (max-width: 900px) {
+        .studio {
+          grid-template-columns: 1fr;
+          max-width: 460px;
+          padding: 18px 14px 56px;
+          gap: 22px;
+        }
+      }
+
+      /* Left: Sticky Live Sidequest Phone Preview */
+      .preview-col {
+        position: sticky;
+        top: 24px;
+      }
+
+      @media (max-width: 900px) {
+        .preview-col {
+          position: static;
+        }
+      }
+
+      .phone-card {
+        background: #fafafa;
+        border-radius: 36px;
+        border: 8px solid #161618;
+        box-shadow:
+          0 24px 60px rgba(15, 23, 42, 0.16),
+          0 4px 12px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+      }
+
+      .phone-top {
+        padding: 16px 18px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #ffffff;
+        border-bottom: 1px solid #f0f0f2;
+      }
+
+      .sq-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .sq-logo-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: #0f1b3d;
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+      }
+
+      .sq-brand-name {
+        font-family: "Outfit", sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: #111111;
+      }
+
+      .join-pill {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid #e5e7eb;
+        background: #ffffff;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #111111;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .phone-body {
+        padding: 16px 16px 20px;
+      }
+
+      .hero-title {
+        margin: 0 0 4px;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.12;
+      }
+
+      .hero-sub {
+        margin: 0 0 16px;
+        font-size: 13.5px;
+        color: #6b7280;
+      }
+
+      .cards-stack {
+        display: grid;
+        gap: 11px;
+      }
+
+      .game-card {
+        width: 100%;
+        text-align: left;
+        background: #ffffff;
+        border: 1.5px solid #ebebee;
+        border-radius: 18px;
+        padding: 14px 15px 15px;
+        cursor: pointer;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+      }
+
+      .game-card:hover {
+        border-color: #d1d5db;
+      }
+
+      .game-card.is-editing {
+        border-color: #0f1b3d;
+        box-shadow: 0 0 0 3px rgba(15, 27, 61, 0.1);
+      }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 5px;
+      }
+
+      .card-title {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.1;
+        color: #111111;
+        transition: font-family 0.15s ease;
+      }
+
+      .card-desc {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.38;
+        color: #6b7280;
+      }
+
+      .card-font-tag {
+        display: inline-block;
+        margin-top: 8px;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #6b7280;
+        background: #f3f4f6;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+
+      .icon-tile {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .food-tile { background: #fff0d6; color: #b45309; }
+      .palshi-tile { background: #dcfce7; color: #047857; }
+      .golf-tile { background: #dbeafe; color: #1d4ed8; }
+      .sushi-tile { background: #ffe4de; color: #c2410c; }
+
+      .palshi-title {
+        font-family: "Kalshi Sans", "DM Sans", sans-serif;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: #003221;
+      }
+
+      /* Right: Font Studio Controls */
+      .controls-col {
+        display: grid;
+        gap: 18px;
+      }
+
+      .studio-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .studio-head h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+
+      .studio-head p {
+        margin: 4px 0 0;
+        font-size: 14px;
+        color: #5b5b66;
+      }
+
+      .copy-btn {
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 12px;
+        border: none;
+        background: #0f1b3d;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.14s ease, opacity 0.14s ease;
+      }
+
+      .copy-btn:active {
+        transform: scale(0.96);
+      }
+
+      .game-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        background: #e7e4dc;
+        padding: 5px;
+        border-radius: 14px;
+      }
+
+      .game-tab {
+        height: 40px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: #52525b;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .game-tab.active {
+        background: #ffffff;
+        color: #111111;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      }
+
+      .hero-specimen {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .specimen-label {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #6b7280;
+        margin-bottom: 4px;
+      }
+
+      .specimen-title {
+        font-size: 32px;
+        line-height: 1.05;
+        color: #111111;
+      }
+
+      .specimen-meta {
+        font-size: 12.5px;
+        color: #6b7280;
+        margin-top: 4px;
+      }
+
+      .font-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      @media (max-width: 560px) {
+        .font-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .font-option {
+        text-align: left;
+        background: #ffffff;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 15px;
+        padding: 14px 15px;
+        cursor: pointer;
+        display: grid;
+        gap: 5px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+      }
+
+      .font-option:hover {
+        border-color: #9ca3af;
+      }
+
+      .font-option:active {
+        transform: scale(0.985);
+      }
+
+      .font-option.active {
+        border-color: #0f1b3d;
+        background: #f8faff;
+        box-shadow: 0 0 0 3px rgba(15, 27, 61, 0.1);
+      }
+
+      .font-option-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .font-option-name {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #6b7280;
+      }
+
+      .font-option-badge {
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: #eef2ff;
+        color: #1e3a8a;
+      }
+
+      .font-option-sample {
+        font-size: 24px;
+        line-height: 1.1;
+        color: #111111;
+      }
+
+      .font-option-vibe {
+        font-size: 12px;
+        color: #6b7280;
+      }
+
+      .summary-bar {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: #374151;
+      }
+
+      .summary-bar strong {
+        color: #111111;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="studio">
+      <!-- Live Sidequest Home Cards Preview -->
+      <aside class="preview-col">
+        <div class="phone-card">
+          <div class="phone-top">
+            <div class="sq-brand">
+              <span class="sq-logo-mark">
+                <svg viewBox="0 0 64 64" width="20" height="20" fill="none">
+                  <path d="M20 52V13" stroke="currentColor" stroke-opacity="0.34" stroke-width="6" stroke-linecap="round" />
+                  <path d="M20 52C20 33 44 34 44 17" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
+                  <circle cx="44" cy="14" r="5" fill="currentColor" />
+                </svg>
+              </span>
+              <span class="sq-brand-name">sidequest</span>
+            </div>
+            <span class="join-pill">Join</span>
+          </div>
+
+          <div class="phone-body">
+            <h2 class="hero-title">What's the move tonight?</h2>
+            <p class="hero-sub">Pick a game and send the room code.</p>
+
+            <div class="cards-stack">
+              <button type="button" class="game-card is-editing" id="card-food" data-game="food">
+                <div class="card-head">
+                  <h3 class="card-title" id="title-food">Food Crawl</h3>
+                  <span class="icon-tile food-tile">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                  </span>
+                </div>
+                <p class="card-desc">Plan a neighborhood food route and rate every stop together.</p>
+                <span class="card-font-tag" id="tag-food">Bricolage Grotesque</span>
+              </button>
+
+              <div class="game-card" style="cursor: default; opacity: 0.94;">
+                <div class="card-head">
+                  <h3 class="card-title palshi-title">Palshi</h3>
+                  <span class="icon-tile palshi-tile">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                  </span>
+                </div>
+                <p class="card-desc">Live YES/NO bets about your friends, hidden from the subject.</p>
+                <span class="card-font-tag">Kalshi Sans (locked)</span>
+              </div>
+
+              <button type="button" class="game-card" id="card-golf" data-game="golf">
+                <div class="card-head">
+                  <h3 class="card-title" id="title-golf">Pub Golf</h3>
+                  <span class="icon-tile golf-tile">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
+                  </span>
+                </div>
+                <p class="card-desc">Bar crawl scorecard with pars, penalties, and house rules.</p>
+                <span class="card-font-tag" id="tag-golf">Fraunces</span>
+              </button>
+
+              <button type="button" class="game-card" id="card-sushi" data-game="sushi">
+                <div class="card-head">
+                  <h3 class="card-title" id="title-sushi">Roll Call</h3>
+                  <span class="icon-tile sushi-tile">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></svg>
+                  </span>
+                </div>
+                <p class="card-desc">All-you-can-eat sushi tally with a fullscreen table counter.</p>
+                <span class="card-font-tag" id="tag-sushi">Bricolage Grotesque</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: 10 Curated Fonts per Game -->
+      <main class="controls-col">
+        <div class="studio-head">
+          <div>
+            <h1>Game Card Font Studio</h1>
+            <p>Tap any card on the phone or pick a tab below. 10 curated fonts each.</p>
+          </div>
+          <button type="button" class="copy-btn" id="copy-picks">Copy My 3 Picks</button>
+        </div>
+
+        <div class="game-tabs" role="tablist">
+          <button type="button" class="game-tab active" data-tab="food">Food Crawl</button>
+          <button type="button" class="game-tab" data-tab="golf">Pub Golf</button>
+          <button type="button" class="game-tab" data-tab="sushi">Roll Call</button>
+        </div>
+
+        <div class="hero-specimen">
+          <div>
+            <div class="specimen-label" id="spec-label">FOOD CRAWL · LIVE HEADING PREVIEW</div>
+            <div class="specimen-title" id="spec-title">Food Crawl</div>
+            <div class="specimen-meta" id="spec-meta">Bricolage Grotesque · Weight 800 · Tracking -0.025em</div>
+          </div>
+        </div>
+
+        <div class="font-grid" id="font-grid"></div>
+
+        <div class="summary-bar" id="summary-bar"></div>
+      </main>
+    </div>
+
+    <script>
+      const OPTIONS = {
+        food: {
+          label: "Food Crawl",
+          pagePreview: "Two Bites: NYC Pizza",
+          fonts: [
+            { name: "Bricolage Grotesque", family: "'Bricolage Grotesque', sans-serif", weight: 800, tracking: "-0.025em", size: "20px", vibe: "Current · Expressive NYC food zine grotesque", badge: "Current" },
+            { name: "Fraunces", family: "'Fraunces', serif", weight: 800, tracking: "-0.02em", size: "20.5px", vibe: "Bon Appetit / NYT Cooking soft editorial serif" },
+            { name: "Syne", family: "'Syne', sans-serif", weight: 800, tracking: "-0.03em", size: "19.5px", vibe: "Wide downtown restaurant poster punch" },
+            { name: "Young Serif", family: "'Young Serif', serif", weight: 400, tracking: "-0.015em", size: "20px", vibe: "Warm neighborhood trattoria & pizza menu serif" },
+            { name: "Paytone One", family: "'Paytone One', sans-serif", weight: 400, tracking: "-0.01em", size: "20px", vibe: "Chunky street-food signage, tactile and fun" },
+            { name: "Fredoka", family: "'Fredoka', sans-serif", weight: 700, tracking: "-0.015em", size: "20.5px", vibe: "Plump, friendly rounded diner warmth" },
+            { name: "Shrikhand", family: "'Shrikhand', serif", weight: 400, tracking: "0em", size: "21px", vibe: "Unmistakable retro NYC slice-shop swagger" },
+            { name: "Archivo Black", family: "'Archivo Black', sans-serif", weight: 400, tracking: "-0.02em", size: "19px", vibe: "Bold awning lettering, zero-fluff appetite" },
+            { name: "Playfair Display", family: "'Playfair Display', serif", weight: 800, tracking: "-0.02em", size: "20.5px", vibe: "Crisp Michelin-meets-friends food critique" },
+            { name: "Rubik", family: "'Rubik', sans-serif", weight: 800, tracking: "-0.02em", size: "19.5px", vibe: "Soft-cornered modern appetite sans" }
+          ]
+        },
+        golf: {
+          label: "Pub Golf",
+          pagePreview: "West Village 9-Hole",
+          fonts: [
+            { name: "Fraunces", family: "'Fraunces', serif", weight: 800, tracking: "-0.02em", size: "20.5px", vibe: "Current · Soft heritage clubhouse serif", badge: "Current" },
+            { name: "Playfair Display", family: "'Playfair Display', serif", weight: 800, tracking: "-0.02em", size: "20.5px", vibe: "Classic Augusta / Ralph Lauren country club" },
+            { name: "Cormorant Garamond", family: "'Cormorant Garamond', serif", weight: 700, tracking: "-0.01em", size: "23px", vibe: "High-contrast old-money clubhouse elegance" },
+            { name: "Libre Baskerville", family: "'Libre Baskerville', serif", weight: 700, tracking: "-0.02em", size: "19px", vibe: "Engraved brass-plaque scorecard authority" },
+            { name: "Newsreader", family: "'Newsreader', serif", weight: 700, tracking: "-0.02em", size: "21px", vibe: "Masters tournament program editorial poise" },
+            { name: "DM Serif Display", family: "'DM Serif Display', serif", weight: 400, tracking: "-0.01em", size: "21.5px", vibe: "Bold Ivy crest with clean crisp contrast" },
+            { name: "Instrument Serif", family: "'Instrument Serif', serif", weight: 400, tracking: "0em", size: "24px", vibe: "Tall condensed preppy modern heritage" },
+            { name: "Lora", family: "'Lora', serif", weight: 700, tracking: "-0.015em", size: "20px", vibe: "Warm neighborhood tavern meets 19th hole" },
+            { name: "Bodoni Moda", family: "'Bodoni Moda', serif", weight: 800, tracking: "-0.02em", size: "20px", vibe: "Razor-sharp trophy-case contrast" },
+            { name: "Oswald", family: "'Oswald', sans-serif", weight: 700, tracking: "0.01em", size: "20.5px", vibe: "Vintage varsity pennant & athletic scorecard" }
+          ]
+        },
+        sushi: {
+          label: "Roll Call",
+          pagePreview: "Shinju Sushi · AYCE",
+          fonts: [
+            { name: "Bricolage Grotesque", family: "'Bricolage Grotesque', sans-serif", weight: 800, tracking: "-0.025em", size: "20px", vibe: "Current · Playful expressive grotesque", badge: "Current" },
+            { name: "Sora", family: "'Sora', sans-serif", weight: 800, tracking: "-0.03em", size: "19.5px", vibe: "Sleek Tokyo minimalism, crisp counter vibe" },
+            { name: "Outfit", family: "'Outfit', sans-serif", weight: 700, tracking: "-0.025em", size: "20.5px", vibe: "Clean geometric precision, matches Sidequest" },
+            { name: "Plus Jakarta Sans", family: "'Plus Jakarta Sans', sans-serif", weight: 800, tracking: "-0.03em", size: "19.5px", vibe: "Modern Japanese izakaya menu clarity" },
+            { name: "Space Grotesk", family: "'Space Grotesk', sans-serif", weight: 700, tracking: "-0.03em", size: "20px", vibe: "Sharp architectural tally-counter energy" },
+            { name: "Rubik", family: "'Rubik', sans-serif", weight: 700, tracking: "-0.02em", size: "20px", vibe: "Soft bento-box corners, playful and clean" },
+            { name: "Fredoka", family: "'Fredoka', sans-serif", weight: 700, tracking: "-0.015em", size: "20.5px", vibe: "Bouncy conveyor-belt sushi party energy" },
+            { name: "Manrope", family: "'Manrope', sans-serif", weight: 800, tracking: "-0.03em", size: "19.5px", vibe: "Calm omakase counter with razor-clean digits" },
+            { name: "Archivo", family: "'Archivo', sans-serif", weight: 800, tracking: "-0.025em", size: "20px", vibe: "Tight sushi order-slip ticket energy" },
+            { name: "Unbounded", family: "'Unbounded', sans-serif", weight: 700, tracking: "-0.03em", size: "17.5px", vibe: "Wide Tokyo street-poster punch" }
+          ]
+        }
+      };
+
+      const selected = { food: 0, golf: 0, sushi: 0 };
+      let activeGame = "food";
+
+      function applyCardFont(game) {
+        const opt = OPTIONS[game].fonts[selected[game]];
+        const el = document.getElementById(`title-${game}`);
+        const tag = document.getElementById(`tag-${game}`);
+        el.style.fontFamily = opt.family;
+        el.style.fontWeight = opt.weight;
+        el.style.letterSpacing = opt.tracking;
+        el.style.fontSize = opt.size;
+        tag.textContent = opt.name;
+      }
+
+      function renderControls() {
+        document.querySelectorAll(".game-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === activeGame);
+        });
+        ["food", "golf", "sushi"].forEach((g) => {
+          document.getElementById(`card-${g}`).classList.toggle("is-editing", g === activeGame);
+        });
+
+        const group = OPTIONS[activeGame];
+        const current = group.fonts[selected[activeGame]];
+        document.getElementById("spec-label").textContent = `${group.label.toUpperCase()} · LIVE HEADING PREVIEW`;
+        const specTitle = document.getElementById("spec-title");
+        specTitle.textContent = `${group.label} · ${group.pagePreview}`;
+        specTitle.style.fontFamily = current.family;
+        specTitle.style.fontWeight = current.weight;
+        specTitle.style.letterSpacing = current.tracking;
+        document.getElementById("spec-meta").textContent = `${current.name} · Weight ${current.weight} · Tracking ${current.tracking}`;
+
+        const grid = document.getElementById("font-grid");
+        grid.innerHTML = "";
+        group.fonts.forEach((f, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `font-option ${idx === selected[activeGame] ? "active" : ""}`;
+          btn.innerHTML = `
+            <div class="font-option-top">
+              <span class="font-option-name">${idx + 1}. ${f.name}</span>
+              ${f.badge ? `<span class="font-option-badge">${f.badge}</span>` : ""}
+            </div>
+            <div class="font-option-sample" style="font-family:${f.family};font-weight:${f.weight};letter-spacing:${f.tracking};">${group.label}</div>
+            <div class="font-option-vibe">${f.vibe}</div>
+          `;
+          btn.addEventListener("click", () => {
+            selected[activeGame] = idx;
+            applyCardFont(activeGame);
+            renderControls();
+          });
+          grid.appendChild(btn);
+        });
+
+        document.getElementById("summary-bar").innerHTML = `
+          <span>Food Crawl: <strong>${OPTIONS.food.fonts[selected.food].name}</strong></span>
+          <span>Pub Golf: <strong>${OPTIONS.golf.fonts[selected.golf].name}</strong></span>
+          <span>Roll Call: <strong>${OPTIONS.sushi.fonts[selected.sushi].name}</strong></span>
+        `;
+      }
+
+      document.querySelectorAll(".game-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeGame = btn.dataset.tab;
+          renderControls();
+        });
+      });
+
+      ["food", "golf", "sushi"].forEach((g) => {
+        document.getElementById(`card-${g}`).addEventListener("click", () => {
+          activeGame = g;
+          renderControls();
+        });
+        applyCardFont(g);
+      });
+
+      document.getElementById("copy-picks").addEventListener("click", async () => {
+        const text = `Food Crawl: ${OPTIONS.food.fonts[selected.food].name} | Pub Golf: ${OPTIONS.golf.fonts[selected.golf].name} | Roll Call: ${OPTIONS.sushi.fonts[selected.sushi].name}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          const btn = document.getElementById("copy-picks");
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = "Copy My 3 Picks"), 1400);
+        } catch {
+          alert(text);
+        }
+      });
+
+      renderControls();
+    </script>
+  </body>
+</html>
