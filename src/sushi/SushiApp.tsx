@@ -261,32 +261,6 @@ export const SushiApp: React.FC<SushiAppProps> = ({
                 <Plus size={26} strokeWidth={2.6} />
               </button>
             </div>
-
-            {session.unit === 'pieces' && (
-              <div className="sushi-quick-adds">
-                <button
-                  type="button"
-                  className="sushi-chip mono"
-                  onClick={() => adjustCount(activePlayer.id, 2)}
-                >
-                  +2 Nigiri
-                </button>
-                <button
-                  type="button"
-                  className="sushi-chip mono"
-                  onClick={() => adjustCount(activePlayer.id, 6)}
-                >
-                  +6 Roll
-                </button>
-                <button
-                  type="button"
-                  className="sushi-chip mono"
-                  onClick={() => adjustCount(activePlayer.id, 8)}
-                >
-                  +8 Special
-                </button>
-              </div>
-            )}
           </section>
         )}
 
