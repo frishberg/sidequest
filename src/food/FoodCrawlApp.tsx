@@ -309,7 +309,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                       <div>
                         <h3>{stop.name}</h3>
                         <p className="stop-meta">
-                          <MapPin size={13} /> {stop.neighborhood} · {stop.address}
+                          <MapPin size={13} /> {stop.neighborhood}
                         </p>
                       </div>
                       <div className="stop-card-actions">
