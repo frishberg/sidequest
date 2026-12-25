@@ -2158,7 +2158,7 @@ body.theme-sushi {
   min-height: 100% !important;
   display: flex !important;
   flex-direction: column !important;
-  padding-bottom: 84px !important;
+  padding-bottom: 96px !important;
 }
 
 .lobby-main {
@@ -2166,13 +2166,30 @@ body.theme-sushi {
   display: flex !important;
   flex-direction: column !important;
   justify-content: center !important;
-  padding-top: 12px !important;
-  padding-bottom: 12px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+.lobby-head {
+  margin-bottom: 10px !important;
+}
+
+.lobby-head h1 {
+  font-size: 25px !important;
+  line-height: 1.1 !important;
+}
+
+.lobby-mode-toggle {
+  margin-bottom: 10px !important;
 }
 
 .lobby-card {
-  padding: 18px !important;
-  gap: 14px !important;
+  padding: 14px !important;
+  gap: 12px !important;
+}
+
+.lobby-cta {
+  margin-top: 10px !important;
 }
 
 .lobby-hero-head {
