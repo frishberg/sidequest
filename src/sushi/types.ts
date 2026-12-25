@@ -44,10 +44,10 @@ export function createSeedSushiSession(): SushiSession {
     unit: 'pieces',
     players: [
       makeSushiPlayer('Aron', 0, 26),
-      makeSushiPlayer('Ken', 1, 31),
-      makeSushiPlayer('Brandon', 2, 19),
-      makeSushiPlayer('Maya', 3, 22),
-      makeSushiPlayer('Josh', 4, 14),
+      makeSushiPlayer('Josh', 1, 24),
+      makeSushiPlayer('Ken', 2, 31),
+      makeSushiPlayer('Brandon', 3, 19),
+      makeSushiPlayer('Maya', 4, 22),
     ],
   };
 }

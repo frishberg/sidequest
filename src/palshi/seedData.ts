@@ -50,14 +50,14 @@ export function createDemoNight(): PalshiNight {
 
   const players: Player[] = [
     makePlayer('Aron', 0, startBal),
-    makePlayer('Ken', 1, startBal),
-    makePlayer('Brandon', 2, startBal),
-    makePlayer('Josh', 3, startBal),
+    makePlayer('Josh', 1, startBal),
+    makePlayer('Ken', 2, startBal),
+    makePlayer('Brandon', 3, startBal),
     makePlayer('Maya', 4, startBal),
     makePlayer('Priya', 5, startBal),
   ];
 
-  const [aron, ken, brandon, josh, maya, priya] = players;
+  const [aron, josh, ken, brandon, maya, priya] = players;
   const liquidityB = 8;
 
   const rawMarkets: Array<{

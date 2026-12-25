@@ -144,7 +144,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [routeBump, setRouteBump] = useState(0);
 
   // Shared Lobby Roster
-  const [players, setPlayers] = useState<string[]>(['Aron', 'Ken', 'Brandon', 'Maya', 'Josh']);
+  const [players, setPlayers] = useState<string[]>(['Aron', 'Josh', 'Ken', 'Brandon', 'Maya']);
   const [newPlayer, setNewPlayer] = useState('');
 
   // Food Crawl Setup
