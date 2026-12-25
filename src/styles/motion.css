@@ -1678,62 +1678,96 @@ body.theme-sushi {
   margin: 0 !important;
 }
 
-/* Elevated Mobile Game Cards */
+/* Compact Flat Mobile Game Cards (Zero Gradients) */
 .app-launcher-grid {
-  gap: 14px !important;
+  gap: 10px !important;
 }
 
 .launcher-card {
-  padding: 18px !important;
-  border-radius: 22px !important;
-  gap: 14px !important;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
-  border: none !important;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease !important;
+  padding: 15px 16px !important;
+  border-radius: 18px !important;
+  gap: 6px !important;
+  background-image: none !important;
+  box-shadow: 0 1px 3px rgba(17, 17, 17, 0.04) !important;
+  border: 1px solid rgba(17, 17, 17, 0.09) !important;
+  text-align: left !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.launcher-card:hover {
+  border-color: rgba(17, 17, 17, 0.18) !important;
+  box-shadow: 0 4px 14px rgba(17, 17, 17, 0.06) !important;
 }
 
 .launcher-card:active {
-  transform: scale(0.982) !important;
+  transform: scale(0.985) !important;
 }
 
 .launcher-food {
-  background: linear-gradient(180deg, #fffdf7 0%, #fcf4e2 100%) !important;
-  box-shadow: 0 2px 14px rgba(180, 125, 20, 0.08), 0 0 0 1.5px rgba(27, 23, 20, 0.12) !important;
+  background: #fffcf5 !important;
+  background-image: none !important;
+  border-color: rgba(180, 125, 20, 0.18) !important;
 }
 
 .launcher-palshi {
   background: #ffffff !important;
-  box-shadow: 0 2px 14px rgba(0, 182, 122, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.09) !important;
+  background-image: none !important;
+  border-color: rgba(0, 182, 122, 0.22) !important;
 }
 
 .launcher-golf {
-  background: linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%) !important;
-  box-shadow: 0 2px 14px rgba(19, 41, 75, 0.08), 0 0 0 1px rgba(19, 41, 75, 0.12) !important;
+  background: #f8fafc !important;
+  background-image: none !important;
+  border-color: rgba(19, 41, 75, 0.16) !important;
+}
+
+.launcher-golf::before {
+  display: none !important;
 }
 
 .launcher-sushi {
-  background: linear-gradient(180deg, #fffdfa 0%, #fdf2ec 100%) !important;
-  box-shadow: 0 2px 14px rgba(242, 106, 75, 0.08), 0 0 0 1px rgba(242, 106, 75, 0.16) !important;
+  background: #fffaf8 !important;
+  background-image: none !important;
+  border-color: rgba(242, 106, 75, 0.2) !important;
 }
 
-.launcher-icon-tile {
-  width: 46px !important;
-  height: 46px !important;
-  border-radius: 14px !important;
+.launcher-inline-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.launcher-body h2 {
-  font-size: 23px !important;
-  margin: 2px 0 4px !important;
+.launcher-inline-head h2 {
+  margin: 0 !important;
+  font-size: 20px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.025em !important;
 }
 
-.launcher-palshi .launcher-body h2 {
+.launcher-palshi .launcher-inline-head h2 {
   font-family: var(--font-palshi) !important;
-  font-size: 26px !important;
+  font-size: 22px !important;
   font-weight: 700 !important;
   letter-spacing: -0.04em !important;
   text-transform: none !important;
   color: #00b67a !important;
+}
+
+.launcher-icon-tile {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+  flex-shrink: 0 !important;
+}
+
+.launcher-desc {
+  margin: 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.38 !important;
+  color: #5c5c66 !important;
+  max-width: 92% !important;
 }
 
 .palshi-brand span:last-child {
@@ -1743,11 +1777,6 @@ body.theme-sushi {
   letter-spacing: -0.04em !important;
   text-transform: none !important;
   color: #00b67a !important;
-}
-
-.launcher-body p {
-  font-size: 13.5px !important;
-  line-height: 1.4 !important;
 }
 
 .launcher-preview-strip {

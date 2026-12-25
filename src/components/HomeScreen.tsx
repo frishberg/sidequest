@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ArrowRight,
-  Sparkles,
   TrendingUp,
   Utensils,
   Lock,
@@ -20,9 +18,7 @@ import {
 } from 'lucide-react';
 import type { HistoryEntry } from '../utils/historyStore';
 import type { FoodCrawl } from '../food/types';
-import { WAGER_MODES } from '../palshi/types';
 import type { PalshiNight } from '../palshi/types';
-import { ACTIVITY_MODES } from '../golf/types';
 import type { PubGolfCourse } from '../golf/types';
 import type { GemCrawl } from '../gems/types';
 import type { SushiSession } from '../sushi/types';
@@ -54,10 +50,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenGolf,
   onOpenSushi,
   onQuickJoin,
-  activeCrawl,
-  palshiNight,
-  golfCourse,
-  sushiSession,
   history,
   onOpenHistoryGame,
   onToggleImmortalize,
@@ -84,12 +76,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     document.addEventListener('mousedown', onDocClick);
     return () => document.removeEventListener('mousedown', onDocClick);
   }, [openMenuId]);
-  const ratedStops = activeCrawl.stops.filter((s) => Object.keys(s.ratings).length > 0).length;
-  const openMarkets = palshiNight.markets.filter((m) => !m.resolvedOutcome).length;
-  const wagerMeta = WAGER_MODES[palshiNight.wagerMode];
-  const golfMode = ACTIVITY_MODES[golfCourse.activityMode];
-  const sushiTotal = sushiSession.players.reduce((s, p) => s + p.count, 0);
-  const sushiLeader = [...sushiSession.players].sort((a, b) => b.count - a.count)[0];
 
   return (
     <div className="home-shell fade-in">
@@ -141,41 +127,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             onClick={onOpenFood}
             data-testid="launch-food-crawl"
           >
-            <div className="launcher-card-top">
-              <div className="launcher-icon-tile food-tile">
-                <Utensils size={26} strokeWidth={2.4} />
-              </div>
-              <span className="launcher-pill food-pill">
-                <Sparkles size={13} />
-                AI Crawl Planner
-              </span>
-            </div>
-
-            <div className="launcher-body">
-              <div className="launcher-eyebrow">FOOD DAY &amp; TASTING TRACKER</div>
+            <div className="launcher-inline-head">
               <h2>Food Crawl</h2>
-              <p>AI-planned food crawls with weighted tasting scores.</p>
-            </div>
-
-            <div className="launcher-preview-strip food-strip">
-              <div className="preview-stat">
-                <span className="preview-label">Active Crawl</span>
-                <strong>{activeCrawl.title}</strong>
-              </div>
-              <div className="preview-stat">
-                <span className="preview-label">Progress</span>
-                <strong className="mono">
-                  {ratedStops} / {activeCrawl.stops.length} stops
-                </strong>
+              <div className="launcher-icon-tile food-tile" aria-hidden="true">
+                <Utensils size={19} strokeWidth={2.3} />
               </div>
             </div>
-
-            <div className="launcher-cta-row">
-              <span className="launcher-cta-text">Open Food Crawl</span>
-              <span className="launcher-arrow">
-                <ArrowRight size={18} strokeWidth={2.6} />
-              </span>
-            </div>
+            <p className="launcher-desc">Plan a neighborhood food route and rate every stop together.</p>
           </button>
 
           {/* App 2: Palshi */}
@@ -185,41 +143,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             onClick={onOpenPalshi}
             data-testid="launch-palshi"
           >
-            <div className="launcher-card-top">
-              <div className="launcher-icon-tile palshi-tile">
-                <TrendingUp size={26} strokeWidth={2.6} />
-              </div>
-              <span className="launcher-pill palshi-pill">
-                <Lock size={12} />
-                Hidden-Subject Bets
-              </span>
-            </div>
-
-            <div className="launcher-body">
-              <div className="launcher-eyebrow palshi-eyebrow">FRIEND PREDICTION EXCHANGE</div>
+            <div className="launcher-inline-head">
               <h2>Palshi</h2>
-              <p>Live YES/NO bets about your pals, hidden from the subject.</p>
-            </div>
-
-            <div className="launcher-preview-strip palshi-strip">
-              <div className="preview-stat">
-                <span className="preview-label">Tonight&apos;s Floor</span>
-                <strong>{palshiNight.title}</strong>
-              </div>
-              <div className="preview-stat">
-                <span className="preview-label">Open Markets</span>
-                <strong className="mono">
-                  {openMarkets} live · {wagerMeta.label}
-                </strong>
+              <div className="launcher-icon-tile palshi-tile" aria-hidden="true">
+                <TrendingUp size={19} strokeWidth={2.5} />
               </div>
             </div>
-
-            <div className="launcher-cta-row palshi-cta-row">
-              <span className="launcher-cta-text">Enter Palshi Floor</span>
-              <span className="launcher-arrow palshi-arrow">
-                <ArrowRight size={18} strokeWidth={2.6} />
-              </span>
-            </div>
+            <p className="launcher-desc">Live YES/NO bets about your friends, hidden from the subject.</p>
           </button>
 
           {/* App 3: Pub Golf */}
@@ -229,40 +159,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             onClick={onOpenGolf}
             data-testid="launch-pub-golf"
           >
-            <div className="launcher-card-top">
-              <div className="launcher-icon-tile golf-tile">
-                <Flag size={25} strokeWidth={2.5} />
-              </div>
-              <span className="launcher-pill golf-pill-tag">
-                AI Bar Route
-              </span>
-            </div>
-
-            <div className="launcher-body">
-              <div className="launcher-eyebrow golf-eyebrow">BAR CRAWL SCORECARD</div>
+            <div className="launcher-inline-head">
               <h2>Pub Golf</h2>
-              <p>AI-planned bar golf scorecard with pars, penalties, and rule modes.</p>
-            </div>
-
-            <div className="launcher-preview-strip golf-strip">
-              <div className="preview-stat">
-                <span className="preview-label">Active Course</span>
-                <strong>{golfCourse.title}</strong>
-              </div>
-              <div className="preview-stat">
-                <span className="preview-label">Holes &amp; Rules</span>
-                <strong className="mono">
-                  {golfCourse.holes.length} holes · {golfMode.shortLabel}
-                </strong>
+              <div className="launcher-icon-tile golf-tile" aria-hidden="true">
+                <Flag size={18} strokeWidth={2.4} />
               </div>
             </div>
-
-            <div className="launcher-cta-row">
-              <span className="launcher-cta-text">Tee Off Pub Golf</span>
-              <span className="launcher-arrow golf-arrow">
-                <ArrowRight size={18} strokeWidth={2.6} />
-              </span>
-            </div>
+            <p className="launcher-desc">Bar crawl scorecard with pars, penalties, and house rules.</p>
           </button>
 
           {/* App 4: Roll Call (AYCE Sushi) — Hidden Gems archived in code for now */}
@@ -272,42 +175,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             onClick={onOpenSushi}
             data-testid="launch-sushi"
           >
-            <div className="launcher-card-top">
-              <div className="launcher-icon-tile sushi-tile">
-                <Fish size={25} strokeWidth={2.4} />
-              </div>
-              <span className="launcher-pill sushi-pill-tag">
-                AYCE Tally
-              </span>
-            </div>
-
-            <div className="launcher-body">
-              <div className="launcher-eyebrow sushi-eyebrow">ALL-YOU-CAN-EAT SUSHI</div>
+            <div className="launcher-inline-head">
               <h2>Roll Call</h2>
-              <p>Live table tally with a giant fullscreen +/- piece counter.</p>
-            </div>
-
-            <div className="launcher-preview-strip sushi-strip">
-              <div className="preview-stat">
-                <span className="preview-label">Table Total</span>
-                <strong className="mono">
-                  {sushiTotal} {sushiSession.unit}
-                </strong>
-              </div>
-              <div className="preview-stat">
-                <span className="preview-label">Leading</span>
-                <strong className="mono">
-                  {sushiLeader ? `${sushiLeader.name} (${sushiLeader.count})` : '—'}
-                </strong>
+              <div className="launcher-icon-tile sushi-tile" aria-hidden="true">
+                <Fish size={19} strokeWidth={2.3} />
               </div>
             </div>
-
-            <div className="launcher-cta-row">
-              <span className="launcher-cta-text">Start Roll Call</span>
-              <span className="launcher-arrow sushi-arrow">
-                <ArrowRight size={18} strokeWidth={2.6} />
-              </span>
-            </div>
+            <p className="launcher-desc">All-you-can-eat sushi tally with a fullscreen table counter.</p>
           </button>
         </section>
 
