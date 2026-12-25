@@ -1033,16 +1033,19 @@
 
 .golf-lb-head,
 .golf-lb-row {
-  grid-template-columns: 28px minmax(0, 1fr) 50px 56px !important;
+  grid-template-columns: 28px minmax(0, 1fr) 42px 54px 52px !important;
   gap: 6px !important;
   padding-left: 12px !important;
   padding-right: 12px !important;
+  align-items: center !important;
 }
 
 .golf-lb-head > span:nth-child(3),
 .golf-lb-head > span:nth-child(4),
+.golf-lb-head > span:nth-child(5),
 .golf-lb-row > :nth-child(3),
-.golf-lb-row > :nth-child(4) {
+.golf-lb-row > :nth-child(4),
+.golf-lb-row > :nth-child(5) {
   justify-self: end;
   text-align: right;
 }
@@ -1065,7 +1068,7 @@
 
 .food-shell .stats-strip {
   display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 8px !important;
   margin-top: 14px !important;
 }
@@ -1244,12 +1247,62 @@
   gap: 5px !important;
 }
 
-.secret-vault-card {
+.secret-vault-card,
+.classified-card.classified-compact {
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
   gap: 12px !important;
   padding: 16px !important;
+}
+
+.classified-card.classified-compact .classified-left {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.classified-card.classified-compact .classified-stats {
+  display: flex !important;
+  gap: 24px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-left: none !important;
+  padding-left: 0 !important;
+}
+
+/* Roll Call (Sushi) fullscreen counter: prevent wide player pill row from pushing grid wider than iPhone frame */
+.sushi-fullscreen {
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.sushi-fs-top {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.sushi-fs-players {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+}
+
+.sushi-fs-players::-webkit-scrollbar {
+  display: none;
+}
+
+.sushi-fs-number {
+  font-size: 136px !important;
+}
+
+.sushi-fs-controls {
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
 .vault-stats {
