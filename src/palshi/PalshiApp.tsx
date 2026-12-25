@@ -23,9 +23,9 @@ import type {
   WagerModeId,
 } from './types';
 import {
+  computeParimutuelPayouts,
   lmsrProbYes,
   probToCents,
-  proceedsFromSellShares,
   requiredResolutionVotes,
   sharesForStake,
 } from './lmsr';
@@ -241,7 +241,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
 
   const handleExecuteBuy = (marketId: string, side: 'YES' | 'NO', stake: number) => {
     const m = night.markets.find((x) => x.id === marketId);
-    if (!m || night.phase !== 'live' || m.resolvedOutcome || m.subjectPlayerId === viewer.id) return;
+    if (!m || night.phase !== 'live' || m.locked || m.resolvedOutcome || m.subjectPlayerId === viewer.id) return;
     if (stake <= 0 || stake > viewer.balance + 1e-6) return;
 
     const shares = sharesForStake(m.qYes, m.qNo, m.liquidityB, side, stake);
@@ -250,11 +250,26 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
     const probAfter = lmsrProbYes(nextQYes, nextQNo, m.liquidityB);
     const ts = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-    const prevPos = m.positions[viewer.id] ?? { yesShares: 0, noShares: 0, netSpent: 0 };
+    const prevPos = m.positions[viewer.id] ?? { yesShares: 0, noShares: 0, yesStake: 0, noStake: 0, netSpent: 0 };
+    const prevTotal = prevPos.yesShares + prevPos.noShares;
+    const prevYesStake =
+      prevPos.yesStake !== undefined
+        ? prevPos.yesStake
+        : prevTotal > 0
+          ? prevPos.netSpent * (prevPos.yesShares / prevTotal)
+          : 0;
+    const prevNoStake =
+      prevPos.noStake !== undefined
+        ? prevPos.noStake
+        : prevTotal > 0
+          ? prevPos.netSpent * (prevPos.noShares / prevTotal)
+          : 0;
     const nextPos = {
       yesShares: prevPos.yesShares + (side === 'YES' ? shares : 0),
       noShares: prevPos.noShares + (side === 'NO' ? shares : 0),
-      netSpent: prevPos.netSpent + stake,
+      yesStake: Math.round((prevYesStake + (side === 'YES' ? stake : 0)) * 100) / 100,
+      noStake: Math.round((prevNoStake + (side === 'NO' ? stake : 0)) * 100) / 100,
+      netSpent: Math.round((prevPos.netSpent + stake) * 100) / 100,
     };
 
     const nextMarkets = night.markets.map((x) =>
@@ -296,70 +311,23 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
       trades: [trade, ...night.trades],
     });
     onToast(
-      `${viewer.name} bought ${shares.toFixed(2)} ${side} shares · YES now ${probToCents(probAfter)}¢`
+      `${viewer.name} bet ${formatWager(stake, night.wagerMode)} on ${side} · YES now ${probToCents(probAfter)}%`
     );
   };
 
-  const handleExecuteSell = (marketId: string, side: 'YES' | 'NO', sharesToSell: number) => {
+  const handleToggleLock = (marketId: string) => {
     const m = night.markets.find((x) => x.id === marketId);
-    if (!m || night.phase !== 'live' || m.resolvedOutcome || m.subjectPlayerId === viewer.id) return;
-    const prevPos = m.positions[viewer.id];
-    if (!prevPos) return;
-    const maxOwned = side === 'YES' ? prevPos.yesShares : prevPos.noShares;
-    const shares = Math.min(maxOwned, sharesToSell);
-    if (shares <= 0.001) return;
-
-    const proceeds = proceedsFromSellShares(m.qYes, m.qNo, m.liquidityB, side, shares);
-    const nextQYes = side === 'YES' ? m.qYes - shares : m.qYes;
-    const nextQNo = side === 'NO' ? m.qNo - shares : m.qNo;
-    const probAfter = lmsrProbYes(nextQYes, nextQNo, m.liquidityB);
-    const ts = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-
-    const nextPos = {
-      yesShares: prevPos.yesShares - (side === 'YES' ? shares : 0),
-      noShares: prevPos.noShares - (side === 'NO' ? shares : 0),
-      netSpent: Math.max(0, prevPos.netSpent - proceeds),
-    };
-
-    const nextMarkets = night.markets.map((x) =>
-      x.id === marketId
-        ? {
-            ...x,
-            qYes: nextQYes,
-            qNo: nextQNo,
-            volume: Math.round((x.volume + proceeds) * 10) / 10,
-            history: [...x.history, { ts, probYes: probAfter }],
-            positions: { ...x.positions, [viewer.id]: nextPos },
-          }
-        : x
-    );
-
-    const nextPlayers = night.players.map((p) =>
-      p.id === viewer.id
-        ? { ...p, balance: Math.round((p.balance + proceeds) * 100) / 100 }
-        : p
-    );
-
-    const trade = {
-      id: `tr-${Date.now()}`,
-      marketId,
-      playerId: viewer.id,
-      action: 'sell' as const,
-      side,
-      shares,
-      cost: proceeds,
-      avgPrice: proceeds / shares,
-      probAfter,
-      timestamp: ts,
-    };
-
+    if (!m || m.resolvedOutcome || m.subjectPlayerId === viewer.id) return;
+    const nextLocked = !m.locked;
     onUpdateNight({
       ...night,
-      markets: nextMarkets,
-      players: nextPlayers,
-      trades: [trade, ...night.trades],
+      markets: night.markets.map((x) => (x.id === marketId ? { ...x, locked: nextLocked } : x)),
     });
-    onToast(`Sold ${shares.toFixed(2)} ${side} shares for ${formatWager(proceeds, night.wagerMode)}`);
+    onToast(
+      nextLocked
+        ? `Locked ${m.ticker}: no new bets allowed while resolving.`
+        : `Re-opened betting on ${m.ticker}.`
+    );
   };
 
   const handleVoteResolve = (marketId: string, outcome: 'YES' | 'NO') => {
@@ -376,10 +344,10 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
 
     let nextPlayers = night.players;
     if (settled) {
+      const payouts = computeParimutuelPayouts(m.positions, settled);
       nextPlayers = night.players.map((pl) => {
-        const pos = m.positions[pl.id];
-        if (!pos) return pl;
-        const payout = settled === 'YES' ? pos.yesShares : pos.noShares;
+        const payout = payouts[pl.id] || 0;
+        if (payout <= 0) return pl;
         return {
           ...pl,
           balance: Math.round((pl.balance + payout) * 100) / 100,
@@ -391,6 +359,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
       x.id === marketId
         ? {
             ...x,
+            locked: true,
             resolutionVotes: nextVotes,
             resolvedOutcome: settled,
             resolvedAt: settled
@@ -410,11 +379,11 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
     });
 
     if (settled) {
-      onToast(`Market ${m.ticker} settled ${settled}! Winning contracts paid out.`);
+      onToast(`Settled ${m.ticker} ${settled}! Pot split among ${settled} winners.`);
     } else {
       const count = outcome === 'YES' ? yesVotes : noVotes;
       onToast(
-        `${viewer.name} voted ${outcome} on ${m.ticker} (${count}/${quorum} needed to settle)`
+        `${m.ticker} locked · ${viewer.name} voted ${outcome} (${count}/${quorum} to settle)`
       );
     }
   };
@@ -793,6 +762,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                     onBack={() => setSelectedMarketId(null)}
                     onOpenTrade={(marketId, side) => setTradeTarget({ marketId, side })}
                     onVoteResolve={handleVoteResolve}
+                    onToggleLock={handleToggleLock}
                   />
                 );
               }
@@ -940,10 +910,10 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                           </div>
                         ) : (
                           <>
-                            {isRevealed ? (
+                            {isRevealed || market.locked ? (
                               <div className="closed-trading-pill">
                                 <Lock size={13} />
-                                <span>Trading Closed</span>
+                                <span>{isRevealed ? 'Trading Closed' : 'Betting Locked · Vote to Settle'}</span>
                               </div>
                             ) : (
                               <div className="trade-btn-pair" onClick={(e) => e.stopPropagation()}>
@@ -1106,7 +1076,6 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
         initialSide={tradeTarget?.side || 'YES'}
         onClose={() => setTradeTarget(null)}
         onExecuteBuy={handleExecuteBuy}
-        onExecuteSell={handleExecuteSell}
       />
 
       {/* New Night Setup Modal */}

@@ -1,7 +1,7 @@
 import React from 'react';
-import { ArrowLeft, CheckCircle2, Lock, TrendingUp } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Lock, Unlock, TrendingUp } from 'lucide-react';
 import type { PalshiMarket, PalshiNight, Player } from './types';
-import { lmsrProbYes, probToCents } from './lmsr';
+import { getMarketPots, lmsrProbYes, probToCents } from './lmsr';
 import { formatWager } from './seedData';
 import { ProbChart } from './ProbChart';
 
@@ -14,6 +14,7 @@ interface MarketDetailViewProps {
   onBack: () => void;
   onOpenTrade: (marketId: string, side: 'YES' | 'NO') => void;
   onVoteResolve: (marketId: string, outcome: 'YES' | 'NO') => void;
+  onToggleLock: (marketId: string) => void;
 }
 
 export const MarketDetailView: React.FC<MarketDetailViewProps> = ({
@@ -25,6 +26,7 @@ export const MarketDetailView: React.FC<MarketDetailViewProps> = ({
   onBack,
   onOpenTrade,
   onVoteResolve,
+  onToggleLock,
 }) => {
   const subject = night.players.find((p) => p.id === market.subjectPlayerId);
   const probYes = lmsrProbYes(market.qYes, market.qNo, market.liquidityB);
@@ -45,6 +47,7 @@ export const MarketDetailView: React.FC<MarketDetailViewProps> = ({
   const myResVote = market.resolutionVotes[viewer.id];
 
   const marketTrades = night.trades.filter((t) => t.marketId === market.id);
+  const pots = getMarketPots(market.positions);
 
   return (
     <section className="market-detail-view page-enter">
@@ -59,8 +62,26 @@ export const MarketDetailView: React.FC<MarketDetailViewProps> = ({
           </span>
           <span className="mono ticker">{market.ticker}</span>
           <span className="mono vol-text">
-            {formatWager(market.volume, night.wagerMode, true)} vol
+            Pot {formatWager(pots.totalPot, night.wagerMode, true)} ({pots.yesPot.toFixed(1)} Y · {pots.noPot.toFixed(1)} N)
           </span>
+          {!market.resolvedOutcome && !isRevealed && (
+            <button
+              type="button"
+              className="res-mini-btn"
+              onClick={() => onToggleLock(market.id)}
+              title="Freeze betting when the event happens so nobody can pile in late"
+            >
+              {market.locked ? (
+                <>
+                  <Unlock size={11} /> Unlock
+                </>
+              ) : (
+                <>
+                  <Lock size={11} /> Lock Odds
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
 
@@ -104,10 +125,14 @@ export const MarketDetailView: React.FC<MarketDetailViewProps> = ({
               Settled <strong>{market.resolvedOutcome}</strong> ({market.resolvedAt})
             </span>
           </div>
-        ) : isRevealed ? (
+        ) : isRevealed || market.locked ? (
           <div className="closed-trading-pill">
             <Lock size={13} />
-            <span>Trading Closed · Final Odds Locked</span>
+            <span>
+              {isRevealed
+                ? 'Trading Closed · Final Odds Locked'
+                : 'Betting Locked (Anti-Snipe) · Vote Below to Settle'}
+            </span>
           </div>
         ) : (
           <div className="trade-btn-pair detail-trade-pair">
@@ -116,7 +141,7 @@ export const MarketDetailView: React.FC<MarketDetailViewProps> = ({
               className="trade-pill-btn yes"
               onClick={() => onOpenTrade(market.id, 'YES')}
             >
-              <span>Buy YES</span>
+              <span>Bet YES</span>
               <strong className="mono">{yesCents}¢</strong>
             </button>
             <button
@@ -124,7 +149,7 @@ export const MarketDetailView: React.FC<MarketDetailViewProps> = ({
               className="trade-pill-btn no"
               onClick={() => onOpenTrade(market.id, 'NO')}
             >
-              <span>Buy NO</span>
+              <span>Bet NO</span>
               <strong className="mono">{noCents}¢</strong>
             </button>
           </div>

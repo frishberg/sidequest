@@ -110,6 +110,138 @@ export function previewBuyByStake(
 }
 
 /**
+ * Self-funded bar-proof parimutuel pot math with early-bird ticket weighting.
+ *
+ * - Every drink/point won comes strictly from the losing side's pot (100% conservation).
+ * - Early bettors who got better odds hold more ticket weight per unit staked than latecomers,
+ *   so piling in late cannot farm free drinks out of thin air.
+ * - If nobody bet on the losing side, winners simply receive their exact stake back.
+ */
+export function getMarketPots(positions: Record<string, { yesShares: number; noShares: number; yesStake?: number; noStake?: number; netSpent: number }>): {
+  yesPot: number;
+  noPot: number;
+  totalPot: number;
+  yesTickets: number;
+  noTickets: number;
+} {
+  let yesPot = 0;
+  let noPot = 0;
+  let yesTickets = 0;
+  let noTickets = 0;
+
+  Object.values(positions).forEach((pos) => {
+    const totalShares = pos.yesShares + pos.noShares;
+    const yStake =
+      pos.yesStake !== undefined
+        ? pos.yesStake
+        : totalShares > 0
+          ? pos.netSpent * (pos.yesShares / totalShares)
+          : 0;
+    const nStake =
+      pos.noStake !== undefined
+        ? pos.noStake
+        : totalShares > 0
+          ? pos.netSpent * (pos.noShares / totalShares)
+          : 0;
+
+    yesPot += yStake;
+    noPot += nStake;
+    yesTickets += pos.yesShares;
+    noTickets += pos.noShares;
+  });
+
+  return {
+    yesPot: Math.round(yesPot * 100) / 100,
+    noPot: Math.round(noPot * 100) / 100,
+    totalPot: Math.round((yesPot + noPot) * 100) / 100,
+    yesTickets,
+    noTickets,
+  };
+}
+
+export function estimateParimutuelBuy(params: {
+  qYes: number;
+  qNo: number;
+  b: number;
+  side: 'YES' | 'NO';
+  stake: number;
+  positions: Record<string, { yesShares: number; noShares: number; yesStake?: number; noStake?: number; netSpent: number }>;
+}): {
+  tickets: number;
+  probBefore: number;
+  probAfter: number;
+  estPayout: number;
+  estProfit: number;
+  yesPotAfter: number;
+  noPotAfter: number;
+} {
+  const { qYes, qNo, b, side, stake, positions } = params;
+  const probBefore = lmsrProbYes(qYes, qNo, b);
+  const tickets = sharesForStake(qYes, qNo, b, side, stake);
+  const nextYes = side === 'YES' ? qYes + tickets : qYes;
+  const nextNo = side === 'NO' ? qNo + tickets : qNo;
+  const probAfter = lmsrProbYes(nextYes, nextNo, b);
+
+  const pots = getMarketPots(positions);
+  const yesPotAfter = pots.yesPot + (side === 'YES' ? stake : 0);
+  const noPotAfter = pots.noPot + (side === 'NO' ? stake : 0);
+  const winTicketsAfter = (side === 'YES' ? pots.yesTickets : pots.noTickets) + tickets;
+  const losePot = side === 'YES' ? noPotAfter : yesPotAfter;
+
+  const profit = winTicketsAfter > 0 ? (tickets / winTicketsAfter) * losePot : 0;
+  const estPayout = stake + profit;
+
+  return {
+    tickets,
+    probBefore,
+    probAfter,
+    estPayout: Math.round(estPayout * 100) / 100,
+    estProfit: Math.round(profit * 100) / 100,
+    yesPotAfter: Math.round(yesPotAfter * 100) / 100,
+    noPotAfter: Math.round(noPotAfter * 100) / 100,
+  };
+}
+
+export function computeParimutuelPayouts(
+  positions: Record<string, { yesShares: number; noShares: number; yesStake?: number; noStake?: number; netSpent: number }>,
+  outcome: 'YES' | 'NO'
+): Record<string, number> {
+  const pots = getMarketPots(positions);
+  const winTicketsTotal = outcome === 'YES' ? pots.yesTickets : pots.noTickets;
+  const losePot = outcome === 'YES' ? pots.noPot : pots.yesPot;
+  const payouts: Record<string, number> = {};
+
+  Object.entries(positions).forEach(([playerId, pos]) => {
+    const totalShares = pos.yesShares + pos.noShares;
+    const yStake =
+      pos.yesStake !== undefined
+        ? pos.yesStake
+        : totalShares > 0
+          ? pos.netSpent * (pos.yesShares / totalShares)
+          : 0;
+    const nStake =
+      pos.noStake !== undefined
+        ? pos.noStake
+        : totalShares > 0
+          ? pos.netSpent * (pos.noShares / totalShares)
+          : 0;
+
+    if (winTicketsTotal <= 0.0001) {
+      // Nobody bet on the winning side: refund everyone's exact stake (zero lost drinks)
+      payouts[playerId] = Math.round((yStake + nStake) * 100) / 100;
+      return;
+    }
+
+    const myWinStake = outcome === 'YES' ? yStake : nStake;
+    const myWinTickets = outcome === 'YES' ? pos.yesShares : pos.noShares;
+    const myShareOfLosePot = (myWinTickets / winTicketsTotal) * losePot;
+    payouts[playerId] = Math.round((myWinStake + myShareOfLosePot) * 100) / 100;
+  });
+
+  return payouts;
+}
+
+/**
  * Majority resolution threshold:
  * Eligible voters = all players except the market's subject (N - 1).
  * Requires strict majority (> 50%), with a minimum of min(3, eligible) so 1-2 people can't rig it,

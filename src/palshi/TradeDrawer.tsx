@@ -2,12 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { X, ArrowRight, TrendingUp } from 'lucide-react';
 import { WAGER_MODES } from './types';
 import type { PalshiMarket, Player, WagerModeId } from './types';
-import {
-  lmsrProbYes,
-  previewBuyByStake,
-  probToCents,
-  proceedsFromSellShares,
-} from './lmsr';
+import { estimateParimutuelBuy, lmsrProbYes, probToCents } from './lmsr';
 import { formatWager } from './seedData';
 
 interface TradeDrawerProps {
@@ -18,7 +13,6 @@ interface TradeDrawerProps {
   initialSide: 'YES' | 'NO';
   onClose: () => void;
   onExecuteBuy: (marketId: string, side: 'YES' | 'NO', stake: number) => void;
-  onExecuteSell: (marketId: string, side: 'YES' | 'NO', shares: number) => void;
 }
 
 export const TradeDrawer: React.FC<TradeDrawerProps> = ({
@@ -29,53 +23,42 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
   initialSide,
   onClose,
   onExecuteBuy,
-  onExecuteSell,
 }) => {
   const mode = WAGER_MODES[wagerMode];
-  const [action, setAction] = useState<'buy' | 'sell'>('buy');
   const [side, setSide] = useState<'YES' | 'NO'>(initialSide);
   const [stake, setStake] = useState<number>(mode.quickStakes[1] || 2);
-  const [sellPct, setSellPct] = useState<number>(100);
 
   React.useEffect(() => {
     if (isOpen) {
       setSide(initialSide);
-      setAction('buy');
       setStake(Math.min(mode.quickStakes[1] || 2, Math.max(0.5, player.balance)));
-      setSellPct(100);
     }
   }, [isOpen, initialSide, mode.quickStakes, player.balance]);
-
-  const pos = market?.positions[player.id] ?? { yesShares: 0, noShares: 0, netSpent: 0 };
-  const ownedShares = side === 'YES' ? pos.yesShares : pos.noShares;
 
   const probYes = market ? lmsrProbYes(market.qYes, market.qNo, market.liquidityB) : 0.5;
   const yesCents = probToCents(probYes);
   const noCents = 100 - yesCents;
 
-  const buyPreview = useMemo(() => {
+  const preview = useMemo(() => {
     if (!market) return null;
-    return previewBuyByStake(market.qYes, market.qNo, market.liquidityB, side, Math.max(0, stake));
+    return estimateParimutuelBuy({
+      qYes: market.qYes,
+      qNo: market.qNo,
+      b: market.liquidityB,
+      side,
+      stake: Math.max(0, stake),
+      positions: market.positions,
+    });
   }, [market, side, stake]);
-
-  const sellShares = (ownedShares * sellPct) / 100;
-  const sellProceeds = useMemo(() => {
-    if (!market || sellShares <= 0) return 0;
-    return proceedsFromSellShares(market.qYes, market.qNo, market.liquidityB, side, sellShares);
-  }, [market, side, sellShares]);
 
   if (!isOpen || !market) return null;
 
   const canBuy = stake > 0 && stake <= player.balance + 1e-6;
-  const canSell = sellShares > 0.01;
 
   const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();
-    if (action === 'buy' && canBuy) {
+    if (canBuy) {
       onExecuteBuy(market.id, side, stake);
-      onClose();
-    } else if (action === 'sell' && canSell) {
-      onExecuteSell(market.id, side, sellShares);
       onClose();
     }
   };
@@ -96,26 +79,7 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
         </div>
 
         <form onSubmit={handleConfirm} className="trade-form">
-          {/* Buy / Sell Toggle */}
-          <div className="trade-mode-tabs">
-            <button
-              type="button"
-              className={`mode-tab ${action === 'buy' ? 'active' : ''}`}
-              onClick={() => setAction('buy')}
-            >
-              Buy
-            </button>
-            <button
-              type="button"
-              className={`mode-tab ${action === 'sell' ? 'active' : ''}`}
-              onClick={() => setAction('sell')}
-              disabled={pos.yesShares <= 0.01 && pos.noShares <= 0.01}
-            >
-              Sell
-            </button>
-          </div>
-
-          {/* YES / NO Selector */}
+          {/* Simple YES / NO Selector (Buy Only) */}
           <div className="side-selector-grid">
             <button
               type="button"
@@ -135,109 +99,71 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
             </button>
           </div>
 
-          {action === 'buy' ? (
-            <>
-              <div className="stake-header">
-                <label htmlFor="stake-input">Wager</label>
-                <span className="mono balance-chip">
-                  Bal: {formatWager(player.balance, wagerMode)}
-                </span>
-              </div>
+          <div className="stake-header">
+            <label htmlFor="stake-input">Bet ({mode.unitPlural})</label>
+            <span className="mono balance-chip">
+              Bal: {formatWager(player.balance, wagerMode)}
+            </span>
+          </div>
 
-              <div className="quick-stake-row">
-                {mode.quickStakes.map((amt) => (
-                  <button
-                    key={amt}
-                    type="button"
-                    className={`stake-pill mono ${Math.abs(stake - amt) < 0.01 ? 'active' : ''}`}
-                    onClick={() => setStake(amt)}
-                    disabled={amt > player.balance + 0.001}
-                  >
-                    {wagerMode === 'cash' ? `$${amt}` : amt}
-                  </button>
-                ))}
-              </div>
-
-              <input
-                id="stake-input"
-                type="number"
-                step="0.5"
-                min="0.5"
-                max={player.balance}
-                value={stake}
-                onChange={(e) => setStake(parseFloat(e.target.value) || 0)}
-                className="text-input mono"
-              />
-
-              {buyPreview && (
-                <div className="trade-glance-grid">
-                  <div className="trade-glance-cell payout">
-                    <span>If {side} wins</span>
-                    <strong className="mono">
-                      {formatWager(buyPreview.maxPayout, wagerMode)}
-                    </strong>
-                    <small className="mono">
-                      +{formatWager(buyPreview.potentialProfit, wagerMode, true)} profit
-                    </small>
-                  </div>
-                  <div className="trade-glance-cell">
-                    <span>YES odds move</span>
-                    <strong className="mono move-highlight">
-                      {probToCents(buyPreview.probBefore)}% <ArrowRight size={13} />{' '}
-                      {probToCents(buyPreview.probAfter)}%
-                    </strong>
-                    <small className="mono">
-                      {buyPreview.shares.toFixed(1)} shares · {probToCents(buyPreview.avgPrice)}¢
-                    </small>
-                  </div>
-                </div>
-              )}
-
+          <div className="quick-stake-row">
+            {mode.quickStakes.map((amt) => (
               <button
-                type="submit"
-                className={`btn big full-width ${side === 'YES' ? 'kalshi' : 'kalshi-no'}`}
-                disabled={!canBuy}
+                key={amt}
+                type="button"
+                className={`stake-pill mono ${Math.abs(stake - amt) < 0.01 ? 'active' : ''}`}
+                onClick={() => setStake(amt)}
+                disabled={amt > player.balance + 0.001}
               >
-                Buy {side} · {formatWager(stake, wagerMode)}
+                {wagerMode === 'cash' ? `$${amt}` : amt}
               </button>
-            </>
-          ) : (
-            <>
-              <div className="stake-header">
-                <label>Sell {side}</label>
-                <span className="mono balance-chip">{ownedShares.toFixed(1)} shares</span>
+            ))}
+          </div>
+
+          <input
+            id="stake-input"
+            type="number"
+            step="0.5"
+            min="0.5"
+            max={player.balance}
+            value={stake}
+            onChange={(e) => setStake(parseFloat(e.target.value) || 0)}
+            className="text-input mono"
+          />
+
+          {preview && (
+            <div className="trade-glance-grid">
+              <div className="trade-glance-cell payout">
+                <span>Est. win if {side}</span>
+                <strong className="mono">
+                  {formatWager(preview.estPayout, wagerMode)}
+                </strong>
+                <small className="mono">
+                  {preview.estProfit > 0.01
+                    ? `+${formatWager(preview.estProfit, wagerMode, true)} from ${side === 'YES' ? 'NO' : 'YES'} pot`
+                    : `Needs ${side === 'YES' ? 'NO' : 'YES'} bets in pot`}
+                </small>
               </div>
-              <div className="quick-stake-row">
-                {[25, 50, 75, 100].map((pct) => (
-                  <button
-                    key={pct}
-                    type="button"
-                    className={`stake-pill mono ${sellPct === pct ? 'active' : ''}`}
-                    onClick={() => setSellPct(pct)}
-                  >
-                    {pct}%
-                  </button>
-                ))}
+              <div className="trade-glance-cell">
+                <span>YES odds move</span>
+                <strong className="mono move-highlight">
+                  {probToCents(preview.probBefore)}% <ArrowRight size={13} />{' '}
+                  {probToCents(preview.probAfter)}%
+                </strong>
+                <small className="mono">
+                  Pot: {preview.yesPotAfter.toFixed(1)} Y · {preview.noPotAfter.toFixed(1)} N
+                </small>
               </div>
-              <div className="trade-glance-grid">
-                <div className="trade-glance-cell">
-                  <span>Selling</span>
-                  <strong className="mono">{sellShares.toFixed(1)} shares</strong>
-                </div>
-                <div className="trade-glance-cell payout">
-                  <span>You get</span>
-                  <strong className="mono">{formatWager(sellProceeds, wagerMode)}</strong>
-                </div>
-              </div>
-              <button
-                type="submit"
-                className="btn big full-width kalshi-dark"
-                disabled={!canSell}
-              >
-                Sell {side} · {formatWager(sellProceeds, wagerMode)}
-              </button>
-            </>
+            </div>
           )}
+
+          <button
+            type="submit"
+            className={`btn big full-width ${side === 'YES' ? 'kalshi' : 'kalshi-no'}`}
+            disabled={!canBuy}
+          >
+            Bet {side} · {formatWager(stake, wagerMode)}
+          </button>
         </form>
       </div>
     </div>

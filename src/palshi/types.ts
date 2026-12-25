@@ -96,6 +96,8 @@ export interface TradeRecord {
 export interface PlayerPosition {
   yesShares: number;
   noShares: number;
+  yesStake?: number;
+  noStake?: number;
   netSpent: number;
 }
 
@@ -110,6 +112,7 @@ export interface PalshiMarket {
   qYes: number;
   qNo: number;
   volume: number;
+  locked?: boolean;
   history: PricePoint[];
   positions: Record<string, PlayerPosition>;
   resolutionVotes: Record<string, 'YES' | 'NO'>;
