@@ -1947,12 +1947,13 @@ body.theme-sushi {
 
 .home-title {
   font-family: var(--font-hero) !important;
-  font-size: 29px !important;
-  font-weight: 700 !important;
-  line-height: 1.08 !important;
+  font-size: 36px !important;
+  font-weight: 800 !important;
+  line-height: 1.04 !important;
   letter-spacing: -0.04em !important;
   color: #111111 !important;
-  margin: 0 0 6px !important;
+  margin: 0 0 8px !important;
+  max-width: 12ch;
 }
 
 .home-title em::before {
@@ -1964,19 +1965,19 @@ body.theme-sushi {
 
 .home-lede {
   font-family: var(--font-hero) !important;
-  font-size: 14.5px !important;
+  font-size: 15.5px !important;
   font-weight: 500 !important;
-  color: #717171 !important;
+  color: #6b7280 !important;
   margin: 0 !important;
 }
 
 /* Compact Flat Mobile Game Cards (Zero Gradients) */
 .app-launcher-grid {
-  gap: 14px !important;
+  gap: 12px !important;
 }
 
 .launcher-card {
-  padding: 18px 17px !important;
+  padding: 17px 18px !important;
   border-radius: 18px !important;
   gap: 6px !important;
   background-image: none !important;
@@ -2033,7 +2034,7 @@ body.theme-sushi {
 
 .launcher-inline-head h2 {
   margin: 0 !important;
-  font-size: 20px !important;
+  font-size: 22px !important;
   line-height: 1.15 !important;
   letter-spacing: -0.025em !important;
 }
@@ -2063,7 +2064,7 @@ body.theme-sushi {
 
 .launcher-palshi .launcher-inline-head h2 {
   font-family: var(--font-palshi) !important;
-  font-size: 22px !important;
+  font-size: 23.5px !important;
   font-weight: 700 !important;
   letter-spacing: -0.04em !important;
   text-transform: none !important;
@@ -2071,16 +2072,16 @@ body.theme-sushi {
 }
 
 .launcher-icon-tile {
-  width: 36px !important;
-  height: 36px !important;
-  border-radius: 10px !important;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 11px !important;
   flex-shrink: 0 !important;
 }
 
 .launcher-desc {
   margin: 0 !important;
   font-family: var(--font-home) !important;
-  font-size: 13.5px !important;
+  font-size: 14.5px !important;
   line-height: 1.38 !important;
   color: #5c5c66 !important;
   max-width: 92% !important;
