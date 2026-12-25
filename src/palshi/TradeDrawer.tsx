@@ -15,6 +15,33 @@ interface TradeDrawerProps {
   onExecuteBuy: (marketId: string, side: 'YES' | 'NO', stake: number) => void;
 }
 
+const LAST_WAGER_KEY = 'sidequest_last_wager_v1';
+
+function loadLastWager(playerId: string, wagerMode: WagerModeId): number | null {
+  try {
+    const raw = localStorage.getItem(LAST_WAGER_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Record<string, number>;
+      const val = parsed[`${playerId}:${wagerMode}`];
+      if (typeof val === 'number' && val > 0) return val;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function saveLastWager(playerId: string, wagerMode: WagerModeId, amount: number): void {
+  try {
+    const raw = localStorage.getItem(LAST_WAGER_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    parsed[`${playerId}:${wagerMode}`] = amount;
+    localStorage.setItem(LAST_WAGER_KEY, JSON.stringify(parsed));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export const TradeDrawer: React.FC<TradeDrawerProps> = ({
   isOpen,
   market,
@@ -34,11 +61,13 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
   React.useEffect(() => {
     if (isOpen) {
       setSide(initialSide);
-      const initial = Math.min(mode.quickStakes[1] || 2, Math.max(stepSize, player.balance));
-      setStake(Math.round(initial * 10) / 10);
+      const remembered = loadLastWager(player.id, wagerMode);
+      const fallback = remembered ?? (mode.quickStakes[1] || 2);
+      const initial = Math.min(fallback, Math.max(stepSize, player.balance));
+      setStake(Math.max(stepSize, Math.round(initial * 10) / 10));
       setBump((b) => b + 1);
     }
-  }, [isOpen, initialSide, mode.quickStakes, player.balance, stepSize]);
+  }, [isOpen, initialSide, mode.quickStakes, player.id, player.balance, stepSize, wagerMode]);
 
   const probYes = market ? lmsrProbYes(market.qYes, market.qNo, market.liquidityB) : 0.5;
   const yesCents = probToCents(probYes);
@@ -67,11 +96,6 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
     setBump((b) => b + 1);
   };
 
-  const pickStake = (amt: number) => {
-    setStake(amt);
-    setBump((b) => b + 1);
-  };
-
   const canBuy = stake > 0 && stake <= player.balance + 1e-6;
   const unitLabel = stake === 1 ? mode.unitSingular : mode.unitPlural;
   const displayStake = wagerMode === 'cash' ? `$${stake}` : `${stake}`;
@@ -79,6 +103,7 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
   const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();
     if (canBuy) {
+      saveLastWager(player.id, wagerMode, stake);
       onExecuteBuy(market.id, side, stake);
       onClose();
     }
@@ -136,7 +161,7 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
               disabled={stake <= stepSize + 0.001}
               aria-label={`Decrease wager by ${stepSize}`}
             >
-              <ChevronDown size={30} strokeWidth={2.8} />
+              <ChevronDown size={36} strokeWidth={2.8} />
             </button>
 
             <div className="wager-step-readout">
@@ -153,22 +178,8 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
               disabled={stake + stepSize > player.balance + 0.001}
               aria-label={`Increase wager by ${stepSize}`}
             >
-              <ChevronUp size={30} strokeWidth={2.8} />
+              <ChevronUp size={36} strokeWidth={2.8} />
             </button>
-          </div>
-
-          <div className="quick-stake-row">
-            {mode.quickStakes.map((amt) => (
-              <button
-                key={amt}
-                type="button"
-                className={`stake-pill mono ${Math.abs(stake - amt) < 0.01 ? 'active' : ''}`}
-                onClick={() => pickStake(amt)}
-                disabled={amt > player.balance + 0.001}
-              >
-                {wagerMode === 'cash' ? `$${amt}` : amt}
-              </button>
-            ))}
           </div>
 
           {preview && (

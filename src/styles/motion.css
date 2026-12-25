@@ -375,25 +375,25 @@
    ========================================================================= */
 .wager-stepper {
   display: grid;
-  grid-template-columns: 68px 1fr 68px;
+  grid-template-columns: 84px 1fr 84px;
   align-items: center;
-  gap: 10px;
-  padding: 8px;
-  border-radius: 16px;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 18px;
   background: rgba(0, 0, 0, 0.03);
   border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .wager-step-btn {
-  height: 64px;
-  border-radius: 13px;
-  border: 1.5px solid #c5ddd0;
+  height: 82px;
+  border-radius: 15px;
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
   background: #ffffff;
-  color: #0b2419;
+  color: rgba(0, 0, 0, 0.9);
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(7, 38, 25, 0.06);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   transition:
     transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.14s ease,
@@ -402,10 +402,10 @@
 }
 
 .wager-step-btn.up {
-  background: #00d97e;
-  border-color: #00c270;
-  color: #072216;
-  box-shadow: 0 4px 12px rgba(0, 217, 126, 0.28);
+  background: #28cc95;
+  border-color: #20b884;
+  color: #003221;
+  box-shadow: 0 4px 14px rgba(40, 204, 149, 0.32);
 }
 
 .wager-step-btn:hover:not(:disabled) {
@@ -428,15 +428,15 @@
   align-items: center;
   justify-content: center;
   line-height: 1;
-  gap: 3px;
+  gap: 4px;
   user-select: none;
 }
 
 .wager-step-num {
-  font-size: clamp(38px, 10vw, 48px);
+  font-size: clamp(48px, 13vw, 60px);
   font-weight: 800;
   letter-spacing: -0.04em;
-  color: #0b2419;
+  color: rgba(0, 0, 0, 0.9);
   animation: sqNumberPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
