@@ -501,19 +501,18 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
               <span className="k-rule-pill">
                 {isRevealed ? (
                   <>
-                    <Unlock size={12} /> All secret vaults unlocked · Trading closed
+                    <Unlock size={12} /> Vaults open · Trading closed
                   </>
                 ) : (
                   <>
-                    <Lock size={12} /> {viewer.name} cannot see {viewer.name}&apos;s own bet
+                    <Lock size={12} /> {viewer.name}&apos;s bet hidden
                   </>
                 )}
               </span>
             </div>
             <h1>{night.title}</h1>
             <p className="palshi-sub">
-              {night.location} · {night.players.length} pals · Majority resolution ({quorum} of{' '}
-              {night.players.length - 1} eligible friends)
+              {night.location} · {night.players.length} pals · {quorum} votes to settle
             </p>
           </div>
 
@@ -779,32 +778,27 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
 
             {floorTab === 'markets' && (
               <div className="markets-layout">
-                {/* Classified Vault Card for Viewer's Own Market */}
+                {/* Compact Single-Row Classified Vault Strip */}
                 {ownMarket && !isRevealed && (
-                  <div className="k-box classified-card" data-testid="classified-vault">
+                  <div className="k-box classified-card classified-compact" data-testid="classified-vault">
                     <div className="classified-left">
                       <span className="classified-icon">
-                        <Lock size={22} />
+                        <Lock size={18} />
                       </span>
                       <div>
-                        <span className="classified-eyebrow mono">CLASSIFIED VAULT · EYES OFF</span>
-                        <h3>Your friends are actively trading on you, {viewer.name}.</h3>
-                        <p>
-                          Your market is hidden so you can&apos;t game the outcome. Switch to
-                          another friend in the top bar to preview their view, or ring the Closing
-                          Bell at the end of the night to reveal it!
-                        </p>
+                        <span className="classified-eyebrow mono">YOUR SECRET VAULT · LOCKED</span>
+                        <h3>Friends are trading on you, {viewer.name}</h3>
                       </div>
                     </div>
                     <div className="classified-stats mono">
                       <div>
-                        <span>TRADES ON YOU</span>
+                        <span>TRADES</span>
                         <strong>
                           {night.trades.filter((t) => t.marketId === ownMarket.id).length}
                         </strong>
                       </div>
                       <div>
-                        <span>VOLUME</span>
+                        <span>VOL</span>
                         <strong>{formatWager(ownMarket.volume, night.wagerMode, true)}</strong>
                       </div>
                     </div>
@@ -850,10 +844,6 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                       .filter(([, v]) => v === 'NO')
                       .map(([id]) => night.players.find((p) => p.id === id)?.name || '');
                     const myResVote = market.resolutionVotes[viewer.id];
-                    const latestTrade = night.trades.find((t) => t.marketId === market.id);
-                    const latestTrader = latestTrade
-                      ? night.players.find((p) => p.id === latestTrade.playerId)
-                      : null;
                     const myWinPayout =
                       market.resolvedOutcome && myPos
                         ? market.resolvedOutcome === 'YES'
@@ -875,47 +865,34 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                               {subject?.initials}
                             </span>
                             <span className="mono ticker">{market.ticker}</span>
-                            <span className="cat-pill">{market.category}</span>
                           </div>
                           <span className="mono vol-text">
-                            Vol {formatWager(market.volume, night.wagerMode, true)}
+                            {formatWager(market.volume, night.wagerMode, true)} vol
                           </span>
                         </div>
 
-                        <h3 className="market-question">{market.question}</h3>
-                        <p className="market-line">{market.lineDetail}</p>
-
-                        <div className="market-prob-row">
-                          <div className="prob-big-wrap">
+                        <div className="market-headline-row">
+                          <h3 className="market-question">{market.question}</h3>
+                          <div className="market-odds-glance">
                             <strong className="mono prob-big">{yesCents}%</strong>
-                            <span className="prob-caption">chance YES</span>
+                            <span className={`mono delta-badge ${delta >= 0 ? 'up' : 'down'}`}>
+                              {delta >= 0 ? `+${delta}%` : `${delta}%`}
+                            </span>
                           </div>
-                          <span className={`mono delta-badge ${delta >= 0 ? 'up' : 'down'}`}>
-                            {delta >= 0 ? `+${delta}%` : `${delta}%`}
-                          </span>
                         </div>
 
                         <ProbChart history={market.history} />
 
-                        {latestTrade && latestTrader && (
-                          <div className="last-trade-pill mono">
-                            Last: {latestTrader.name}{' '}
-                            {latestTrade.action === 'buy' ? 'bought' : 'sold'}{' '}
-                            {latestTrade.shares.toFixed(2)} {latestTrade.side} · YES now{' '}
-                            {probToCents(latestTrade.probAfter)}¢
-                          </div>
-                        )}
-
                         {hasPos && (
                           <div className="my-pos-strip mono">
-                            <span>Your Position:</span>
+                            <span>Held:</span>
                             {myPos.yesShares > 0.01 && (
                               <strong className="pos-yes">
-                                {myPos.yesShares.toFixed(2)} YES
+                                {myPos.yesShares.toFixed(1)} YES
                               </strong>
                             )}
                             {myPos.noShares > 0.01 && (
-                              <strong className="pos-no">{myPos.noShares.toFixed(2)} NO</strong>
+                              <strong className="pos-no">{myPos.noShares.toFixed(1)} NO</strong>
                             )}
                           </div>
                         )}
@@ -928,11 +905,11 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                           >
                             <CheckCircle2 size={16} />
                             <span>
-                              Settled <strong>{market.resolvedOutcome}</strong> ({market.resolvedAt})
+                              Settled <strong>{market.resolvedOutcome}</strong>
                               {myWinPayout > 0.01 && (
                                 <>
                                   {' '}
-                                  · You won{' '}
+                                  · Won{' '}
                                   <strong className="mono">
                                     +{formatWager(myWinPayout, night.wagerMode)}
                                   </strong>
@@ -945,7 +922,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                             {isRevealed ? (
                               <div className="closed-trading-pill">
                                 <Lock size={13} />
-                                <span>Trading Closed · Final Odds Locked</span>
+                                <span>Trading Closed</span>
                               </div>
                             ) : (
                               <div className="trade-btn-pair">
@@ -957,7 +934,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                                   }
                                   data-testid={`buy-yes-${market.ticker}`}
                                 >
-                                  <span>Buy YES</span>
+                                  <span>YES</span>
                                   <strong className="mono">{yesCents}¢</strong>
                                 </button>
                                 <button
@@ -968,46 +945,33 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                                   }
                                   data-testid={`buy-no-${market.ticker}`}
                                 >
-                                  <span>Buy NO</span>
+                                  <span>NO</span>
                                   <strong className="mono">{noCents}¢</strong>
                                 </button>
                               </div>
                             )}
 
-                            {/* Majority Resolution Consensus Bar */}
-                            <div className="resolution-box">
-                              <div className="res-head">
-                                <span className="res-title">
-                                  Majority Resolve ({quorum} votes to settle)
-                                </span>
-                                <span className="mono res-tally">
-                                  YES {yesVoters.length}/{quorum} · NO {noVoters.length}/{quorum}
-                                </span>
-                              </div>
-                              {(yesVoters.length > 0 || noVoters.length > 0) && (
-                                <div className="res-voters">
-                                  {yesVoters.length > 0 && (
-                                    <span>YES: {yesVoters.join(', ')}</span>
-                                  )}
-                                  {noVoters.length > 0 && <span>NO: {noVoters.join(', ')}</span>}
-                                </div>
-                              )}
-                              <div className="res-actions">
+                            {/* Sleek 1-Line Majority Resolve Bar */}
+                            <div className="resolution-inline">
+                              <span className="res-inline-label mono">
+                                Settle ({quorum} needed)
+                              </span>
+                              <div className="res-inline-btns">
                                 <button
                                   type="button"
-                                  className={`res-vote-btn yes ${myResVote === 'YES' ? 'voted' : ''}`}
+                                  className={`res-mini-btn yes ${myResVote === 'YES' ? 'voted' : ''}`}
                                   onClick={() => handleVoteResolve(market.id, 'YES')}
                                   data-testid={`resolve-yes-${market.ticker}`}
                                 >
-                                  {myResVote === 'YES' ? '✓ Voted YES' : 'Resolve YES'}
+                                  {myResVote === 'YES' ? '✓ ' : ''}YES {yesVoters.length}/{quorum}
                                 </button>
                                 <button
                                   type="button"
-                                  className={`res-vote-btn no ${myResVote === 'NO' ? 'voted' : ''}`}
+                                  className={`res-mini-btn no ${myResVote === 'NO' ? 'voted' : ''}`}
                                   onClick={() => handleVoteResolve(market.id, 'NO')}
                                   data-testid={`resolve-no-${market.ticker}`}
                                 >
-                                  {myResVote === 'NO' ? '✓ Voted NO' : 'Resolve NO'}
+                                  {myResVote === 'NO' ? '✓ ' : ''}NO {noVoters.length}/{quorum}
                                 </button>
                               </div>
                             </div>

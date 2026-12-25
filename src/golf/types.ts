@@ -12,25 +12,25 @@ export const ACTIVITY_MODES: Record<ActivityMode, ActivityModeMeta> = {
     id: 'none',
     label: 'None',
     shortLabel: 'None',
-    description: 'Classic pub golf: just the drink, par, and strokes.',
+    description: 'Just drinks, par, and strokes.',
   },
   constant_random: {
     id: 'constant_random',
     label: 'Constant Random',
     shortLabel: 'Constant Random',
-    description: 'One random house rule applies at every single bar all night (e.g. left hand only).',
+    description: 'One house rule at every bar.',
   },
   totally_random: {
     id: 'totally_random',
     label: 'Totally Random',
     shortLabel: 'Totally Random',
-    description: 'A fresh random activity or challenge is dealt for every individual bar.',
+    description: 'Fresh random rule per bar.',
   },
   preset: {
     id: 'preset',
-    label: 'Pre-set (Manual)',
+    label: 'Pre-set',
     shortLabel: 'Pre-set',
-    description: 'Type your own custom activity or rule for each bar manually.',
+    description: 'Type your own rule per bar.',
   },
 };
 

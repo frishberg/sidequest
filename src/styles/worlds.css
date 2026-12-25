@@ -317,6 +317,87 @@ body.theme-palshi {
   box-shadow: 0 10px 28px rgba(11, 36, 25, 0.14);
 }
 
+.palshi-shell .classified-compact {
+  padding: 14px 18px;
+}
+
+.palshi-shell .classified-compact h3 {
+  font-size: 16px;
+  margin: 2px 0 0;
+}
+
+.palshi-shell .market-headline-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.palshi-shell .market-headline-row .market-question {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  flex: 1;
+}
+
+.palshi-shell .market-odds-glance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.palshi-shell .market-odds-glance .prob-big {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.palshi-shell .resolution-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #e6f0ea;
+}
+
+.palshi-shell .res-inline-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5b786a;
+}
+
+.palshi-shell .res-inline-btns {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.palshi-shell .res-mini-btn {
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid #d5e5dc;
+  background: #f6fbf8;
+  font: 700 11px var(--mono);
+  color: #0b2419;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.palshi-shell .res-mini-btn.yes:hover,
+.palshi-shell .res-mini-btn.yes.voted {
+  background: #00d97e;
+  border-color: #00c270;
+  color: #082317;
+}
+
+.palshi-shell .res-mini-btn.no:hover,
+.palshi-shell .res-mini-btn.no.voted {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
 .ios-dock.dock-kalshi {
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.94);

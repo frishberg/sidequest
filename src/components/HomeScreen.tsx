@@ -65,8 +65,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             What&apos;s the <em>sidequest</em> tonight?
           </h1>
           <p className="home-lede">
-            One home screen for every spontaneous food crawl, night-out prediction market, and
-            friendly showdown with your crew. Pick what you&apos;re doing today.
+            Pick tonight&apos;s game with your crew.
           </p>
         </section>
 
@@ -91,10 +90,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="launcher-body">
               <div className="launcher-eyebrow">FOOD DAY &amp; TASTING TRACKER</div>
               <h2>Food Crawl</h2>
-              <p>
-                Plan a Thai, taco, ramen, or pizza crawl in any city. Rate every stop on custom
-                weighted criteria and crown the #1 spot on a live leaderboard.
-              </p>
+              <p>AI-planned food crawls with weighted tasting scores.</p>
             </div>
 
             <div className="launcher-preview-strip food-strip">
@@ -138,11 +134,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="launcher-body">
               <div className="launcher-eyebrow palshi-eyebrow">FRIEND PREDICTION EXCHANGE</div>
               <h2>Palshi</h2>
-              <p>
-                Kalshi for your pals. Propose bets about each friend, vote on the slate, trade YES
-                and NO contracts live with real AMM math, and keep every friend&apos;s own bet
-                secret.
-              </p>
+              <p>Live YES/NO bets about your pals, hidden from the subject.</p>
             </div>
 
             <div className="launcher-preview-strip palshi-strip">
@@ -185,10 +177,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="launcher-body">
               <div className="launcher-eyebrow golf-eyebrow">BAR CRAWL SCORECARD</div>
               <h2>Pub Golf</h2>
-              <p>
-                9-hole NYC pub crawl scorecard with pars, birdies, hazards, and custom bar
-                activities: None, Constant Random, Totally Random, or Pre-set rules.
-              </p>
+              <p>AI-planned bar golf scorecard with pars, penalties, and rule modes.</p>
             </div>
 
             <div className="launcher-preview-strip golf-strip">
@@ -232,10 +221,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="launcher-body">
               <div className="launcher-eyebrow gems-eyebrow">INTERESTING BAR CRAWL</div>
               <h2>Hidden Gems</h2>
-              <p>
-                Skip generic bars: find secret laundromat doors, pinball speakeasies, indoor
-                shuffleboard, and wild-aesthetic lounges with AI tweaks.
-              </p>
+              <p>Secret entrances, pinball speakeasies, and wild-aesthetic bars.</p>
             </div>
 
             <div className="launcher-preview-strip gems-strip">
