@@ -1285,7 +1285,8 @@
    edge-to-edge on phone) with clean single-line navigation & refined craft.
    ========================================================================= */
 :root {
-  --font-home: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-home: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-brand: 'Unbounded', 'Space Grotesk', sans-serif;
   --mobile-max: 402px;
 }
 
@@ -1549,23 +1550,25 @@ body.theme-sushi {
 }
 
 .sq-logo-mark {
-  width: 32px !important;
-  height: 32px !important;
-  border-radius: 10px !important;
-  background: linear-gradient(145deg, #2563eb 0%, #4f46e5 100%) !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 9px !important;
+  background: #111111 !important;
+  background-image: none !important;
   color: #ffffff !important;
   border: none !important;
-  box-shadow: 0 3px 10px rgba(59, 72, 246, 0.3) !important;
+  box-shadow: none !important;
   display: grid;
   place-items: center;
 }
 
 .sq-brand-name {
-  font-family: var(--font-home) !important;
-  font-size: 18px !important;
-  font-weight: 800 !important;
-  letter-spacing: -0.03em !important;
-  color: #222222 !important;
+  font-family: var(--font-brand) !important;
+  font-size: 13.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #111111 !important;
   line-height: 1 !important;
 }
 
@@ -1655,11 +1658,11 @@ body.theme-sushi {
 
 .home-title {
   font-family: var(--font-home) !important;
-  font-size: 30px !important;
-  font-weight: 800 !important;
-  line-height: 1.1 !important;
-  letter-spacing: -0.035em !important;
-  color: #222222 !important;
+  font-size: 29px !important;
+  font-weight: 700 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.04em !important;
+  color: #111111 !important;
   margin: 0 0 6px !important;
 }
 

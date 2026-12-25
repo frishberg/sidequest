@@ -83,21 +83,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <div className="wrap home-nav">
           <div className="sq-brand">
             <span className="sq-logo-mark" aria-hidden="true">
-              <svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+              <svg viewBox="0 0 64 64" width="21" height="21" fill="none">
                 <path
                   d="M22 50V14"
                   stroke="#FFFFFF"
-                  strokeOpacity="0.4"
-                  strokeWidth="6.5"
+                  strokeOpacity="0.34"
+                  strokeWidth="6"
                   strokeLinecap="round"
                 />
                 <path
-                  d="M22 50V44C22 33 30 28 42 24"
+                  d="M22 50V43C22 33 30 28 42 24"
                   stroke="#FFFFFF"
-                  strokeWidth="6.5"
+                  strokeWidth="6"
                   strokeLinecap="round"
                 />
-                <circle cx="45" cy="22" r="5.5" fill="#FFFFFF" />
+                <circle cx="45" cy="22" r="5" fill="#FFFFFF" />
               </svg>
             </span>
             <span className="sq-brand-name">Sidequest</span>
@@ -113,9 +113,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       <main className="wrap home-main">
         <section className="home-hero">
-          <h1 className="home-title">
-            What&apos;s the <em>move</em> tonight?
-          </h1>
+          <h1 className="home-title">What&apos;s the move tonight?</h1>
           <p className="home-lede">Pick a game and send the room code.</p>
         </section>
 
