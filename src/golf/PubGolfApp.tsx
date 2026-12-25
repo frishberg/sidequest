@@ -10,7 +10,6 @@ import {
   Check,
   X,
   Edit3,
-  AlertTriangle,
   Users,
   Sparkles,
   RefreshCw,
@@ -388,13 +387,6 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                   <span className="drink-tag mono">DRINK</span>
                   <strong>{hole.drink}</strong>
                 </div>
-
-                {hole.hazardNote && (
-                  <div className="hazard-note">
-                    <AlertTriangle size={13} />
-                    <span>{hole.hazardNote}</span>
-                  </div>
-                )}
 
                 {/* Per-hole Activity Block based on selected Activity Mode */}
                 {course.activityMode === 'constant_random' && (
