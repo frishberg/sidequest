@@ -65,8 +65,8 @@
   --kalshi-blue: #0a46e0;
 
   /* Typography */
-  --display: "Bricolage Grotesque", "Figtree", system-ui, -apple-system, sans-serif;
-  --font: "Figtree", system-ui, -apple-system, sans-serif;
+  --display: "Bricolage Grotesque", "DM Sans", system-ui, -apple-system, sans-serif;
+  --font: "DM Sans", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Motion */

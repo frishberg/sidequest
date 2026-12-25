@@ -1285,9 +1285,9 @@
    edge-to-edge on phone) with clean single-line navigation & refined craft.
    ========================================================================= */
 :root {
-  --font-home: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-hero: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-brand: 'Unbounded', 'Space Grotesk', sans-serif;
+  --font-home: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hero: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-brand: 'Unbounded', 'DM Sans', sans-serif;
   --mobile-max: 402px;
 }
 
