@@ -1,6 +1,7 @@
-import React from 'react';
-import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Compass, Camera, Flag, Fish, KeyRound } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Unlock, Compass, Flag, Fish, KeyRound, History } from 'lucide-react';
 import { DevinBadge } from './DevinBadge';
+import type { HistoryEntry } from '../utils/historyStore';
 import type { FoodCrawl } from '../food/types';
 import { WAGER_MODES } from '../palshi/types';
 import type { PalshiNight } from '../palshi/types';
@@ -21,6 +22,9 @@ interface HomeScreenProps {
   golfCourse: PubGolfCourse;
   gemCrawl: GemCrawl;
   sushiSession: SushiSession;
+  history: HistoryEntry[];
+  onOpenHistoryGame: (entry: HistoryEntry) => void;
+  onToggleImmortalize: (entryId: string) => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -33,7 +37,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   palshiNight,
   golfCourse,
   sushiSession,
+  history,
+  onOpenHistoryGame,
+  onToggleImmortalize,
 }) => {
+  const [armedUnlockId, setArmedUnlockId] = useState<string | null>(null);
   const ratedStops = activeCrawl.stops.filter((s) => Object.keys(s.ratings).length > 0).length;
   const openMarkets = palshiNight.markets.filter((m) => !m.resolvedOutcome).length;
   const wagerMeta = WAGER_MODES[palshiNight.wagerMode];
@@ -259,23 +267,90 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </button>
         </section>
 
-        {/* Subtle upcoming modules strip to sell the umbrella iOS vision */}
-        <section className="upcoming-strip" aria-label="More sidequests coming soon">
-          <div className="upcoming-head">
-            <span className="upcoming-eyebrow">ON THE ROADMAP</span>
-            <span className="upcoming-sub">More games for the crew</span>
-          </div>
-          <div className="upcoming-grid">
-            <div className="upcoming-card">
-              <span className="upcoming-icon">
-                <Camera size={18} />
-              </span>
-              <div>
-                <strong>Photo Scavenger</strong>
-                <span>Timed city bounty board with crew voting</span>
-              </div>
-              <span className="soon-tag">SOON</span>
+        {/* Game History with Host Immortalize / Unimmortalize */}
+        <section className="history-section" aria-label="Game History">
+          <div className="history-head">
+            <div className="history-title-wrap">
+              <History size={16} />
+              <strong>Game History</strong>
             </div>
+            <span className="history-sub mono">Immortalize locks all values</span>
+          </div>
+
+          <div className="history-list">
+            {history.map((entry) => {
+              const isArmed = armedUnlockId === entry.id;
+              const GameIcon =
+                entry.game === 'food'
+                  ? Utensils
+                  : entry.game === 'palshi'
+                    ? TrendingUp
+                    : entry.game === 'golf'
+                      ? Flag
+                      : Fish;
+              return (
+                <div
+                  key={entry.id}
+                  className={`history-row ${entry.immortalized ? 'is-immortalized' : ''}`}
+                >
+                  <button
+                    type="button"
+                    className="history-main-btn"
+                    onClick={() => onOpenHistoryGame(entry)}
+                  >
+                    <span className={`history-icon history-icon-${entry.game}`}>
+                      <GameIcon size={15} strokeWidth={2.5} />
+                    </span>
+                    <div className="history-info">
+                      <div className="history-name-line">
+                        <strong>{entry.title}</strong>
+                        {entry.immortalized && (
+                          <span className="immortal-pill mono">
+                            <Lock size={10} /> IMMORTALIZED
+                          </span>
+                        )}
+                      </div>
+                      <span className="history-meta mono">
+                        {entry.dateLabel}
+                        {entry.roomCode ? ` · ${entry.roomCode}` : ''} · {entry.summaryStat}
+                      </span>
+                    </div>
+                  </button>
+
+                  <div className="history-actions">
+                    <button
+                      type="button"
+                      className={`btn small ${
+                        entry.immortalized ? 'ghost' : 'ghost'
+                      } ${isArmed ? 'btn-confirm-armed' : ''}`}
+                      onClick={() => {
+                        if (entry.immortalized && !isArmed) {
+                          setArmedUnlockId(entry.id);
+                          window.setTimeout(() => {
+                            setArmedUnlockId((curr) => (curr === entry.id ? null : curr));
+                          }, 4000);
+                          return;
+                        }
+                        setArmedUnlockId(null);
+                        onToggleImmortalize(entry.id);
+                      }}
+                    >
+                      {entry.immortalized ? (
+                        <>
+                          <Unlock size={13} />
+                          <span>{isArmed ? 'Confirm Unlock?' : 'Unimmortalize'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Lock size={13} />
+                          <span>Immortalize</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
       </main>

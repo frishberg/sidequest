@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Compass, Utensils, TrendingUp, Flag, Fish } from 'lucide-react';
+import { Compass, Utensils, TrendingUp, Flag, Fish, Lock, Unlock } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
+import { loadHistory, saveHistory } from './utils/historyStore';
+import type { HistoryEntry } from './utils/historyStore';
 import { GameLobbyFlow } from './components/GameLobbyFlow';
 import type { GameLaunchConfig, LobbyGameId } from './components/GameLobbyFlow';
 import { FoodCrawlApp } from './food/FoodCrawlApp';
@@ -104,6 +106,46 @@ export function App() {
   const [golfCourse, setGolfCourse] = useState<PubGolfCourse>(loadGolf);
   const [gemCrawl, setGemCrawl] = useState<GemCrawl>(loadGems);
   const [sushiSession, setSushiSession] = useState<SushiSession>(loadSushi);
+  const [history, setHistory] = useState<HistoryEntry[]>(() =>
+    loadHistory([
+      {
+        id: loadCrawls()[0].id,
+        game: 'food',
+        title: loadCrawls()[0].title,
+        subtitle: loadCrawls()[0].city,
+        dateLabel: 'Tonight',
+        summaryStat: `${loadCrawls()[0].stops.length} stops`,
+        immortalized: false,
+      },
+      {
+        id: loadPalshi().id,
+        game: 'palshi',
+        title: loadPalshi().title,
+        subtitle: loadPalshi().location,
+        dateLabel: 'Tonight',
+        summaryStat: `${loadPalshi().markets.length} markets`,
+        immortalized: false,
+      },
+      {
+        id: loadGolf().id,
+        game: 'golf',
+        title: loadGolf().title,
+        subtitle: loadGolf().city,
+        dateLabel: 'Tonight',
+        summaryStat: `${loadGolf().holes.length} holes`,
+        immortalized: false,
+      },
+      {
+        id: loadSushi().id,
+        game: 'sushi',
+        title: loadSushi().restaurant,
+        subtitle: loadSushi().neighborhood,
+        dateLabel: 'Tonight',
+        summaryStat: `$${loadSushi().pricePerPerson} AYCE`,
+        immortalized: false,
+      },
+    ])
+  );
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -154,8 +196,48 @@ export function App() {
     }
   }, [sushiSession]);
 
+  useEffect(() => {
+    saveHistory(history);
+  }, [history]);
+
   const showToast = (msg: string) => {
     setToast(msg);
+  };
+
+  const activeCrawl = crawls.find((c) => c.id === activeCrawlId) || crawls[0];
+
+  const isGameImmortalized = (game: LobbyGameId): boolean => {
+    const id =
+      game === 'food'
+        ? activeCrawl.id
+        : game === 'palshi'
+          ? palshiNight.id
+          : game === 'golf'
+            ? golfCourse.id
+            : sushiSession.id;
+    const byId = history.find((h) => h.id === id);
+    if (byId) return byId.immortalized;
+    const latest = history.find((h) => h.game === game);
+    return latest?.immortalized ?? false;
+  };
+
+  const handleToggleImmortalize = (entryId: string) => {
+    setHistory((prev) =>
+      prev.map((h) => {
+        if (h.id !== entryId) return h;
+        const nextVal = !h.immortalized;
+        showToast(
+          nextVal
+            ? `Immortalized "${h.title}" — all values locked.`
+            : `Unimmortalized "${h.title}" — editable again.`
+        );
+        return { ...h, immortalized: nextVal };
+      })
+    );
+  };
+
+  const recordHistory = (entry: HistoryEntry) => {
+    setHistory((prev) => [entry, ...prev.filter((h) => h.id !== entry.id)]);
   };
 
   useEffect(() => {
@@ -170,10 +252,18 @@ export function App() {
   };
 
   const handleUpdateCrawl = (updated: FoodCrawl) => {
+    if (isGameImmortalized('food')) {
+      showToast('This crawl is immortalized. Unimmortalize it in Game History to edit.');
+      return;
+    }
     setCrawls((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
   };
 
   const handleSaveRating = (crawlId: string, stopId: string, rating: StopRating) => {
+    if (isGameImmortalized('food')) {
+      showToast('This crawl is immortalized. Unimmortalize it in Game History to edit.');
+      return;
+    }
     setCrawls((prev) =>
       prev.map((c) => {
         if (c.id !== crawlId) return c;
@@ -209,6 +299,16 @@ export function App() {
         })),
       };
       handleCreateCrawl(created);
+      recordHistory({
+        id: created.id,
+        game: 'food',
+        title: created.title,
+        subtitle: created.city,
+        dateLabel: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }),
+        roomCode: cfg.roomCode,
+        summaryStat: `${created.stops.length} stops`,
+        immortalized: false,
+      });
       setLobbyGame(null);
       setTab('food');
       showToast(`Room ${cfg.roomCode} live · ${created.title}`);
@@ -220,16 +320,27 @@ export function App() {
       const startBal = WAGER_MODES[mode].startingBankroll;
       const demo = createDemoNight();
       const players = cfg.players.map((name, i) => makePlayer(name, i, startBal));
-      setPalshiNight({
+      const nextNight: PalshiNight = {
         ...demo,
         id: `night-${Date.now()}`,
         title: cfg.nightTitle?.trim() || 'Palshi Night',
         wagerMode: mode,
         players: players.length >= 3 ? players : demo.players,
+      };
+      setPalshiNight(nextNight);
+      recordHistory({
+        id: nextNight.id,
+        game: 'palshi',
+        title: nextNight.title,
+        subtitle: nextNight.location,
+        dateLabel: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }),
+        roomCode: cfg.roomCode,
+        summaryStat: `${nextNight.markets.length} markets`,
+        immortalized: false,
       });
       setLobbyGame(null);
       setTab('palshi');
-      showToast(`Room ${cfg.roomCode} live · Palshi Floor Open`);
+      showToast(`Room ${cfg.roomCode} live · PALSHI Floor Open`);
       return;
     }
 
@@ -253,6 +364,16 @@ export function App() {
         })),
       };
       setGolfCourse(created);
+      recordHistory({
+        id: created.id,
+        game: 'golf',
+        title: created.title,
+        subtitle: created.city,
+        dateLabel: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }),
+        roomCode: cfg.roomCode,
+        summaryStat: `${created.holes.length} holes`,
+        immortalized: false,
+      });
       setLobbyGame(null);
       setTab('golf');
       showToast(`Room ${cfg.roomCode} live · ${created.title}`);
@@ -261,13 +382,24 @@ export function App() {
 
     if (cfg.game === 'sushi') {
       const players = cfg.players.map((name, i) => makeSushiPlayer(name, i, 0));
-      setSushiSession({
+      const nextSushi: SushiSession = {
         id: `sushi-${Date.now()}`,
         restaurant: cfg.restaurant?.trim() || 'Shinju Sushi',
         neighborhood: 'NYC',
         pricePerPerson: cfg.sushiPrice || 38,
         unit: cfg.sushiUnit || 'pieces',
         players,
+      };
+      setSushiSession(nextSushi);
+      recordHistory({
+        id: nextSushi.id,
+        game: 'sushi',
+        title: nextSushi.restaurant,
+        subtitle: nextSushi.neighborhood,
+        dateLabel: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }),
+        roomCode: cfg.roomCode,
+        summaryStat: `$${nextSushi.pricePerPerson} AYCE`,
+        immortalized: false,
       });
       setLobbyGame(null);
       setTab('sushi');
@@ -275,7 +407,46 @@ export function App() {
     }
   };
 
-  const activeCrawl = crawls.find((c) => c.id === activeCrawlId) || crawls[0];
+  const guardedUpdatePalshi = (next: PalshiNight) => {
+    if (isGameImmortalized('palshi')) {
+      showToast('This PALSHI night is immortalized. Unimmortalize it in Game History to edit.');
+      return;
+    }
+    setPalshiNight(next);
+  };
+
+  const guardedUpdateGolf = (next: PubGolfCourse) => {
+    if (isGameImmortalized('golf')) {
+      showToast('This Pub Golf round is immortalized. Unimmortalize it in Game History to edit.');
+      return;
+    }
+    setGolfCourse(next);
+  };
+
+  const guardedUpdateSushi = (next: SushiSession) => {
+    if (isGameImmortalized('sushi')) {
+      showToast('This Roll Call table is immortalized. Unimmortalize it in Game History to edit.');
+      return;
+    }
+    setSushiSession(next);
+  };
+
+  const currentImmortalEntry =
+    tab === 'food' || tab === 'palshi' || tab === 'golf' || tab === 'sushi'
+      ? history.find(
+          (h) =>
+            h.immortalized &&
+            (h.id ===
+              (tab === 'food'
+                ? activeCrawl.id
+                : tab === 'palshi'
+                  ? palshiNight.id
+                  : tab === 'golf'
+                    ? golfCourse.id
+                    : sushiSession.id) ||
+              h.game === tab)
+        ) || null
+      : null;
 
   return (
     <div className="app-root">
@@ -328,7 +499,34 @@ export function App() {
           golfCourse={golfCourse}
           gemCrawl={gemCrawl}
           sushiSession={sushiSession}
+          history={history}
+          onOpenHistoryGame={(entry) => {
+            if (entry.game === 'food' && crawls.some((c) => c.id === entry.id)) {
+              setActiveCrawlId(entry.id);
+            }
+            setTab(entry.game);
+          }}
+          onToggleImmortalize={handleToggleImmortalize}
         />
+      )}
+
+      {!lobbyGame && currentImmortalEntry && (
+        <div className="immortalized-banner">
+          <div className="wrap immortalized-banner-inner">
+            <span className="immortalized-label mono">
+              <Lock size={13} />
+              <span>IMMORTALIZED · ALL VALUES LOCKED</span>
+            </span>
+            <button
+              type="button"
+              className="btn small ghost"
+              onClick={() => handleToggleImmortalize(currentImmortalEntry.id)}
+            >
+              <Unlock size={13} />
+              <span>Unimmortalize</span>
+            </button>
+          </div>
+        </div>
       )}
 
       {!lobbyGame && tab === 'food' && (
@@ -347,7 +545,8 @@ export function App() {
       {!lobbyGame && tab === 'palshi' && (
         <PalshiApp
           night={palshiNight}
-          onUpdateNight={setPalshiNight}
+          immortalized={isGameImmortalized('palshi')}
+          onUpdateNight={guardedUpdatePalshi}
           onBackHome={() => setTab('home')}
           onToast={showToast}
         />
@@ -356,7 +555,7 @@ export function App() {
       {!lobbyGame && tab === 'golf' && (
         <PubGolfApp
           course={golfCourse}
-          onUpdateCourse={setGolfCourse}
+          onUpdateCourse={guardedUpdateGolf}
           onBackHome={() => setTab('home')}
           onToast={showToast}
         />
@@ -374,7 +573,7 @@ export function App() {
       {!lobbyGame && tab === 'sushi' && (
         <SushiApp
           session={sushiSession}
-          onUpdateSession={setSushiSession}
+          onUpdateSession={guardedUpdateSushi}
           onBackHome={() => setTab('home')}
           onToast={showToast}
         />

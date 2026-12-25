@@ -9,7 +9,6 @@ import {
   Sparkles,
   Trophy,
   Eye,
-  Bell,
   Activity,
   X,
   Users,
@@ -35,6 +34,7 @@ import { MarketDetailView } from './MarketDetailView';
 
 interface PalshiAppProps {
   night: PalshiNight;
+  immortalized?: boolean;
   onUpdateNight: (next: PalshiNight) => void;
   onBackHome: () => void;
   onToast: (msg: string) => void;
@@ -42,6 +42,7 @@ interface PalshiAppProps {
 
 export const PalshiApp: React.FC<PalshiAppProps> = ({
   night,
+  immortalized = false,
   onUpdateNight,
   onBackHome,
   onToast,
@@ -93,7 +94,9 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
 
   const ownMarket = night.markets.find((m) => m.subjectPlayerId === viewer.id);
   const visibleMarkets = night.markets.filter((m) => m.subjectPlayerId !== viewer.id);
-  const isRevealed = night.phase === 'closed';
+  const allResolved =
+    night.markets.length > 0 && night.markets.every((m) => m.resolvedOutcome !== null);
+  const isRevealed = immortalized || night.phase === 'closed' || allResolved;
 
   // Compute standings across all players
   const standings = useMemo(() => {
@@ -489,26 +492,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
           </div>
 
           <div className="palshi-hero-actions">
-            {night.phase === 'live' && (
-              <button
-                type="button"
-                className={`btn small kalshi-dark ${armedAction === 'closing-bell' ? 'btn-confirm-armed' : ''}`}
-                onClick={() =>
-                  runWithConfirm('closing-bell', 'Confirm Reveal', () => {
-                    onUpdateNight({ ...night, phase: 'closed' });
-                    onToast('Closing Bell rung! Every Classified Vault is now unlocked.');
-                  })
-                }
-              >
-                <Bell size={14} />
-                <span>
-                  {armedAction === 'closing-bell'
-                    ? 'Tap Again to Reveal Vaults'
-                    : 'Ring Closing Bell & Reveal'}
-                </span>
-              </button>
-            )}
-            {night.phase === 'closed' && (
+            {isRevealed && (
               <button
                 type="button"
                 className="btn small kalshi-ghost"
