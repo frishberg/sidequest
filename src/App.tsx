@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Compass, Utensils, TrendingUp, Flag, Wand2 } from 'lucide-react';
+import { Compass, Utensils, TrendingUp, Flag, Wand2, Fish } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
 import { FoodCrawlApp } from './food/FoodCrawlApp';
 import type { FoodCrawl, StopRating } from './food/types';
@@ -13,13 +13,17 @@ import { createDemoPubGolf } from './golf/seedData';
 import { GemsCrawlApp } from './gems/GemsCrawlApp';
 import type { GemCrawl } from './gems/types';
 import { createDemoGemCrawl } from './gems/planner';
+import { SushiApp } from './sushi/SushiApp';
+import type { SushiSession } from './sushi/types';
+import { createSeedSushiSession } from './sushi/types';
 
-type AppTab = 'home' | 'food' | 'palshi' | 'golf' | 'gems';
+type AppTab = 'home' | 'food' | 'palshi' | 'golf' | 'gems' | 'sushi';
 
 const STORAGE_CRAWLS_KEY = 'sidequest_crawls_v1';
 const STORAGE_PALSHI_KEY = 'sidequest_palshi_v1';
 const STORAGE_GOLF_KEY = 'sidequest_golf_v1';
 const STORAGE_GEMS_KEY = 'sidequest_gems_v2';
+const STORAGE_SUSHI_KEY = 'sidequest_sushi_v1';
 
 function loadCrawls(): FoodCrawl[] {
   try {
@@ -73,6 +77,19 @@ function loadGems(): GemCrawl {
   return createDemoGemCrawl();
 }
 
+function loadSushi(): SushiSession {
+  try {
+    const raw = localStorage.getItem(STORAGE_SUSHI_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.players) && parsed.players.length > 0) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  return createSeedSushiSession();
+}
+
 export function App() {
   const [tab, setTab] = useState<AppTab>('home');
   const [crawls, setCrawls] = useState<FoodCrawl[]>(loadCrawls);
@@ -80,12 +97,14 @@ export function App() {
   const [palshiNight, setPalshiNight] = useState<PalshiNight>(loadPalshi);
   const [golfCourse, setGolfCourse] = useState<PubGolfCourse>(loadGolf);
   const [gemCrawl, setGemCrawl] = useState<GemCrawl>(loadGems);
+  const [sushiSession, setSushiSession] = useState<SushiSession>(loadSushi);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     document.body.classList.toggle('theme-palshi', tab === 'palshi');
     document.body.classList.toggle('theme-golf', tab === 'golf');
     document.body.classList.toggle('theme-gems', tab === 'gems');
+    document.body.classList.toggle('theme-sushi', tab === 'sushi');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [tab]);
 
@@ -120,6 +139,14 @@ export function App() {
       // ignore
     }
   }, [gemCrawl]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_SUSHI_KEY, JSON.stringify(sushiSession));
+    } catch {
+      // ignore
+    }
+  }, [sushiSession]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -166,10 +193,12 @@ export function App() {
           onOpenPalshi={() => setTab('palshi')}
           onOpenGolf={() => setTab('golf')}
           onOpenGems={() => setTab('gems')}
+          onOpenSushi={() => setTab('sushi')}
           activeCrawl={activeCrawl}
           palshiNight={palshiNight}
           golfCourse={golfCourse}
           gemCrawl={gemCrawl}
+          sushiSession={sushiSession}
         />
       )}
 
@@ -213,6 +242,15 @@ export function App() {
         />
       )}
 
+      {tab === 'sushi' && (
+        <SushiApp
+          session={sushiSession}
+          onUpdateSession={setSushiSession}
+          onBackHome={() => setTab('home')}
+          onToast={showToast}
+        />
+      )}
+
       {/* iOS-style Floating Bottom Dock */}
       <nav
         className={`ios-dock ${
@@ -222,7 +260,9 @@ export function App() {
               ? 'dock-golf'
               : tab === 'gems'
                 ? 'dock-gems'
-                : ''
+                : tab === 'sushi'
+                  ? 'dock-sushi'
+                  : ''
         }`}
         aria-label="App switcher"
       >
@@ -265,6 +305,14 @@ export function App() {
         >
           <Wand2 size={17} strokeWidth={2.4} />
           <span>Gems</span>
+        </button>
+        <button
+          type="button"
+          className={`dock-item ${tab === 'sushi' ? 'active' : ''}`}
+          onClick={() => setTab('sushi')}
+        >
+          <Fish size={17} strokeWidth={2.4} />
+          <span>Sushi</span>
         </button>
       </nav>
 

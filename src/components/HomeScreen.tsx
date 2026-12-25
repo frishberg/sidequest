@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Compass, Camera, Flag, Wand2 } from 'lucide-react';
+import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Compass, Camera, Flag, Wand2, Fish, Maximize2 } from 'lucide-react';
 import { DevinBadge } from './DevinBadge';
 import type { FoodCrawl } from '../food/types';
 import { WAGER_MODES } from '../palshi/types';
@@ -7,16 +7,19 @@ import type { PalshiNight } from '../palshi/types';
 import { ACTIVITY_MODES } from '../golf/types';
 import type { PubGolfCourse } from '../golf/types';
 import type { GemCrawl } from '../gems/types';
+import type { SushiSession } from '../sushi/types';
 
 interface HomeScreenProps {
   onOpenFood: () => void;
   onOpenPalshi: () => void;
   onOpenGolf: () => void;
   onOpenGems: () => void;
+  onOpenSushi: () => void;
   activeCrawl: FoodCrawl;
   palshiNight: PalshiNight;
   golfCourse: PubGolfCourse;
   gemCrawl: GemCrawl;
+  sushiSession: SushiSession;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -24,15 +27,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenPalshi,
   onOpenGolf,
   onOpenGems,
+  onOpenSushi,
   activeCrawl,
   palshiNight,
   golfCourse,
   gemCrawl,
+  sushiSession,
 }) => {
   const ratedStops = activeCrawl.stops.filter((s) => Object.keys(s.ratings).length > 0).length;
   const openMarkets = palshiNight.markets.filter((m) => !m.resolvedOutcome).length;
   const wagerMeta = WAGER_MODES[palshiNight.wagerMode];
   const golfMode = ACTIVITY_MODES[golfCourse.activityMode];
+  const sushiTotal = sushiSession.players.reduce((s, p) => s + p.count, 0);
+  const sushiLeader = [...sushiSession.players].sort((a, b) => b.count - a.count)[0];
 
   return (
     <div className="home-shell fade-in">
@@ -56,7 +63,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="home-kicker-row">
             <span className="live-pill">
               <span className="dot" />
-              <span>4 LIVE APPS READY</span>
+              <span>5 LIVE APPS READY</span>
             </span>
             <span className="ios-chip">iOS App Preview</span>
           </div>
@@ -240,6 +247,52 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div className="launcher-cta-row">
               <span className="launcher-cta-text">Explore Hidden Gems</span>
               <span className="launcher-arrow gems-arrow">
+                <ArrowRight size={18} strokeWidth={2.6} />
+              </span>
+            </div>
+          </button>
+
+          {/* App 5: Roll Call (AYCE Sushi) */}
+          <button
+            type="button"
+            className="box launcher-card launcher-sushi"
+            onClick={onOpenSushi}
+            data-testid="launch-sushi"
+          >
+            <div className="launcher-card-top">
+              <div className="launcher-icon-tile sushi-tile">
+                <Fish size={25} strokeWidth={2.4} />
+              </div>
+              <span className="launcher-pill sushi-pill-tag">
+                <Maximize2 size={12} />
+                Fullscreen Counter
+              </span>
+            </div>
+
+            <div className="launcher-body">
+              <div className="launcher-eyebrow sushi-eyebrow">ALL-YOU-CAN-EAT SUSHI</div>
+              <h2>Roll Call</h2>
+              <p>Live table tally with a giant fullscreen +/- piece counter.</p>
+            </div>
+
+            <div className="launcher-preview-strip sushi-strip">
+              <div className="preview-stat">
+                <span className="preview-label">Table Total</span>
+                <strong className="mono">
+                  {sushiTotal} {sushiSession.unit}
+                </strong>
+              </div>
+              <div className="preview-stat">
+                <span className="preview-label">Leading</span>
+                <strong className="mono">
+                  {sushiLeader ? `${sushiLeader.name} (${sushiLeader.count})` : '—'}
+                </strong>
+              </div>
+            </div>
+
+            <div className="launcher-cta-row">
+              <span className="launcher-cta-text">Start Roll Call</span>
+              <span className="launcher-arrow sushi-arrow">
                 <ArrowRight size={18} strokeWidth={2.6} />
               </span>
             </div>
