@@ -508,7 +508,7 @@ export function App() {
     if (prevHomeRef.current !== isHomeScreen) {
       setDockPulse(isHomeScreen ? 'expand' : 'compress');
       prevHomeRef.current = isHomeScreen;
-      const t = window.setTimeout(() => setDockPulse('idle'), 780);
+      const t = window.setTimeout(() => setDockPulse('idle'), 880);
       return () => window.clearTimeout(t);
     }
   }, [isHomeScreen]);
@@ -744,6 +744,7 @@ export function App() {
         aria-label={isHomeScreen ? 'Home navigation' : 'Return home'}
       >
         <span className="liquid-ripple" aria-hidden="true" />
+        <span className="liquid-trail" aria-hidden="true" />
         <span className="liquid-sheen" aria-hidden="true" />
 
         {isHomeScreen ? (
