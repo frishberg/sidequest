@@ -2225,6 +2225,13 @@ body.theme-sushi {
   padding-bottom: 0 !important;
 }
 
+.app-root {
+  flex: 1 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
 .lobby-main {
   flex: 1 !important;
   display: flex !important;
@@ -2236,15 +2243,47 @@ body.theme-sushi {
 
 .lobby-main.is-setup {
   justify-content: center !important;
-  padding-top: 8px !important;
-  padding-bottom: 74px !important;
+  padding-top: 16px !important;
+  padding-bottom: 84px !important;
+}
+
+.lobby-stage {
+  gap: 12px !important;
+}
+
+.big-choice-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 7px !important;
+}
+
+.big-choice-row .big-chip {
+  flex: 0 1 auto !important;
+  padding: 0 13px !important;
+  height: 36px !important;
+  font-size: 13.5px !important;
+}
+
+.setup-row-2 {
+  align-items: end !important;
+}
+
+.setup-row-2 .big-choice-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 6px !important;
+}
+
+.setup-row-2 .big-choice-row .big-chip {
+  height: 42px !important;
+  padding: 0 8px !important;
 }
 
 /* Tighter, flat AI route chat bar connected cleanly to the stops list below */
 .tweaker-bar {
-  padding: 13px 14px !important;
-  margin-bottom: 4px !important;
-  gap: 9px !important;
+  padding: 12px 14px !important;
+  margin-bottom: 0 !important;
+  gap: 8px !important;
   background-image: none !important;
 }
 

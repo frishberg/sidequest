@@ -567,7 +567,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 <div className="setup-stack">
                   <div className="setup-row-2">
                     <div className="setup-group">
-                      <label>Neighborhood / Area</label>
+                      <label>Area</label>
                       <input
                         type="text"
                         className="text-input setup-big-input"
