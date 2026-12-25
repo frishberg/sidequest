@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { X, ArrowRight, TrendingUp } from 'lucide-react';
+import { X, ArrowRight, TrendingUp, ChevronDown, ChevronUp } from 'lucide-react';
 import { WAGER_MODES } from './types';
 import type { PalshiMarket, Player, WagerModeId } from './types';
 import { estimateParimutuelBuy, lmsrProbYes, probToCents } from './lmsr';
@@ -25,15 +25,20 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
   onExecuteBuy,
 }) => {
   const mode = WAGER_MODES[wagerMode];
+  const stepSize = wagerMode === 'points' ? 5 : wagerMode === 'drinks' ? 0.5 : 1;
+
   const [side, setSide] = useState<'YES' | 'NO'>(initialSide);
   const [stake, setStake] = useState<number>(mode.quickStakes[1] || 2);
+  const [bump, setBump] = useState(0);
 
   React.useEffect(() => {
     if (isOpen) {
       setSide(initialSide);
-      setStake(Math.min(mode.quickStakes[1] || 2, Math.max(0.5, player.balance)));
+      const initial = Math.min(mode.quickStakes[1] || 2, Math.max(stepSize, player.balance));
+      setStake(Math.round(initial * 10) / 10);
+      setBump((b) => b + 1);
     }
-  }, [isOpen, initialSide, mode.quickStakes, player.balance]);
+  }, [isOpen, initialSide, mode.quickStakes, player.balance, stepSize]);
 
   const probYes = market ? lmsrProbYes(market.qYes, market.qNo, market.liquidityB) : 0.5;
   const yesCents = probToCents(probYes);
@@ -53,7 +58,23 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
 
   if (!isOpen || !market) return null;
 
+  const adjustStake = (delta: number) => {
+    const next = Math.min(
+      player.balance,
+      Math.max(stepSize, Math.round((stake + delta) * 10) / 10)
+    );
+    setStake(next);
+    setBump((b) => b + 1);
+  };
+
+  const pickStake = (amt: number) => {
+    setStake(amt);
+    setBump((b) => b + 1);
+  };
+
   const canBuy = stake > 0 && stake <= player.balance + 1e-6;
+  const unitLabel = stake === 1 ? mode.unitSingular : mode.unitPlural;
+  const displayStake = wagerMode === 'cash' ? `$${stake}` : `${stake}`;
 
   const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,10 +121,40 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
           </div>
 
           <div className="stake-header">
-            <label htmlFor="stake-input">Bet ({mode.unitPlural})</label>
+            <span>Wager</span>
             <span className="mono balance-chip">
               Bal: {formatWager(player.balance, wagerMode)}
             </span>
+          </div>
+
+          {/* Huge Mobile-Friendly Stepper */}
+          <div className="wager-stepper" role="group" aria-label="Adjust wager amount">
+            <button
+              type="button"
+              className="wager-step-btn down"
+              onClick={() => adjustStake(-stepSize)}
+              disabled={stake <= stepSize + 0.001}
+              aria-label={`Decrease wager by ${stepSize}`}
+            >
+              <ChevronDown size={30} strokeWidth={2.8} />
+            </button>
+
+            <div className="wager-step-readout">
+              <strong key={bump} className="mono wager-step-num">
+                {displayStake}
+              </strong>
+              {wagerMode !== 'cash' && <span className="wager-step-unit">{unitLabel}</span>}
+            </div>
+
+            <button
+              type="button"
+              className="wager-step-btn up"
+              onClick={() => adjustStake(stepSize)}
+              disabled={stake + stepSize > player.balance + 0.001}
+              aria-label={`Increase wager by ${stepSize}`}
+            >
+              <ChevronUp size={30} strokeWidth={2.8} />
+            </button>
           </div>
 
           <div className="quick-stake-row">
@@ -112,7 +163,7 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
                 key={amt}
                 type="button"
                 className={`stake-pill mono ${Math.abs(stake - amt) < 0.01 ? 'active' : ''}`}
-                onClick={() => setStake(amt)}
+                onClick={() => pickStake(amt)}
                 disabled={amt > player.balance + 0.001}
               >
                 {wagerMode === 'cash' ? `$${amt}` : amt}
@@ -120,22 +171,11 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
             ))}
           </div>
 
-          <input
-            id="stake-input"
-            type="number"
-            step="0.5"
-            min="0.5"
-            max={player.balance}
-            value={stake}
-            onChange={(e) => setStake(parseFloat(e.target.value) || 0)}
-            className="text-input mono"
-          />
-
           {preview && (
             <div className="trade-glance-grid">
               <div className="trade-glance-cell payout">
                 <span>Est. win if {side}</span>
-                <strong className="mono">
+                <strong key={`${side}-${bump}-pay`} className="mono number-pop-subtle">
                   {formatWager(preview.estPayout, wagerMode)}
                 </strong>
                 <small className="mono">
@@ -146,7 +186,7 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
               </div>
               <div className="trade-glance-cell">
                 <span>YES odds move</span>
-                <strong className="mono move-highlight">
+                <strong key={`${side}-${bump}-odds`} className="mono move-highlight number-pop-subtle">
                   {probToCents(preview.probBefore)}% <ArrowRight size={13} />{' '}
                   {probToCents(preview.probAfter)}%
                 </strong>

@@ -767,7 +767,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                 );
               }
               return (
-              <div className="markets-layout">
+              <div key="panel-markets" className="markets-layout tab-panel-enter">
                 {/* Compact Single-Row Classified Vault Strip */}
                 {ownMarket && !isRevealed && (
                   <div className="k-box classified-card classified-compact" data-testid="classified-vault">
@@ -978,7 +978,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
 
             {/* TRADE TAPE TAB */}
             {floorTab === 'tape' && (
-              <div className="k-box tape-card">
+              <div key="panel-tape" className="k-box tape-card tab-panel-enter">
                 <h3>Live Order Tape</h3>
                 <p className="tape-sub">
                   Trades on your own secret market are masked until Closing Bell.
@@ -1024,7 +1024,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
 
             {/* PORTFOLIO & STANDINGS TAB */}
             {floorTab === 'portfolio' && (
-              <div className="k-box standings-card">
+              <div key="panel-portfolio" className="k-box standings-card tab-panel-enter">
                 <h3>Night Standings ({wagerMeta.label})</h3>
                 <p className="tape-sub">
                   Ranked by total equity (available balance + live mark-to-market open positions).
