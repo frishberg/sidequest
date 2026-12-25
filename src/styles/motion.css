@@ -1974,11 +1974,11 @@ body.theme-sushi {
 
 /* Compact Flat Mobile Game Cards (Zero Gradients) */
 .app-launcher-grid {
-  gap: 12px !important;
+  gap: 14px !important;
 }
 
 .launcher-card {
-  padding: 17px 18px !important;
+  padding: 19px 18px !important;
   border-radius: 18px !important;
   gap: 6px !important;
   background-image: none !important;
