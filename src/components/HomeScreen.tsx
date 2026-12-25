@@ -161,7 +161,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <TrendingUp size={19} strokeWidth={2.5} />
               </div>
             </div>
-            <p className="launcher-desc">Live YES/NO bets about your friends, hidden from the subject.</p>
+            <p className="launcher-desc">Live YES/NO bets on the events of the night, hidden from the subject.</p>
           </button>
 
           {/* App 3: Pub Golf */}
