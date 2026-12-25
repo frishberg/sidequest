@@ -338,48 +338,45 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   return (
     <div className={`lobby-shell ${meta.accentClass} fade-in`}>
       <header className="lobby-topbar">
-        <div className="wrap nav">
-          <div className="nav-left">
-            <button
-              type="button"
-              className="back-pill"
-              onClick={() => {
-                if (step === 'lobby') {
-                  setStep(hasRoutePlanner && entryMode === 'host' ? 'plan' : 'setup');
-                } else if (step === 'plan') {
-                  setStep('setup');
-                } else {
-                  onBackHome();
-                }
-              }}
-            >
-              <ArrowLeft size={15} strokeWidth={2.6} />
-              <span>
-                {step === 'lobby'
-                  ? hasRoutePlanner && entryMode === 'host'
-                    ? 'Edit Route'
-                    : 'Settings'
-                  : step === 'plan'
-                  ? 'Settings'
-                  : 'Sidequest'}
-              </span>
-            </button>
-            <div className="lobby-brand">
-              <span className="lobby-mark">{meta.icon}</span>
-              <span>{meta.name}</span>
-            </div>
+        <div className="lobby-nav-grid">
+          <button
+            type="button"
+            className="lobby-back-circle"
+            aria-label={
+              step === 'lobby'
+                ? hasRoutePlanner && entryMode === 'host'
+                  ? 'Back to Edit Route'
+                  : 'Back to Settings'
+                : step === 'plan'
+                ? 'Back to Settings'
+                : 'Back to Sidequest Home'
+            }
+            onClick={() => {
+              if (step === 'lobby') {
+                setStep(hasRoutePlanner && entryMode === 'host' ? 'plan' : 'setup');
+              } else if (step === 'plan') {
+                setStep('setup');
+              } else {
+                onBackHome();
+              }
+            }}
+          >
+            <ArrowLeft size={16} strokeWidth={2.5} />
+          </button>
+
+          <div className="lobby-brand-center">
+            <span className="lobby-mark">{meta.icon}</span>
+            <span>{meta.name}</span>
           </div>
 
-          <div className="nav-actions">
-            <button
-              type="button"
-              className="btn small ghost"
-              onClick={onResumeActive}
-            >
-              <span>Resume Active</span>
-              <ArrowRight size={13} />
-            </button>
-          </div>
+          <button
+            type="button"
+            className="lobby-resume-link"
+            onClick={onResumeActive}
+          >
+            <span>Resume</span>
+            <ArrowRight size={13} strokeWidth={2.4} />
+          </button>
         </div>
       </header>
 

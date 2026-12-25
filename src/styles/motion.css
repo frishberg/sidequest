@@ -2184,14 +2184,91 @@ body.theme-sushi {
   line-height: 1.08 !important;
 }
 
-.lobby-topbar .lobby-brand,
-.lobby-topbar .lobby-resume-btn {
-  white-space: nowrap !important;
-  font-size: 12.5px !important;
+/* Sleek native iOS 3-column Setup / Plan Route / Lobby topbar */
+.lobby-topbar {
+  position: sticky !important;
+  top: 0;
+  z-index: 25;
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(17, 17, 17, 0.06) !important;
+  padding: 10px 14px !important;
 }
 
-.lobby-topbar .lobby-resume-btn {
-  padding: 6px 10px !important;
+.lobby-nav-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.lobby-back-circle {
+  justify-self: start;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 17, 17, 0.1);
+  background: #ffffff;
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(17, 17, 17, 0.05);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+}
+
+.lobby-back-circle:active {
+  transform: scale(0.92);
+}
+
+.lobby-brand-center {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #111111;
+  white-space: nowrap;
+}
+
+.lobby-brand-center .lobby-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+}
+
+.lobby-brand-center .lobby-mark svg {
+  width: 13px;
+  height: 13px;
+}
+
+.lobby-resume-link {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(17, 17, 17, 0.05);
+  color: #111111;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.lobby-resume-link:hover {
+  background: rgba(17, 17, 17, 0.1);
+}
+
+.lobby-resume-link:active {
+  transform: scale(0.95);
 }
 
 /* Mobile-first Food Crawl standings rows (never squeeze title into 1-word column) */
