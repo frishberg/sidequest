@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>sidequest logo refinements</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Outfit:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        background: #f6f6f4;
+        color: #111111;
+        font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 22px 16px 56px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .hero {
+        background: #ffffff;
+        border: 1px solid rgba(17, 17, 17, 0.08);
+        border-radius: 26px;
+        padding: 22px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 26px;
+        align-items: center;
+      }
+
+      @media (max-width: 680px) {
+        .hero {
+          grid-template-columns: 1fr;
+          justify-items: center;
+          text-align: center;
+          padding: 18px;
+          gap: 18px;
+        }
+      }
+
+      .big-icon {
+        width: 148px;
+        height: 148px;
+        border-radius: 34px;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 14px 34px rgba(17, 17, 17, 0.16);
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+
+      .big-icon svg {
+        width: 104px;
+        height: 104px;
+      }
+
+      .hero-right {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .hero-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: #8a8a93;
+      }
+
+      .hero-name strong {
+        color: #111111;
+      }
+
+      .lockups {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      @media (max-width: 680px) {
+        .lockups {
+          justify-content: center;
+        }
+      }
+
+      .lockup {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 14px;
+        border-radius: 16px;
+        border: 1px solid rgba(17, 17, 17, 0.08);
+      }
+
+      .lockup.light {
+        background: #ffffff;
+      }
+
+      .lockup.dark {
+        background: #111111;
+        border-color: #111111;
+      }
+
+      .tile {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+
+      .tile svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      .wordmark {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+
+      .lockup.light .wordmark {
+        color: #111111;
+      }
+
+      .lockup.dark .wordmark {
+        color: #ffffff;
+      }
+
+      .homescreen {
+        display: flex;
+        gap: 14px;
+        align-items: flex-end;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: #1e2533;
+        width: fit-content;
+      }
+
+      @media (max-width: 680px) {
+        .homescreen {
+          margin: 0 auto;
+        }
+      }
+
+      .hs-app {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        font-size: 10.5px;
+        color: rgba(255, 255, 255, 0.92);
+        font-weight: 500;
+      }
+
+      .hs-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+      }
+
+      .hs-icon svg {
+        width: 38px;
+        height: 38px;
+      }
+
+      .hs-ghost {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      .panel {
+        background: #ffffff;
+        border: 1px solid rgba(17, 17, 17, 0.08);
+        border-radius: 22px;
+        padding: 16px;
+      }
+
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 12px;
+        gap: 10px;
+      }
+
+      .panel-title {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .panel-sub {
+        font-size: 12px;
+        color: #8a8a93;
+      }
+
+      .swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .swatch {
+        appearance: none;
+        border: 1.5px solid rgba(17, 17, 17, 0.1);
+        background: #fafaf9;
+        border-radius: 999px;
+        padding: 5px 12px 5px 5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #111111;
+        transition: border-color 0.14s ease, transform 0.12s ease;
+      }
+
+      .swatch:active {
+        transform: scale(0.96);
+      }
+
+      .swatch.active {
+        border-color: #111111;
+        background: #ffffff;
+      }
+
+      .swatch-dot {
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 10px;
+      }
+
+      .opt {
+        appearance: none;
+        border: 1.5px solid rgba(17, 17, 17, 0.08);
+        background: #fafaf9;
+        border-radius: 18px;
+        padding: 16px 10px 12px;
+        cursor: pointer;
+        font-family: inherit;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+      }
+
+      .opt:hover {
+        background: #ffffff;
+        border-color: rgba(17, 17, 17, 0.18);
+      }
+
+      .opt:active {
+        transform: scale(0.97);
+      }
+
+      .opt.active {
+        background: #ffffff;
+        border-color: #111111;
+        box-shadow: 0 6px 18px rgba(17, 17, 17, 0.08);
+      }
+
+      .opt-icon {
+        width: 76px;
+        height: 76px;
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+
+      .opt-icon svg {
+        width: 54px;
+        height: 54px;
+      }
+
+      .opt-name {
+        font-size: 13px;
+        font-weight: 700;
+        color: #111111;
+      }
+
+      .opt-tag {
+        font-size: 11px;
+        font-weight: 600;
+        color: #8a8a93;
+        margin-top: -6px;
+      }
+
+      .opt-tag.pill {
+        color: #111111;
+        background: #f1f1ef;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <div class="big-icon" id="bigIcon"></div>
+        <div class="hero-right">
+          <div class="hero-name" id="heroName"></div>
+          <div class="lockups">
+            <span class="lockup light"><span class="tile" id="tileLight"></span><span class="wordmark">sidequest</span></span>
+            <span class="lockup dark"><span class="tile" id="tileDark"></span><span class="wordmark">sidequest</span></span>
+          </div>
+          <div class="homescreen">
+            <span class="hs-app"><span class="hs-icon hs-ghost"></span>Maps</span>
+            <span class="hs-app"><span class="hs-icon" id="hsIcon"></span>sidequest</span>
+            <span class="hs-app"><span class="hs-icon hs-ghost"></span>Photos</span>
+            <span class="hs-app"><span class="hs-icon hs-ghost"></span>Music</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Background</span>
+          <span class="panel-sub">Applies to every option</span>
+        </div>
+        <div class="swatches" id="swatches"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">7 logo options</span>
+          <span class="panel-sub">Keys: ← → logo · ↑ ↓ color</span>
+        </div>
+        <div class="grid" id="grid"></div>
+      </section>
+    </div>
+
+    <script>
+      const LOGOS = [
+        {
+          name: 'Current',
+          tag: 'Live today',
+          paths: (c) => `
+            <path d="M22 50V14" stroke="${c}" stroke-opacity="0.34" stroke-width="6" stroke-linecap="round"/>
+            <path d="M22 50V43C22 33 30 28 42 24" stroke="${c}" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="45" cy="22" r="5" fill="${c}"/>`,
+        },
+        {
+          name: 'Your Proposal',
+          tag: 'Smooth · equal height',
+          pill: true,
+          paths: (c) => `
+            <path d="M22 52V12" stroke="${c}" stroke-opacity="0.34" stroke-width="6" stroke-linecap="round"/>
+            <path d="M22 52V42C22 31 42 31 42 20V12" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
+        },
+        {
+          name: 'Soft Peel',
+          tag: 'Peels off mid-stem',
+          paths: (c) => `
+            <path d="M21 52V12" stroke="${c}" stroke-opacity="0.34" stroke-width="6" stroke-linecap="round"/>
+            <path d="M21 46C21 30 43 30 43 12" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`,
+        },
+        {
+          name: 'Long Arc',
+          tag: 'One gentle sweep',
+          paths: (c) => `
+            <path d="M20 52V12" stroke="${c}" stroke-opacity="0.3" stroke-width="6" stroke-linecap="round"/>
+            <path d="M20 52C20 32 44 34 44 12" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`,
+        },
+        {
+          name: 'Solid Split',
+          tag: 'Shared road, then split',
+          paths: (c) => `
+            <path d="M22 34V12" stroke="${c}" stroke-opacity="0.32" stroke-width="6" stroke-linecap="round"/>
+            <path d="M22 52V34C22 24 42 26 42 16V12" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
+        },
+        {
+          name: 'Chunky Lanes',
+          tag: 'Bold app-icon weight',
+          paths: (c) => `
+            <path d="M23 50V14" stroke="${c}" stroke-opacity="0.32" stroke-width="8.5" stroke-linecap="round"/>
+            <path d="M23 50V41C23 32 41 32 41 23V14" stroke="${c}" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        },
+        {
+          name: 'Destination',
+          tag: 'Smooth curve + stop',
+          paths: (c) => `
+            <path d="M22 52V13" stroke="${c}" stroke-opacity="0.32" stroke-width="6" stroke-linecap="round"/>
+            <path d="M22 52V43C22 33 42 33 42 25" stroke="${c}" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="42" cy="13" r="5" fill="${c}"/>`,
+        },
+      ];
+
+      const COLORS = [
+        { name: 'Ink', bg: '#111111', fg: '#FFFFFF' },
+        { name: 'Cobalt', bg: '#2F5BFF', fg: '#FFFFFF' },
+        { name: 'Violet', bg: '#6B4EFF', fg: '#FFFFFF' },
+        { name: 'Tomato', bg: '#FF5A36', fg: '#FFFFFF' },
+        { name: 'Forest', bg: '#14532D', fg: '#FFFFFF' },
+        { name: 'Midnight', bg: '#0F1B3D', fg: '#FFFFFF' },
+        { name: 'Sunshine', bg: '#FFC933', fg: '#111111' },
+        { name: 'Mint', bg: '#7CE3B5', fg: '#0B3B2A' },
+        { name: 'Cream', bg: '#F3EDE2', fg: '#111111' },
+      ];
+
+      let logoIdx = 1;
+      let colorIdx = 0;
+
+      const svg = (logo, c) => `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">${logo.paths(c)}</svg>`;
+
+      const grid = document.getElementById('grid');
+      const swatches = document.getElementById('swatches');
+
+      function render() {
+        const color = COLORS[colorIdx];
+        const logo = LOGOS[logoIdx];
+
+        grid.innerHTML = LOGOS.map(
+          (l, i) => `
+          <button type="button" class="opt ${i === logoIdx ? 'active' : ''}" data-i="${i}">
+            <span class="opt-icon" style="background:${color.bg}">${svg(l, color.fg)}</span>
+            <span class="opt-name">${i + 1}. ${l.name}</span>
+            <span class="opt-tag ${l.pill ? 'pill' : ''}">${l.tag}</span>
+          </button>`
+        ).join('');
+
+        swatches.innerHTML = COLORS.map(
+          (c, i) => `
+          <button type="button" class="swatch ${i === colorIdx ? 'active' : ''}" data-c="${i}">
+            <span class="swatch-dot" style="background:${c.bg}"></span>${c.name}
+          </button>`
+        ).join('');
+
+        for (const id of ['bigIcon', 'tileLight', 'tileDark', 'hsIcon']) {
+          const el = document.getElementById(id);
+          el.style.background = color.bg;
+          el.innerHTML = svg(logo, color.fg);
+        }
+        if (color.bg === '#111111') {
+          document.getElementById('tileDark').style.boxShadow = 'inset 0 0 0 1px rgba(255,255,255,0.22)';
+        } else {
+          document.getElementById('tileDark').style.boxShadow = 'none';
+        }
+
+        document.getElementById('heroName').innerHTML = `<strong>${logoIdx + 1}. ${logo.name}</strong> · ${color.name} ${color.bg}`;
+      }
+
+      grid.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-i]');
+        if (!b) return;
+        logoIdx = Number(b.dataset.i);
+        render();
+      });
+
+      swatches.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-c]');
+        if (!b) return;
+        colorIdx = Number(b.dataset.c);
+        render();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') logoIdx = (logoIdx + 1) % LOGOS.length;
+        else if (e.key === 'ArrowLeft') logoIdx = (logoIdx - 1 + LOGOS.length) % LOGOS.length;
+        else if (e.key === 'ArrowDown') colorIdx = (colorIdx + 1) % COLORS.length;
+        else if (e.key === 'ArrowUp') colorIdx = (colorIdx - 1 + COLORS.length) % COLORS.length;
+        else return;
+        e.preventDefault();
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
