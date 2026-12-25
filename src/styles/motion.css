@@ -1061,6 +1061,70 @@
   flex-shrink: 0;
 }
 
+/* Flexible numeric stepper & currency input in Setup */
+.setup-stepper {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  height: 54px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(27, 23, 20, 0.22);
+  background: #ffffff;
+}
+
+.setup-step-btn {
+  height: 44px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(27, 23, 20, 0.06);
+  color: #1b1714;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.14s ease;
+}
+
+.setup-step-btn:hover:not(:disabled) {
+  background: rgba(27, 23, 20, 0.12);
+}
+
+.setup-step-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.setup-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.setup-step-val {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.currency-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.currency-prefix {
+  position: absolute;
+  left: 16px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #6b6157;
+  pointer-events: none;
+}
+
+.currency-input {
+  padding-left: 36px !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -8,6 +8,7 @@ import {
   Flag,
   KeyRound,
   MapPin,
+  Minus,
   Play,
   Plus,
   RefreshCw,
@@ -27,6 +28,7 @@ import { WAGER_MODES } from '../palshi/types';
 import type { SushiUnit } from '../sushi/types';
 import { DevinBadge } from './DevinBadge';
 import { RouteTweakerBar } from './RouteTweakerBar';
+import { findRoom, saveRoom } from '../utils/roomStore';
 
 export type LobbyGameId = 'food' | 'palshi' | 'golf' | 'sushi';
 
@@ -56,6 +58,7 @@ export interface GameLaunchConfig {
 interface GameLobbyFlowProps {
   game: LobbyGameId;
   initialMode?: 'host' | 'join';
+  onSwitchGame?: (game: LobbyGameId) => void;
   onBackHome: () => void;
   onResumeActive: () => void;
   onStartGame: (config: GameLaunchConfig) => void;
@@ -117,6 +120,7 @@ const GAME_META: Record<
 export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   game,
   initialMode = 'host',
+  onSwitchGame,
   onBackHome,
   onResumeActive,
   onStartGame,
@@ -155,10 +159,11 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [holeCount, setHoleCount] = useState(9);
   const [activityMode, setActivityMode] = useState<ActivityMode>('constant_random');
 
-  // Roll Call Setup
+  // Roll Call Setup (no hardcoded price presets - clean numeric input)
   const [restaurant, setRestaurant] = useState('Kikoo Sushi');
-  const [sushiPrice, setSushiPrice] = useState(38);
+  const [sushiPriceInput, setSushiPriceInput] = useState('38');
   const [sushiUnit, setSushiUnit] = useState<SushiUnit>('pieces');
+  const sushiPrice = Math.max(1, Number(sushiPriceInput) || 0);
 
   const summaryPills = useMemo(() => {
     if (game === 'food') {
@@ -195,7 +200,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   };
 
   const handleRemovePlayer = (name: string) => {
-    if (players.length <= 2) return;
+    const minPlayers = game === 'sushi' ? 1 : 2;
+    if (players.length <= minPlayers) return;
     setPlayers((prev) => prev.filter((p) => p !== name));
   };
 
@@ -209,6 +215,35 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     }
     if (!name) {
       onToast('Enter your name first.');
+      return;
+    }
+    const existing = findRoom(code);
+    if (existing) {
+      const cfg = existing.config;
+      if (cfg.game !== game && onSwitchGame) {
+        onSwitchGame(cfg.game);
+      }
+      if (cfg.cuisine) setCuisine(cfg.cuisine);
+      if (cfg.city) setCity(cfg.city);
+      if (cfg.stopCount) setStopCount(cfg.stopCount);
+      if (cfg.plannedFoodCrawl) setPlannedFood(cfg.plannedFoodCrawl);
+      if (cfg.nightTitle) setNightTitle(cfg.nightTitle);
+      if (cfg.wagerMode) setWagerMode(cfg.wagerMode);
+      if (cfg.golfArea) setGolfArea(cfg.golfArea);
+      if (cfg.holeCount) setHoleCount(cfg.holeCount);
+      if (cfg.activityMode) setActivityMode(cfg.activityMode);
+      if (cfg.plannedGolfCourse) setPlannedGolf(cfg.plannedGolfCourse);
+      if (cfg.restaurant) setRestaurant(cfg.restaurant);
+      if (cfg.sushiPrice) setSushiPriceInput(String(cfg.sushiPrice));
+      if (cfg.sushiUnit) setSushiUnit(cfg.sushiUnit);
+      const nextPlayers = cfg.players.some((p) => p.toLowerCase() === name.toLowerCase())
+        ? cfg.players
+        : [...cfg.players, name];
+      setPlayers(nextPlayers);
+      setRoomCode(code);
+      setJoinedAs(name);
+      setStep('lobby');
+      onToast(`Joined ${GAME_META[cfg.game].name} room ${code} as ${name}!`);
       return;
     }
     setRoomCode(code);
@@ -244,11 +279,35 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     }
   };
 
+  const buildCurrentConfig = (): GameLaunchConfig => ({
+    game,
+    roomCode,
+    players,
+    cuisine: cuisine.trim() || 'Pizza',
+    city: city.trim() || 'NYC',
+    stopCount,
+    plannedFoodCrawl: plannedFood ?? undefined,
+    nightTitle: nightTitle.trim() || 'Palshi Night',
+    wagerMode,
+    golfArea: golfArea.trim() || 'West Village to LES',
+    holeCount,
+    activityMode,
+    plannedGolfCourse: plannedGolf ?? undefined,
+    restaurant: restaurant.trim() || 'AYCE Sushi',
+    sushiPrice: sushiPrice > 0 ? sushiPrice : 35,
+    sushiUnit,
+  });
+
   const handleSetupContinue = () => {
+    if (game === 'sushi' && (!sushiPriceInput.trim() || Number(sushiPriceInput) <= 0)) {
+      onToast('Enter the AYCE price per person.');
+      return;
+    }
     if (hasRoutePlanner) {
       buildFreshPlan();
       setStep('plan');
     } else {
+      saveRoom(buildCurrentConfig());
       setStep('lobby');
     }
   };
@@ -270,24 +329,9 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   };
 
   const handleLaunch = () => {
-    onStartGame({
-      game,
-      roomCode,
-      players,
-      cuisine,
-      city,
-      stopCount,
-      plannedFoodCrawl: plannedFood ?? undefined,
-      nightTitle,
-      wagerMode,
-      golfArea,
-      holeCount,
-      activityMode,
-      plannedGolfCourse: plannedGolf ?? undefined,
-      restaurant,
-      sushiPrice,
-      sushiUnit,
-    });
+    const cfg = buildCurrentConfig();
+    saveRoom(cfg);
+    onStartGame(cfg);
   };
 
   return (
@@ -458,17 +502,26 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                     </div>
                     <div className="setup-group">
                       <label>Stops</label>
-                      <div className="big-choice-row">
-                        {[3, 5, 7].map((n) => (
-                          <button
-                            key={n}
-                            type="button"
-                            className={`big-chip mono ${stopCount === n ? 'active' : ''}`}
-                            onClick={() => setStopCount(n)}
-                          >
-                            {n}
-                          </button>
-                        ))}
+                      <div className="setup-stepper" role="group" aria-label="Number of stops">
+                        <button
+                          type="button"
+                          className="setup-step-btn"
+                          onClick={() => setStopCount((n) => Math.max(2, n - 1))}
+                          disabled={stopCount <= 2}
+                          aria-label="Fewer stops"
+                        >
+                          <Minus size={18} strokeWidth={2.6} />
+                        </button>
+                        <strong className="mono setup-step-val">{stopCount}</strong>
+                        <button
+                          type="button"
+                          className="setup-step-btn"
+                          onClick={() => setStopCount((n) => Math.min(12, n + 1))}
+                          disabled={stopCount >= 12}
+                          aria-label="More stops"
+                        >
+                          <Plus size={18} strokeWidth={2.6} />
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -527,17 +580,26 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                     </div>
                     <div className="setup-group">
                       <label>Holes</label>
-                      <div className="big-choice-row">
-                        {[6, 9, 12].map((n) => (
-                          <button
-                            key={n}
-                            type="button"
-                            className={`big-chip mono ${holeCount === n ? 'active' : ''}`}
-                            onClick={() => setHoleCount(n)}
-                          >
-                            {n}
-                          </button>
-                        ))}
+                      <div className="setup-stepper" role="group" aria-label="Number of holes">
+                        <button
+                          type="button"
+                          className="setup-step-btn"
+                          onClick={() => setHoleCount((n) => Math.max(3, n - 1))}
+                          disabled={holeCount <= 3}
+                          aria-label="Fewer holes"
+                        >
+                          <Minus size={18} strokeWidth={2.6} />
+                        </button>
+                        <strong className="mono setup-step-val">{holeCount}</strong>
+                        <button
+                          type="button"
+                          className="setup-step-btn"
+                          onClick={() => setHoleCount((n) => Math.min(18, n + 1))}
+                          disabled={holeCount >= 18}
+                          aria-label="More holes"
+                        >
+                          <Plus size={18} strokeWidth={2.6} />
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -580,18 +642,21 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
 
                   <div className="setup-row-2">
                     <div className="setup-group">
-                      <label>AYCE Price</label>
-                      <div className="big-choice-row">
-                        {[32, 38, 45].map((p) => (
-                          <button
-                            key={p}
-                            type="button"
-                            className={`big-chip mono ${sushiPrice === p ? 'active' : ''}`}
-                            onClick={() => setSushiPrice(p)}
-                          >
-                            ${p}
-                          </button>
-                        ))}
+                      <label htmlFor="ayce-price-input">AYCE Price / Person</label>
+                      <div className="currency-input-wrap">
+                        <span className="currency-prefix mono">$</span>
+                        <input
+                          id="ayce-price-input"
+                          type="number"
+                          inputMode="decimal"
+                          min="1"
+                          step="1"
+                          className="text-input setup-big-input currency-input mono"
+                          value={sushiPriceInput}
+                          onChange={(e) => setSushiPriceInput(e.target.value)}
+                          placeholder="38"
+                          required
+                        />
                       </div>
                     </div>
                     <div className="setup-group">
@@ -716,6 +781,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               type="button"
               className="btn big full-width lobby-primary-cta"
               onClick={() => {
+                saveRoom(buildCurrentConfig());
                 setStep('lobby');
                 onToast('Route saved! Share your room code.');
               }}

@@ -32,6 +32,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
   const [fullscreen, setFullscreen] = useState(false);
   const [bumpKey, setBumpKey] = useState(0);
   const [setupOpen, setSetupOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const [draftRestaurant, setDraftRestaurant] = useState(session.restaurant);
   const [draftHood, setDraftHood] = useState(session.neighborhood);
@@ -67,6 +68,13 @@ export const SushiApp: React.FC<SushiAppProps> = ({
   };
 
   const handleResetCounts = () => {
+    if (!confirmReset) {
+      setConfirmReset(true);
+      onToast('Tap Reset again to zero all counts');
+      window.setTimeout(() => setConfirmReset(false), 3500);
+      return;
+    }
+    setConfirmReset(false);
     onUpdateSession({
       ...session,
       players: session.players.map((p) => ({ ...p, count: 0 })),

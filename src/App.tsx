@@ -283,6 +283,7 @@ export function App() {
         <GameLobbyFlow
           game={lobbyGame}
           initialMode={lobbyInitialMode}
+          onSwitchGame={(nextGame) => setLobbyGame(nextGame)}
           onBackHome={() => {
             setLobbyGame(null);
             setLobbyInitialMode('host');

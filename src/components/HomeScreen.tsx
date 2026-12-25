@@ -69,9 +69,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="home-kicker-row">
             <span className="live-pill">
               <span className="dot" />
-              <span>4 LIVE APPS READY</span>
+              <span>4 LIVE GAMES</span>
             </span>
-            <span className="ios-chip">iOS App Preview</span>
           </div>
 
           <h1 className="home-title">
