@@ -100,7 +100,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <circle cx="45" cy="22" r="5" fill="#FFFFFF" />
               </svg>
             </span>
-            <span className="sq-brand-name">Sidequest</span>
+            <span className="sq-brand-name">sidequest</span>
           </div>
           <div className="home-nav-actions">
             <button type="button" className="home-join-pill" onClick={onQuickJoin}>

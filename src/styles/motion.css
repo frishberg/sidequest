@@ -1287,7 +1287,7 @@
 :root {
   --font-home: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-hero: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-brand: 'Unbounded', 'DM Sans', sans-serif;
+  --font-brand: 'Outfit', 'DM Sans', sans-serif;
   --mobile-max: 402px;
 }
 
@@ -1565,10 +1565,10 @@ body.theme-sushi {
 
 .sq-brand-name {
   font-family: var(--font-brand) !important;
-  font-size: 13.5px !important;
-  font-weight: 900 !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
+  text-transform: lowercase !important;
   color: #111111 !important;
   line-height: 1 !important;
 }
