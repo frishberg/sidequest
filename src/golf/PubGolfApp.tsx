@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ACTIVITY_MODES } from './types';
 import type { ActivityMode, GolfHole, PubGolfCourse } from './types';
+import { TransitLeg } from '../components/TransitLeg';
 import {
   CONSTANT_RULES,
   PER_BAR_ACTIVITIES,
@@ -340,9 +341,9 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
             {course.holes.map((hole, idx) => {
               const isLast = idx === course.holes.length - 1;
               const mins = 3 + ((idx * 2) % 6);
-              const miles = (mins * 0.05).toFixed(2);
               return (
-              <article key={hole.id} className="box hole-card">
+              <React.Fragment key={hole.id}>
+              <article className="box hole-card">
                 <div className="hole-head">
                   <div className="hole-badges">
                     <span className="hole-num mono">HOLE {hole.number}</span>
@@ -426,12 +427,11 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                     );
                   })}
                 </div>
-                {!isLast && (
-                  <div className="hole-next-walk mono">
-                    Next bar: {mins} min walk · {miles} mi
-                  </div>
-                )}
               </article>
+              {!isLast && (
+                <TransitLeg legs={[{ mode: 'walk', text: `${mins} min walk` }]} compact />
+              )}
+              </React.Fragment>
               );
             })}
           </div>

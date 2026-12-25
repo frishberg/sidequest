@@ -4,12 +4,11 @@ import {
   Star,
   MapPin,
   Clock,
-  Footprints,
-  TrainFront,
   Trophy,
 } from 'lucide-react';
 import type { FoodCrawl, StopRating } from './types';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
+import { TransitLeg } from '../components/TransitLeg';
 import { tweakFoodCrawl } from './planner';
 import { PlannerModal } from './PlannerModal';
 import { RateModal } from './RateModal';
@@ -402,21 +401,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                   </article>
 
                   {stop.transitToNext && stop.transitToNext.length > 0 && (
-                    <div className="transit-leg">
-                      {stop.transitToNext.map((leg, i) => (
-                        <span key={i} className="transit-pill">
-                          {leg.mode === 'transit' ? (
-                            <>
-                              <span className="mta-bullet">{leg.line || 'T'}</span>
-                              <TrainFront size={13} />
-                            </>
-                          ) : (
-                            <Footprints size={13} />
-                          )}
-                          <span>{leg.text}</span>
-                        </span>
-                      ))}
-                    </div>
+                    <TransitLeg legs={stop.transitToNext} />
                   )}
                 </React.Fragment>
               );

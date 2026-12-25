@@ -6,7 +6,6 @@ import {
   Copy,
   Fish,
   Flag,
-  Footprints,
   KeyRound,
   MapPin,
   Minus,
@@ -14,12 +13,12 @@ import {
   Plus,
   RefreshCw,
   Sparkles,
-  TrainFront,
   TrendingUp,
   Users,
   Utensils,
   X,
 } from 'lucide-react';
+import { TransitLeg } from './TransitLeg';
 import type { FoodCrawl } from '../food/types';
 import { generateAiFoodCrawl, tweakFoodCrawl } from '../food/planner';
 import type { ActivityMode, PubGolfCourse } from '../golf/types';
@@ -753,12 +752,15 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 {game === 'food' &&
                   plannedFood?.stops.map((stop, idx) => {
                     const isLast = idx === plannedFood.stops.length - 1;
-                    const leg = stop.transitToNext?.[0];
-                    const walkLabel = leg
-                      ? leg.line
-                        ? `${leg.line} · ${leg.text}`
-                        : leg.text
-                      : `${4 + ((idx * 3) % 7)} min walk · 0.${2 + (idx % 4)} mi`;
+                    const legs =
+                      stop.transitToNext && stop.transitToNext.length > 0
+                        ? stop.transitToNext
+                        : [
+                            {
+                              mode: 'walk' as const,
+                              text: `${4 + ((idx * 3) % 7)} min walk`,
+                            },
+                          ];
                     return (
                       <React.Fragment key={stop.id}>
                         <div
@@ -779,19 +781,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                             <span className="plan-stop-order">{stop.order}</span>
                           </div>
                         </div>
-                        {!isLast && (
-                          <div className="plan-leg-connector mono">
-                            <span className="plan-leg-line" aria-hidden="true" />
-                            <span className="plan-leg-pill">
-                              {leg?.mode === 'transit' ? (
-                                <TrainFront size={12} />
-                              ) : (
-                                <Footprints size={12} />
-                              )}
-                              <span>{walkLabel}</span>
-                            </span>
-                          </div>
-                        )}
+                        {!isLast && <TransitLeg legs={legs} compact />}
                       </React.Fragment>
                     );
                   })}
@@ -800,7 +790,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                   plannedGolf?.holes.map((hole, idx) => {
                     const isLast = idx === plannedGolf.holes.length - 1;
                     const mins = 3 + ((idx * 2) % 6);
-                    const miles = (mins * 0.05).toFixed(2);
                     return (
                       <React.Fragment key={hole.id}>
                         <div
@@ -821,15 +810,10 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                           <span className="plan-par-pill mono">Par {hole.par}</span>
                         </div>
                         {!isLast && (
-                          <div className="plan-leg-connector mono">
-                            <span className="plan-leg-line" aria-hidden="true" />
-                            <span className="plan-leg-pill">
-                              <Footprints size={12} />
-                              <span>
-                                {mins} min walk · {miles} mi
-                              </span>
-                            </span>
-                          </div>
+                          <TransitLeg
+                            legs={[{ mode: 'walk', text: `${mins} min walk` }]}
+                            compact
+                          />
                         )}
                       </React.Fragment>
                     );
