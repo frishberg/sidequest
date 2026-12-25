@@ -782,7 +782,7 @@ export function App() {
         <span className="liquid-trail" aria-hidden="true" />
         <span className="liquid-sheen" aria-hidden="true" />
 
-        {isHomeScreen ? (
+        {isHomeScreen && (
           <div className="liquid-pill-items">
             <button
               type="button"
@@ -812,16 +812,6 @@ export function App() {
               <KeyRound size={18} strokeWidth={2.3} />
             </button>
           </div>
-        ) : (
-          <button
-            type="button"
-            className="liquid-droplet-btn"
-            onClick={handleDockHome}
-            title="Back to Sidequest Home"
-            aria-label="Back to Sidequest Home"
-          >
-            <Home size={20} strokeWidth={2.4} />
-          </button>
         )}
       </nav>
 
