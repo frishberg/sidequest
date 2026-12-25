@@ -1315,11 +1315,13 @@ body.theme-sushi {
 }
 
 .iphone-chassis {
+  --iphone-h: min(874px, calc(100dvh - 36px));
   position: relative;
-  height: min(874px, calc(100dvh - 36px));
-  aspect-ratio: 71.5 / 149.6;
-  width: auto;
+  height: var(--iphone-h);
+  width: calc(var(--iphone-h) * 71.5 / 149.6);
+  min-width: 0;
   max-width: calc(100vw - 24px);
+  flex-shrink: 0;
   padding: 9px;
   border-radius: 56px;
   background: linear-gradient(145deg, #3c3a37 0%, #1c1c1e 28%, #101012 70%, #2f2e2c 100%);
@@ -1349,6 +1351,7 @@ body.theme-sushi {
 .iphone-screen {
   position: relative;
   width: 100%;
+  min-width: 0;
   height: 100%;
   border-radius: 48px;
   overflow: hidden;
@@ -2189,6 +2192,42 @@ body.theme-sushi {
 
 .lobby-topbar .lobby-resume-btn {
   padding: 6px 10px !important;
+}
+
+/* Mobile-first Food Crawl standings rows (never squeeze title into 1-word column) */
+.lb-row {
+  grid-template-columns: 42px 1fr auto !important;
+  gap: 8px 10px !important;
+  padding: 12px 14px !important;
+}
+
+.lb-total {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+}
+
+.lb-splits {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+}
+
+/* Mobile-first Pub Golf hole cards (single-line badges + clean 2x2 score grid) */
+.hole-head {
+  flex-wrap: wrap !important;
+  gap: 6px 10px !important;
+}
+
+.hole-badges {
+  flex-shrink: 0 !important;
+}
+
+.hole-num,
+.par-badge {
+  white-space: nowrap !important;
+}
+
+.hole-scores-grid {
+  grid-template-columns: repeat(2, 1fr) !important;
 }
 
 /* Subtle highlight pulse when jumping to Game History */

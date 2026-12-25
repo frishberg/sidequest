@@ -454,6 +454,12 @@ export function App() {
   const prevHomeRef = useRef<boolean>(isHomeScreen);
 
   useEffect(() => {
+    const scroller = document.querySelector('.iphone-scroll');
+    if (scroller) scroller.scrollTop = 0;
+    else window.scrollTo(0, 0);
+  }, [tab, lobbyGame]);
+
+  useEffect(() => {
     if (prevHomeRef.current !== isHomeScreen) {
       setDockPulse(isHomeScreen ? 'expand' : 'compress');
       prevHomeRef.current = isHomeScreen;
