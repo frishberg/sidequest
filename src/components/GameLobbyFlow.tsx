@@ -89,11 +89,11 @@ const GAME_META: Record<
   }
 > = {
   food: {
-    name: 'Food Crawl',
+    name: 'Two Bites',
     eyebrow: 'SETUP · FOOD DAY',
     accentClass: 'lobby-theme-food',
     icon: <Utensils size={22} strokeWidth={2.4} />,
-    ctaLabel: 'Start Food Crawl',
+    ctaLabel: 'Start Two Bites',
   },
   palshi: {
     name: 'Palshi',
@@ -713,7 +713,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
           <section key="step-plan" className="lobby-stage tab-panel-enter">
             <div className="lobby-head">
               <span className="lobby-eyebrow mono">STEP 2 · AI ROUTE PLANNER</span>
-              <h1>{game === 'food' ? plannedFood?.title || 'Your Food Crawl' : plannedGolf?.title || 'Your Pub Golf Route'}</h1>
+              <h1>{game === 'food' ? plannedFood?.title || 'Your Two Bites Route' : plannedGolf?.title || 'Your Pub Golf Route'}</h1>
             </div>
 
             <RouteTweakerBar

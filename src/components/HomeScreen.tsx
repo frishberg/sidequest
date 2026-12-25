@@ -140,7 +140,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             data-testid="launch-food-crawl"
           >
             <div className="launcher-inline-head">
-              <h2>Food Crawl</h2>
+              <h2>Two Bites</h2>
               <div className="launcher-icon-tile food-tile" aria-hidden="true">
                 <Utensils size={19} strokeWidth={2.3} />
               </div>

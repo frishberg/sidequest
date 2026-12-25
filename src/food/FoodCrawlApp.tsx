@@ -78,7 +78,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
           </button>
 
           <div className="game-nav-center">
-            <span className="game-nav-title">Food Crawl</span>
+            <span className="game-nav-title">Two Bites</span>
           </div>
 
           <button
