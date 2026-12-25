@@ -55,38 +55,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <div className="wrap home-nav">
           <div className="sq-brand">
             <span className="sq-logo-mark" aria-hidden="true">
-              <Compass size={20} strokeWidth={2.6} />
+              <Compass size={18} strokeWidth={2.5} />
             </span>
-            <div>
-              <span className="sq-brand-name">Sidequest</span>
-              <span className="sq-brand-sub">FRIENDS EDITION</span>
-            </div>
+            <span className="sq-brand-name">Sidequest</span>
           </div>
           <div className="nav-actions">
-            <button type="button" className="btn small ghost" onClick={onQuickJoin}>
-              <KeyRound size={14} />
-              <span>Join Code</span>
+            <button type="button" className="home-join-pill" onClick={onQuickJoin}>
+              <KeyRound size={13} strokeWidth={2.4} />
+              <span>Join</span>
             </button>
-            <DevinBadge variant="warm" />
           </div>
         </div>
       </header>
 
       <main className="wrap home-main">
         <section className="home-hero">
-          <div className="home-kicker-row">
-            <span className="live-pill">
-              <span className="dot" />
-              <span>4 LIVE GAMES</span>
-            </span>
-          </div>
-
           <h1 className="home-title">
             What&apos;s the <em>move</em> tonight?
           </h1>
-          <p className="home-lede">
-            Pick tonight&apos;s game with your crew.
-          </p>
+          <p className="home-lede">Pick a game and send the room code.</p>
         </section>
 
         <section className="app-launcher-grid" aria-label="Choose an activity">
@@ -353,6 +340,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             })}
           </div>
         </section>
+
+        <footer className="home-footer-credit">
+          <DevinBadge variant="warm" />
+        </footer>
       </main>
     </div>
   );
