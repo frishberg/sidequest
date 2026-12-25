@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Compass, Utensils, TrendingUp, Flag, Wand2, Fish } from 'lucide-react';
+import { Compass, Utensils, TrendingUp, Flag, Gem, Fish } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
 import { FoodCrawlApp } from './food/FoodCrawlApp';
 import type { FoodCrawl, StopRating } from './food/types';
@@ -303,7 +303,7 @@ export function App() {
           className={`dock-item ${tab === 'gems' ? 'active' : ''}`}
           onClick={() => setTab('gems')}
         >
-          <Wand2 size={17} strokeWidth={2.4} />
+          <Gem size={17} strokeWidth={2.4} />
           <span>Gems</span>
         </button>
         <button

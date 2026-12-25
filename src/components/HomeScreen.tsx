@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Compass, Camera, Flag, Wand2, Fish, Maximize2 } from 'lucide-react';
+import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Compass, Camera, Flag, Gem, Fish, Maximize2 } from 'lucide-react';
 import { DevinBadge } from './DevinBadge';
 import type { FoodCrawl } from '../food/types';
 import { WAGER_MODES } from '../palshi/types';
@@ -217,7 +217,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           >
             <div className="launcher-card-top">
               <div className="launcher-icon-tile gems-tile">
-                <Wand2 size={25} strokeWidth={2.4} />
+                <Gem size={25} strokeWidth={2.4} />
               </div>
               <span className="launcher-pill gems-pill-tag">
                 <Sparkles size={12} />

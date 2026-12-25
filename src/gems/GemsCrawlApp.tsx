@@ -10,7 +10,7 @@ import {
   Trophy,
   X,
   Check,
-  Wand2,
+  Gem,
 } from 'lucide-react';
 import type { GemBarStop, GemCrawl, GemRating } from './types';
 import { planAiGemCrawl, tweakGemCrawl } from './planner';
@@ -119,7 +119,7 @@ export const GemsCrawlApp: React.FC<GemsCrawlAppProps> = ({
             </button>
             <div className="gems-brand">
               <span className="gems-mark">
-                <Wand2 size={15} strokeWidth={2.5} />
+                <Gem size={15} strokeWidth={2.5} />
               </span>
               <span>Hidden Gems</span>
             </div>
@@ -144,7 +144,7 @@ export const GemsCrawlApp: React.FC<GemsCrawlAppProps> = ({
         <div className="wrap">
           <div className="hero-badges">
             <span className="gems-pill mono">
-              <Wand2 size={12} /> {crawl.stops.length} GEMS
+              <Gem size={12} /> {crawl.stops.length} GEMS
             </span>
             <span className="gems-area-pill mono">{crawl.area.toUpperCase()}</span>
           </div>
