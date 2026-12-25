@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Compass, Camera, Flag, Fish, Maximize2, KeyRound } from 'lucide-react';
+import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Compass, Camera, Flag, Fish, KeyRound } from 'lucide-react';
 import { DevinBadge } from './DevinBadge';
 import type { FoodCrawl } from '../food/types';
 import { WAGER_MODES } from '../palshi/types';
@@ -182,7 +182,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <Flag size={25} strokeWidth={2.5} />
               </div>
               <span className="launcher-pill golf-pill-tag">
-                {golfMode.shortLabel}
+                AI Bar Route
               </span>
             </div>
 
@@ -225,8 +225,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <Fish size={25} strokeWidth={2.4} />
               </div>
               <span className="launcher-pill sushi-pill-tag">
-                <Maximize2 size={12} />
-                Fullscreen Counter
+                AYCE Tally
               </span>
             </div>
 
