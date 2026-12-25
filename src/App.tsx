@@ -97,6 +97,7 @@ function loadSushi(): SushiSession {
 export function App() {
   const [tab, setTab] = useState<AppTab>('home');
   const [lobbyGame, setLobbyGame] = useState<LobbyGameId | null>(null);
+  const [lobbyInitialMode, setLobbyInitialMode] = useState<'host' | 'join'>('host');
   const [crawls, setCrawls] = useState<FoodCrawl[]>(loadCrawls);
   const [activeCrawlId, setActiveCrawlId] = useState<string>(() => loadCrawls()[0].id);
   const [palshiNight, setPalshiNight] = useState<PalshiNight>(loadPalshi);
@@ -258,13 +259,16 @@ export function App() {
       {lobbyGame && (
         <GameLobbyFlow
           game={lobbyGame}
+          initialMode={lobbyInitialMode}
           onBackHome={() => {
             setLobbyGame(null);
+            setLobbyInitialMode('host');
             setTab('home');
           }}
           onResumeActive={() => {
             const target = lobbyGame;
             setLobbyGame(null);
+            setLobbyInitialMode('host');
             setTab(target);
           }}
           onStartGame={handleStartFromLobby}
@@ -274,11 +278,27 @@ export function App() {
 
       {!lobbyGame && tab === 'home' && (
         <HomeScreen
-          onOpenFood={() => setLobbyGame('food')}
-          onOpenPalshi={() => setLobbyGame('palshi')}
-          onOpenGolf={() => setLobbyGame('golf')}
+          onOpenFood={() => {
+            setLobbyInitialMode('host');
+            setLobbyGame('food');
+          }}
+          onOpenPalshi={() => {
+            setLobbyInitialMode('host');
+            setLobbyGame('palshi');
+          }}
+          onOpenGolf={() => {
+            setLobbyInitialMode('host');
+            setLobbyGame('golf');
+          }}
           onOpenGems={() => setTab('gems')}
-          onOpenSushi={() => setLobbyGame('sushi')}
+          onOpenSushi={() => {
+            setLobbyInitialMode('host');
+            setLobbyGame('sushi');
+          }}
+          onQuickJoin={() => {
+            setLobbyInitialMode('join');
+            setLobbyGame('palshi');
+          }}
           activeCrawl={activeCrawl}
           palshiNight={palshiNight}
           golfCourse={golfCourse}

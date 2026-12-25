@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Compass, Camera, Flag, Fish, Maximize2 } from 'lucide-react';
+import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Compass, Camera, Flag, Fish, Maximize2, KeyRound } from 'lucide-react';
 import { DevinBadge } from './DevinBadge';
 import type { FoodCrawl } from '../food/types';
 import { WAGER_MODES } from '../palshi/types';
@@ -15,6 +15,7 @@ interface HomeScreenProps {
   onOpenGolf: () => void;
   onOpenGems: () => void;
   onOpenSushi: () => void;
+  onQuickJoin: () => void;
   activeCrawl: FoodCrawl;
   palshiNight: PalshiNight;
   golfCourse: PubGolfCourse;
@@ -27,6 +28,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenPalshi,
   onOpenGolf,
   onOpenSushi,
+  onQuickJoin,
   activeCrawl,
   palshiNight,
   golfCourse,
@@ -52,7 +54,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <span className="sq-brand-sub">FRIENDS EDITION</span>
             </div>
           </div>
-          <DevinBadge variant="warm" />
+          <div className="nav-actions">
+            <button type="button" className="btn small ghost" onClick={onQuickJoin}>
+              <KeyRound size={14} />
+              <span>Join Code</span>
+            </button>
+            <DevinBadge variant="warm" />
+          </div>
         </div>
       </header>
 

@@ -6,6 +6,7 @@ import {
   Copy,
   Fish,
   Flag,
+  KeyRound,
   Play,
   Plus,
   Sparkles,
@@ -46,6 +47,7 @@ export interface GameLaunchConfig {
 
 interface GameLobbyFlowProps {
   game: LobbyGameId;
+  initialMode?: 'host' | 'join';
   onBackHome: () => void;
   onResumeActive: () => void;
   onStartGame: (config: GameLaunchConfig) => void;
@@ -106,6 +108,7 @@ const GAME_META: Record<
 
 export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   game,
+  initialMode = 'host',
   onBackHome,
   onResumeActive,
   onStartGame,
@@ -113,7 +116,11 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
 }) => {
   const meta = GAME_META[game];
   const [step, setStep] = useState<'setup' | 'lobby'>('setup');
-  const [roomCode] = useState<string>(() => generateRoomCode());
+  const [entryMode, setEntryMode] = useState<'host' | 'join'>(initialMode);
+  const [roomCode, setRoomCode] = useState<string>(() => generateRoomCode());
+  const [joinCode, setJoinCode] = useState('');
+  const [joinName, setJoinName] = useState('');
+  const [joinedAs, setJoinedAs] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   // Shared Lobby Roster
@@ -172,6 +179,27 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     setPlayers((prev) => prev.filter((p) => p !== name));
   };
 
+  const handleJoinByCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = joinCode.trim().toUpperCase();
+    const name = joinName.trim();
+    if (code.length !== 4) {
+      onToast('Enter a 4-letter room code to join.');
+      return;
+    }
+    if (!name) {
+      onToast('Enter your name first.');
+      return;
+    }
+    setRoomCode(code);
+    setJoinedAs(name);
+    setPlayers((prev) =>
+      prev.some((p) => p.toLowerCase() === name.toLowerCase()) ? prev : [...prev, name]
+    );
+    setStep('lobby');
+    onToast(`Joined room ${code} as ${name}!`);
+  };
+
   const handleLaunch = () => {
     onStartGame({
       game,
@@ -226,12 +254,83 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
 
       <main className="wrap lobby-main">
         {step === 'setup' ? (
-          <section key="step-setup" className="lobby-stage tab-panel-enter">
+          <section key={`step-${entryMode}`} className="lobby-stage tab-panel-enter">
             <div className="lobby-head">
               <span className="lobby-eyebrow mono">{meta.eyebrow}</span>
-              <h1>Set up {meta.name}</h1>
+              <h1>{entryMode === 'host' ? `Set up ${meta.name}` : `Join ${meta.name}`}</h1>
             </div>
 
+            {/* Host vs Join Toggle */}
+            <div className="lobby-mode-toggle" role="tablist" aria-label="Host or Join">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={entryMode === 'host'}
+                className={entryMode === 'host' ? 'active' : ''}
+                onClick={() => setEntryMode('host')}
+              >
+                <Sparkles size={15} />
+                <span>Host Game</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={entryMode === 'join'}
+                className={entryMode === 'join' ? 'active' : ''}
+                onClick={() => setEntryMode('join')}
+              >
+                <KeyRound size={15} />
+                <span>Join with Code</span>
+              </button>
+            </div>
+
+            {entryMode === 'join' ? (
+              <form onSubmit={handleJoinByCode} className="lobby-stage">
+                <div className="lobby-card">
+                  <div className="setup-stack">
+                    <div className="setup-group">
+                      <label htmlFor="join-code-input">4-Letter Room Code</label>
+                      <input
+                        id="join-code-input"
+                        type="text"
+                        maxLength={4}
+                        className="text-input join-code-input mono"
+                        value={joinCode}
+                        onChange={(e) =>
+                          setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+                        }
+                        placeholder="WXYZ"
+                        autoComplete="off"
+                        required
+                      />
+                    </div>
+                    <div className="setup-group">
+                      <label htmlFor="join-name-input">Your Name</label>
+                      <input
+                        id="join-name-input"
+                        type="text"
+                        className="text-input setup-big-input"
+                        value={joinName}
+                        onChange={(e) => setJoinName(e.target.value)}
+                        placeholder="e.g. Alex"
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn big full-width lobby-primary-cta"
+                  disabled={joinCode.trim().length !== 4 || !joinName.trim()}
+                >
+                  <KeyRound size={18} />
+                  <span>Join Lobby</span>
+                  <ArrowRight size={18} />
+                </button>
+              </form>
+            ) : (
+            <>
             <div className="lobby-card">
               {/* FOOD CRAWL SETTINGS */}
               {game === 'food' && (
@@ -441,6 +540,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               <span>Create Room Lobby</span>
               <ArrowRight size={18} />
             </button>
+            </>
+            )}
           </section>
         ) : (
           /* STEP 2: JACKBOX-STYLE ROOM CODE LOBBY */
@@ -507,6 +608,9 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         {initials}
                       </span>
                       <strong>{name}</strong>
+                      {joinedAs && joinedAs.toLowerCase() === name.toLowerCase() && (
+                        <span className="you-badge mono">YOU</span>
+                      )}
                       {players.length > 2 && (
                         <button
                           type="button"
