@@ -143,6 +143,64 @@ interface SpotTemplate {
 }
 
 const CURATED_DB: Record<string, SpotTemplate[]> = {
+  'nyc:pizza': [
+    {
+      name: 'Scarr’s Pizza',
+      neighborhood: 'Lower East Side',
+      address: '35 Orchard St',
+      order: 'Hot Boi & Sicilian Square',
+      vibeNote: 'House-milled grain dough, retro wood-paneled diner vibe, crisp undercarriage.',
+      transitText: '8 min walk west',
+    },
+    {
+      name: 'Fini Pizza',
+      neighborhood: 'Williamsburg',
+      address: '305 Bedford Ave',
+      order: 'White Slice with Lemon & Shallot',
+      vibeNote: 'Ultra-thin, snappy fold, bright Calabrian chili oil on the counter.',
+      transitText: '9 min walk north',
+    },
+    {
+      name: 'Ceres Pizza',
+      neighborhood: 'Nolita',
+      address: '164 Mott St',
+      order: 'Classic Cheese & Vodka Pie',
+      vibeNote: 'Fine-dining pedigree turned razor-thin NYC slice obsession.',
+      transitText: '6 min walk south',
+    },
+    {
+      name: 'Rubirosa',
+      neighborhood: 'Nolita',
+      address: '235 Mulberry St',
+      order: 'Tie-Dye Vodka & Pesto Pie',
+      vibeNote: 'Paper-thin Staten Island style crust with swirling tomato, vodka, and pesto.',
+      transitText: '7 min walk west',
+    },
+    {
+      name: 'Luigi’s Pizza',
+      neighborhood: 'South Slope',
+      address: '686 5th Ave',
+      order: 'Fresh Mozzarella & Classic Regular',
+      vibeNote: 'Old-school Brooklyn family shop with zero hype and pure balance.',
+      transitText: '11 min walk',
+    },
+    {
+      name: 'Paulie Gee’s Slice Shop',
+      neighborhood: 'Greenpoint',
+      address: '110 Franklin St',
+      order: 'Hellboy Squared (Hot Honey & Cup-and-Char)',
+      vibeNote: 'Crisp sesame-bottom squares and nostalgic 70s pizzeria booths.',
+      transitText: '8 min walk',
+    },
+    {
+      name: 'Chrissy’s Pizza',
+      neighborhood: 'Greenpoint',
+      address: '175 Nassau Ave',
+      order: 'Classic Cheese Whole Pie',
+      vibeNote: 'Cult-favorite blistered crust and sweet bright tomato sauce.',
+      transitText: '10 min walk',
+    },
+  ],
   'nyc:thai': [
     {
       name: 'Fish Cheeks',
@@ -603,5 +661,160 @@ export function generateAiFoodCrawl(params: {
     crew,
     criteria,
     stops,
+  };
+}
+
+function getBackupFoodTemplates(crawl: FoodCrawl): SpotTemplate[] {
+  const dbKey = `${normalizeCityKey(crawl.city)}:${normalizeCuisineKey(crawl.cuisine)}`;
+  const curated = CURATED_DB[dbKey] || [];
+  const procedural = generateProceduralStops(crawl.city, crawl.cuisine, 10);
+  return [...curated, ...procedural];
+}
+
+function pickFreshFoodTemplate(crawl: FoodCrawl, excludeNames: Set<string>, preferClose?: boolean): SpotTemplate {
+  const pool = getBackupFoodTemplates(crawl);
+  const candidates = pool.filter((t) => !excludeNames.has(t.name.toLowerCase()));
+  if (candidates.length === 0) {
+    const fallback = generateProceduralStops(crawl.city, crawl.cuisine, 1)[0];
+    return { ...fallback, name: `${fallback.name} #${Math.floor(Math.random() * 90 + 10)}` };
+  }
+  if (preferClose) {
+    const hoods = new Set(crawl.stops.map((s) => s.neighborhood.toLowerCase()));
+    const closeMatch = candidates.find(
+      (c) => hoods.has(c.neighborhood.toLowerCase()) || !c.transitLine
+    );
+    if (closeMatch) return closeMatch;
+  }
+  return candidates[Math.floor(Math.random() * Math.min(candidates.length, 4))];
+}
+
+export function swapFoodStop(
+  crawl: FoodCrawl,
+  stopId: string,
+  opts?: { preferClose?: boolean }
+): { updated: FoodCrawl; oldName: string; newName: string; newHood: string } {
+  const existingNames = new Set(crawl.stops.map((s) => s.name.toLowerCase()));
+  const target = crawl.stops.find((s) => s.id === stopId);
+  if (!target) {
+    return { updated: crawl, oldName: '', newName: '', newHood: '' };
+  }
+  const fresh = pickFreshFoodTemplate(crawl, existingNames, opts?.preferClose);
+  const nextStops = crawl.stops.map((s, idx) =>
+    s.id === stopId
+      ? {
+          ...s,
+          id: `stop-${Date.now()}-${idx}`,
+          name: fresh.name,
+          neighborhood: fresh.neighborhood,
+          address: fresh.address,
+          order: fresh.order,
+          vibeNote: fresh.vibeNote,
+          transitToNext:
+            idx < crawl.stops.length - 1
+              ? [
+                  {
+                    mode: 'walk' as const,
+                    text: opts?.preferClose ? '5 min walk (tighter route)' : fresh.transitText,
+                  },
+                ]
+              : undefined,
+          ratings: {},
+        }
+      : s
+  );
+  return {
+    updated: { ...crawl, stops: nextStops },
+    oldName: target.name,
+    newName: fresh.name,
+    newHood: fresh.neighborhood,
+  };
+}
+
+export function tweakFoodCrawl(
+  crawl: FoodCrawl,
+  promptRaw: string
+): { updated: FoodCrawl; reply: string } {
+  const p = promptRaw.toLowerCase().trim();
+
+  // Check if user wants to add a stop
+  if (/\b(add|more stop|another stop|extra stop|one more)\b/.test(p) && !/\b(swap|replace|instead)\b/.test(p)) {
+    const existingNames = new Set(crawl.stops.map((s) => s.name.toLowerCase()));
+    const fresh = pickFreshFoodTemplate(crawl, existingNames, true);
+    const nextNum = crawl.stops.length + 1;
+    const newStop: CrawlStop = {
+      id: `stop-${Date.now()}-${nextNum}`,
+      number: nextNum,
+      time: `${((12 + nextNum) % 12) || 12}:30 PM`,
+      name: fresh.name,
+      neighborhood: fresh.neighborhood,
+      address: fresh.address,
+      order: fresh.order,
+      vibeNote: fresh.vibeNote,
+      ratings: {},
+    };
+    const nextStops = crawl.stops.map((s, i) =>
+      i === crawl.stops.length - 1
+        ? { ...s, transitToNext: [{ mode: 'walk' as const, text: '8 min walk to finale' }] }
+        : s
+    );
+    return {
+      updated: { ...crawl, stops: [...nextStops, newStop] },
+      reply: `Added Stop #${nextNum}: ${fresh.name} (${fresh.neighborhood}). Must order: ${fresh.order}.`,
+    };
+  }
+
+  // Check if user wants fewer stops
+  if (/\b(shorter|fewer|cut last|remove last|too many)\b/.test(p) && crawl.stops.length > 2) {
+    const dropped = crawl.stops[crawl.stops.length - 1];
+    const trimmed = crawl.stops.slice(0, -1).map((s, i, arr) =>
+      i === arr.length - 1 ? { ...s, transitToNext: undefined } : s
+    );
+    return {
+      updated: { ...crawl, stops: trimmed },
+      reply: `Trimmed the route to ${trimmed.length} stops by dropping ${dropped.name}.`,
+    };
+  }
+
+  const wantsCloser = /\b(far|distance|closer|walk|tighter|too long|subway|train)\b/.test(p);
+
+  // Match by stop name or stop number (#2 / stop 2)
+  let target = crawl.stops.find((s) => {
+    const tokens = s.name
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, '')
+      .split(/\s+/)
+      .filter((t) => t.length >= 3);
+    return tokens.some((tok) => p.includes(tok));
+  });
+
+  if (!target) {
+    const numMatch = p.match(/(?:#|stop\s*|number\s*)(\d+)/);
+    if (numMatch) {
+      const idx = Number(numMatch[1]) - 1;
+      if (idx >= 0 && idx < crawl.stops.length) target = crawl.stops[idx];
+    }
+  }
+
+  if (!target && wantsCloser) {
+    // Pick a stop that currently uses transit, or the last unrated stop
+    target =
+      crawl.stops.find((s) => s.transitToNext?.some((t) => t.mode === 'transit')) ||
+      [...crawl.stops].reverse().find((s) => Object.keys(s.ratings).length === 0) ||
+      crawl.stops[crawl.stops.length - 1];
+  }
+
+  if (!target) {
+    target =
+      crawl.stops.find((s) => Object.keys(s.ratings).length === 0) ||
+      crawl.stops[crawl.stops.length - 1];
+  }
+
+  const res = swapFoodStop(crawl, target.id, { preferClose: wantsCloser });
+  const reasonNote = wantsCloser
+    ? 'to tighten the walking distance'
+    : 'for a fresh pick that fits the crawl better';
+  return {
+    updated: res.updated,
+    reply: `Swapped out ${res.oldName} ${reasonNote} -> put in ${res.newName} (${res.newHood}).`,
   };
 }

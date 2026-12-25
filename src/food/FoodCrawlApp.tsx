@@ -9,9 +9,12 @@ import {
   TrainFront,
   Trophy,
   Plus,
+  RefreshCw,
 } from 'lucide-react';
 import type { FoodCrawl, StopRating } from './types';
 import { DevinBadge } from '../components/DevinBadge';
+import { RouteTweakerBar } from '../components/RouteTweakerBar';
+import { swapFoodStop, tweakFoodCrawl } from './planner';
 import { PlannerModal } from './PlannerModal';
 import { RateModal } from './RateModal';
 
@@ -20,6 +23,7 @@ interface FoodCrawlAppProps {
   activeCrawlId: string;
   onSelectCrawl: (id: string) => void;
   onCreateCrawl: (crawl: FoodCrawl) => void;
+  onUpdateCrawl: (crawl: FoodCrawl) => void;
   onSaveRating: (crawlId: string, stopId: string, rating: StopRating) => void;
   onBackHome: () => void;
   onToast: (msg: string) => void;
@@ -30,6 +34,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
   activeCrawlId,
   onSelectCrawl,
   onCreateCrawl,
+  onUpdateCrawl,
   onSaveRating,
   onBackHome,
   onToast,
@@ -307,6 +312,23 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
             </div>
           </div>
 
+          <RouteTweakerBar
+            accent="warm"
+            placeholder={`Try "I don't like ${crawl.stops[0]?.name || 'Stop 1'}", "${crawl.stops[1]?.name || 'Stop 2'} is too far", or "add one more"`}
+            suggestions={[
+              `Swap #${Math.min(2, crawl.stops.length)}`,
+              'Too far, tighten walk',
+              'Add one more stop',
+              'Cut last stop',
+            ]}
+            onSubmitPrompt={(prompt) => {
+              const res = tweakFoodCrawl(crawl, prompt);
+              onUpdateCrawl(res.updated);
+              onToast('Updated crawl route!');
+              return res.reply;
+            }}
+          />
+
           <div className="stops-timeline">
             {crawl.stops.map((stop) => {
               const ratingVals = Object.values(stop.ratings);
@@ -339,18 +361,33 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                           <MapPin size={13} /> {stop.neighborhood} · {stop.address}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        className="btn small"
-                        onClick={() =>
-                          setRateTarget({
-                            stopId: stop.id,
-                            reviewerId: crawl.crew[0]?.id || null,
-                          })
-                        }
-                      >
-                        {ratingVals.length > 0 ? 'Update Score' : 'Rate Stop'}
-                      </button>
+                      <div className="stop-card-actions">
+                        <button
+                          type="button"
+                          className="btn small ghost meh-btn"
+                          title="Meh: swap this spot for another"
+                          onClick={() => {
+                            const res = swapFoodStop(crawl, stop.id);
+                            onUpdateCrawl(res.updated);
+                            onToast(`Swapped ${res.oldName} -> ${res.newName}`);
+                          }}
+                        >
+                          <RefreshCw size={13} />
+                          <span>Meh · Swap</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn small"
+                          onClick={() =>
+                            setRateTarget({
+                              stopId: stop.id,
+                              reviewerId: crawl.crew[0]?.id || null,
+                            })
+                          }
+                        >
+                          {ratingVals.length > 0 ? 'Update Score' : 'Rate Stop'}
+                        </button>
+                      </div>
                     </div>
 
                     <div className="stop-order-box">

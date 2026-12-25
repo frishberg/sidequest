@@ -267,8 +267,8 @@
 
 .app-launcher-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
   margin-bottom: 34px;
 }
 
@@ -2957,6 +2957,381 @@
 }
 
 /* =========================================================
+   AI ROUTE TWEAKER BAR & "MEH · SWAP" BUTTONS
+   ========================================================= */
+
+.tweaker-bar {
+  padding: 16px 18px;
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.tweaker-bar.tweaker-warm {
+  background: linear-gradient(160deg, #fffdf8 0%, #fff6e0 100%);
+}
+
+.tweaker-bar.tweaker-golf {
+  background: linear-gradient(160deg, #fffdf8 0%, #edf7f0 100%);
+}
+
+.tweaker-bar.tweaker-gems {
+  background: linear-gradient(160deg, #fffdf8 0%, #f5effe 100%);
+}
+
+.tweaker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tweaker-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.tweaker-hint {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.tweaker-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tweaker-input {
+  flex: 1;
+  min-width: 0;
+  background: #fff;
+}
+
+.tweaker-send {
+  white-space: nowrap;
+}
+
+.tweaker-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tweaker-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.tweaker-chip:hover {
+  border-color: var(--ink);
+  background: var(--cheese);
+}
+
+.tweaker-reply {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #1b1714;
+  color: #fff;
+}
+
+.tweaker-reply-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tweaker-you {
+  font-size: 11px;
+  color: var(--cheese);
+  font-weight: 700;
+}
+
+.tweaker-reply p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.tweaker-dismiss {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  padding: 2px;
+}
+
+.stop-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meh-btn {
+  border-style: dashed;
+}
+
+.meh-btn:hover {
+  background: var(--sauce-soft);
+  color: var(--sauce);
+  border-color: var(--sauce);
+}
+
+.hole-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meh-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1.5px dashed var(--line);
+  background: var(--paper);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.meh-mini-btn:hover {
+  background: var(--sauce-soft);
+  border-color: var(--sauce);
+  color: var(--sauce);
+}
+
+/* =========================================================
+   HIDDEN GEMS (INTERESTING BAR CRAWL — PLUM & NEON VIOLET)
+   ========================================================= */
+
+.launcher-gems {
+  background: linear-gradient(165deg, #fffdf8 0%, #f5effe 100%);
+}
+
+.gems-tile {
+  background: #6d28d9;
+  color: #fff;
+}
+
+.gems-pill-tag {
+  background: #f3e8ff;
+  color: #6d28d9;
+  border-color: #6d28d9;
+}
+
+.gems-eyebrow {
+  color: #6d28d9;
+}
+
+.gems-strip {
+  background: #faf5ff;
+  border-color: #ddd6fe;
+}
+
+.gems-arrow {
+  background: #6d28d9;
+  color: #fff;
+}
+
+.gems-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(251, 245, 233, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--ink);
+}
+
+.gems-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.gems-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #6d28d9;
+  color: #fff;
+  border: 2px solid var(--ink);
+  display: grid;
+  place-items: center;
+}
+
+.btn.gems-btn {
+  background: #6d28d9;
+  color: #fff;
+}
+
+.btn.gems-btn:hover:not(:disabled) {
+  background: #7c3aed;
+}
+
+.gems-hero {
+  background: linear-gradient(180deg, #f3e8ff 0%, var(--paper) 100%);
+  border-bottom: 2px solid var(--ink);
+  padding: 26px 0 32px;
+}
+
+.gems-hero h1 {
+  font-family: var(--display);
+  font-size: clamp(30px, 4.5vw, 46px);
+  margin: 12px 0 8px;
+  letter-spacing: -0.03em;
+}
+
+.gems-sub {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 15.5px;
+  max-width: 660px;
+}
+
+.gems-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #6d28d9;
+  color: #fff;
+  border: 2px solid var(--ink);
+}
+
+.gems-area-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+}
+
+.gems-main {
+  padding-top: 28px;
+}
+
+.gems-section {
+  margin-bottom: 34px;
+}
+
+.gems-rank-1 {
+  background: #faf5ff;
+}
+
+.gem-stop-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.gem-num {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #6d28d9;
+  color: #fff;
+}
+
+.gem-gimmick-pill {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f3e8ff;
+  color: #5b21b6;
+  border: 1.5px solid #c4b5fd;
+}
+
+.gem-hook-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #faf5ff;
+  border: 1.5px solid #ddd6fe;
+}
+
+.gem-hook-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #6d28d9;
+  margin-bottom: 4px;
+}
+
+.gem-hook-box p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.gem-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gem-meta-cell {
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+}
+
+.gem-meta-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.gem-meta-cell strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+
+.gem-meta-cell p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* =========================================================
    RESPONSIVE (MOBILE-FIRST iOS POLISH)
    ========================================================= */
 
@@ -2974,8 +3349,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .golf-topbar .devin-pill {
+  .golf-topbar .devin-pill,
+  .gems-topbar .devin-pill {
     display: none;
+  }
+
+  .gem-meta-grid {
+    grid-template-columns: 1fr;
   }
 
   .golf-lb-header,
@@ -3075,12 +3455,12 @@
   .ios-dock {
     padding: 4px;
     gap: 2px;
-    max-width: calc(100vw - 14px);
+    max-width: calc(100vw - 12px);
   }
 
   .dock-item {
-    padding: 7px 9px;
-    font-size: 11.5px;
-    gap: 4px;
+    padding: 7px 7px;
+    font-size: 11px;
+    gap: 3px;
   }
 }

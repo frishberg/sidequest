@@ -12,18 +12,23 @@ import {
   Edit3,
   AlertTriangle,
   Users,
+  Sparkles,
+  RefreshCw,
 } from 'lucide-react';
 import { ACTIVITY_MODES } from './types';
 import type { ActivityMode, GolfHole, PubGolfCourse } from './types';
 import {
   CONSTANT_RULES,
   PER_BAR_ACTIVITIES,
-  createCustomPubGolf,
+  planAiPubGolf,
+  swapGolfHole,
+  tweakGolfCourse,
   formatToPar,
   pickRandom,
   scoreTerm,
 } from './seedData';
 import { DevinBadge } from '../components/DevinBadge';
+import { RouteTweakerBar } from '../components/RouteTweakerBar';
 
 interface PubGolfAppProps {
   course: PubGolfCourse;
@@ -46,11 +51,11 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
   const [draftPenalty, setDraftPenalty] = useState(0);
 
   const [setupOpen, setSetupOpen] = useState(false);
-  const [newTitle, setNewTitle] = useState('East Village 9-Hole');
-  const [newCity, setNewCity] = useState('NYC');
+  const [newArea, setNewArea] = useState('Williamsburg & Greenpoint');
   const [newHoleCount, setNewHoleCount] = useState(9);
   const [newPlayers, setNewPlayers] = useState('Aron, Josh, Ken, Maya');
   const [newMode, setNewMode] = useState<ActivityMode>('constant_random');
+  const [planning, setPlanning] = useState(false);
 
   const totalCoursePar = useMemo(
     () => course.holes.reduce((sum, h) => sum + h.par, 0),
@@ -155,20 +160,23 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
 
   const handleCreateCourse = (e: React.FormEvent) => {
     e.preventDefault();
-    const names = newPlayers
-      .split(',')
-      .map((n) => n.trim())
-      .filter(Boolean);
-    const created = createCustomPubGolf({
-      title: newTitle,
-      city: newCity,
-      holeCount: newHoleCount,
-      playerNames: names.length ? names : ['Aron', 'Josh'],
-      activityMode: newMode,
-    });
-    onUpdateCourse(created);
-    setSetupOpen(false);
-    onToast(`Teeing off on ${created.title}!`);
+    setPlanning(true);
+    window.setTimeout(() => {
+      const names = newPlayers
+        .split(',')
+        .map((n) => n.trim())
+        .filter(Boolean);
+      const created = planAiPubGolf({
+        area: newArea,
+        holeCount: newHoleCount,
+        playerNames: names.length ? names : ['Aron', 'Josh'],
+        activityMode: newMode,
+      });
+      onUpdateCourse(created);
+      setPlanning(false);
+      setSetupOpen(false);
+      onToast(`AI planned ${created.title} (${created.holes.length} bars)!`);
+    }, 320);
   };
 
   const activeScoreHole = scoreTarget
@@ -203,8 +211,8 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
               className="btn small golf-btn"
               onClick={() => setSetupOpen(true)}
             >
-              <Plus size={14} />
-              <span>New Course</span>
+              <Sparkles size={14} />
+              <span>AI Plan Area</span>
             </button>
           </div>
         </div>
@@ -335,6 +343,23 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
             </div>
           </div>
 
+          <RouteTweakerBar
+            accent="golf"
+            placeholder={`Try "I don't like ${course.holes[0]?.barName || 'Hole 1'}", "${course.holes[4]?.barName || 'Hole 5'} is too far", or "more divey"`}
+            suggestions={[
+              `Swap Hole #${Math.min(2, course.holes.length)}`,
+              'Too far, tighten walk',
+              'More divey bar',
+              'Add one more hole',
+            ]}
+            onSubmitPrompt={(prompt) => {
+              const res = tweakGolfCourse(course, prompt);
+              onUpdateCourse(res.updated);
+              onToast('Updated Pub Golf course!');
+              return res.reply;
+            }}
+          />
+
           <div className="holes-grid">
             {course.holes.map((hole) => (
               <article key={hole.id} className="box hole-card">
@@ -343,9 +368,24 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                     <span className="hole-num mono">HOLE {hole.number}</span>
                     <span className="par-badge mono">PAR {hole.par}</span>
                   </div>
-                  <span className="hole-hood">
-                    <MapPin size={12} /> {hole.neighborhood}
-                  </span>
+                  <div className="hole-head-right">
+                    <span className="hole-hood">
+                      <MapPin size={12} /> {hole.neighborhood}
+                    </span>
+                    <button
+                      type="button"
+                      className="meh-mini-btn"
+                      title="Meh: swap this bar for another"
+                      onClick={() => {
+                        const res = swapGolfHole(course, hole.id);
+                        onUpdateCourse(res.updated);
+                        onToast(`Swapped ${res.oldName} -> ${res.newName}`);
+                      }}
+                    >
+                      <RefreshCw size={11} />
+                      <span>Meh</span>
+                    </button>
+                  </div>
                 </div>
 
                 <h3>{hole.barName}</h3>
@@ -522,14 +562,18 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
         </div>
       )}
 
-      {/* New Course Setup Modal */}
+      {/* AI Area Course Planner Modal */}
       {setupOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="box modal-sheet fade-up">
             <div className="sheet-header">
               <div>
-                <span className="sheet-kicker">NEW PUB GOLF COURSE</span>
-                <h3>Build Your Scorecard</h3>
+                <span className="sheet-kicker">AI PUB GOLF PLANNER</span>
+                <h3>Pick an Area, AI Builds the Course</h3>
+                <p className="sheet-sub">
+                  Give it any neighborhood or city and Sidequest plans a walkable bar route with
+                  drinks, pars, and hazards.
+                </p>
               </div>
               <button
                 type="button"
@@ -542,34 +586,42 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
             </div>
 
             <form onSubmit={handleCreateCourse} className="planner-form">
-              <div className="field-row-2">
-                <div className="field-group">
-                  <label htmlFor="golf-title">Course Name</label>
-                  <input
-                    id="golf-title"
-                    type="text"
-                    className="text-input"
-                    value={newTitle}
-                    onChange={(e) => setNewTitle(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="field-group">
-                  <label htmlFor="golf-city">City / Area</label>
-                  <input
-                    id="golf-city"
-                    type="text"
-                    className="text-input"
-                    value={newCity}
-                    onChange={(e) => setNewCity(e.target.value)}
-                    required
-                  />
+              <div className="field-group">
+                <label htmlFor="golf-area">
+                  <MapPin size={14} /> Neighborhood or Area
+                </label>
+                <input
+                  id="golf-area"
+                  type="text"
+                  className="text-input"
+                  value={newArea}
+                  onChange={(e) => setNewArea(e.target.value)}
+                  placeholder="e.g. Williamsburg & Greenpoint, East Village, Bushwick..."
+                  required
+                />
+                <div className="chip-row">
+                  {[
+                    'Williamsburg & Greenpoint',
+                    'West Village & LES',
+                    'East Village',
+                    'Bushwick',
+                    'Chicago River North',
+                  ].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      className={`pick-chip ${newArea === preset ? 'active' : ''}`}
+                      onClick={() => setNewArea(preset)}
+                    >
+                      {preset}
+                    </button>
+                  ))}
                 </div>
               </div>
 
               <div className="field-row-2">
                 <div className="field-group">
-                  <label>Holes</label>
+                  <label>Holes (defaults to 9)</label>
                   <div className="chip-row">
                     {[6, 9, 12].map((n) => (
                       <button
@@ -625,9 +677,9 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn golf-btn">
-                  <Flag size={15} />
-                  <span>Tee Off ({newHoleCount} Holes)</span>
+                <button type="submit" className="btn golf-btn" disabled={planning}>
+                  <Sparkles size={15} />
+                  <span>{planning ? 'Planning Course...' : `AI Plan ${newHoleCount}-Hole Course`}</span>
                 </button>
               </div>
             </form>
