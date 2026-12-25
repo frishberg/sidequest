@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Compass, Utensils, TrendingUp, Flag, Fish, Lock, Unlock } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Home, History, KeyRound, Lock, Unlock } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
 import { loadHistory, saveHistory } from './utils/historyStore';
 import type { HistoryEntry } from './utils/historyStore';
@@ -448,6 +448,57 @@ export function App() {
         ) || null
       : null;
 
+  const isHomeScreen = !lobbyGame && tab === 'home';
+  const [homeDockFocus, setHomeDockFocus] = useState<'home' | 'history'>('home');
+  const [dockPulse, setDockPulse] = useState<'idle' | 'compress' | 'expand'>('idle');
+  const prevHomeRef = useRef<boolean>(isHomeScreen);
+
+  useEffect(() => {
+    if (prevHomeRef.current !== isHomeScreen) {
+      setDockPulse(isHomeScreen ? 'expand' : 'compress');
+      prevHomeRef.current = isHomeScreen;
+      const t = window.setTimeout(() => setDockPulse('idle'), 780);
+      return () => window.clearTimeout(t);
+    }
+  }, [isHomeScreen]);
+
+  const handleDockHome = () => {
+    setHomeDockFocus('home');
+    if (!isHomeScreen) {
+      setLobbyGame(null);
+      setLobbyInitialMode('host');
+      setTab('home');
+    }
+    window.setTimeout(() => {
+      const scroller = document.querySelector('.iphone-scroll');
+      if (scroller) scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 30);
+  };
+
+  const handleDockHistory = () => {
+    setHomeDockFocus('history');
+    if (!isHomeScreen) {
+      setLobbyGame(null);
+      setLobbyInitialMode('host');
+      setTab('home');
+    }
+    window.setTimeout(() => {
+      const el = document.getElementById('game-history');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.classList.remove('history-flash');
+        void el.offsetWidth;
+        el.classList.add('history-flash');
+      }
+    }, 60);
+  };
+
+  const handleDockJoin = () => {
+    setLobbyInitialMode('join');
+    setLobbyGame('palshi');
+  };
+
   return (
     <div className="iphone-stage">
       <div className="iphone-chassis">
@@ -611,64 +662,69 @@ export function App() {
         />
       )}
 
-      {/* iOS-style Floating Bottom Dock (hidden during Setup/Lobby) */}
-      {!lobbyGame && (
+      {/* Liquid Water-Droplet Morphing Dock:
+          3-item glass pill on Home (Home · History · Join) -> compresses into a
+          tiny floating water-droplet Home orb inside any game, and blooms back out on return. */}
       <nav
-        className={`ios-dock ${
-          tab === 'palshi'
-            ? 'dock-kalshi'
-            : tab === 'golf'
-              ? 'dock-golf'
-              : tab === 'gems'
-                ? 'dock-gems'
-                : tab === 'sushi'
-                  ? 'dock-sushi'
-                  : ''
+        className={`liquid-dock ${isHomeScreen ? 'is-pill' : 'is-droplet'} ${
+          dockPulse === 'compress'
+            ? 'anim-compress'
+            : dockPulse === 'expand'
+              ? 'anim-expand'
+              : ''
+        } ${
+          !isHomeScreen && tab === 'palshi'
+            ? 'ld-palshi'
+            : !isHomeScreen && tab === 'golf'
+              ? 'ld-golf'
+              : !isHomeScreen && tab === 'sushi'
+                ? 'ld-sushi'
+                : ''
         }`}
-        aria-label="App switcher"
+        aria-label={isHomeScreen ? 'Home navigation' : 'Return home'}
       >
-        <button
-          type="button"
-          className={`dock-item ${tab === 'home' ? 'active' : ''}`}
-          onClick={() => setTab('home')}
-        >
-          <Compass size={17} strokeWidth={2.4} />
-          <span>Home</span>
-        </button>
-        <button
-          type="button"
-          className={`dock-item ${tab === 'food' ? 'active' : ''}`}
-          onClick={() => setTab('food')}
-        >
-          <Utensils size={17} strokeWidth={2.4} />
-          <span>Food</span>
-        </button>
-        <button
-          type="button"
-          className={`dock-item ${tab === 'palshi' ? 'active' : ''}`}
-          onClick={() => setTab('palshi')}
-        >
-          <TrendingUp size={17} strokeWidth={2.5} />
-          <span>Palshi</span>
-        </button>
-        <button
-          type="button"
-          className={`dock-item ${tab === 'golf' ? 'active' : ''}`}
-          onClick={() => setTab('golf')}
-        >
-          <Flag size={17} strokeWidth={2.4} />
-          <span>Golf</span>
-        </button>
-        <button
-          type="button"
-          className={`dock-item ${tab === 'sushi' ? 'active' : ''}`}
-          onClick={() => setTab('sushi')}
-        >
-          <Fish size={17} strokeWidth={2.4} />
-          <span>Sushi</span>
-        </button>
+        <span className="liquid-ripple" aria-hidden="true" />
+        <span className="liquid-sheen" aria-hidden="true" />
+
+        {isHomeScreen ? (
+          <div className="liquid-pill-items">
+            <button
+              type="button"
+              className={`ld-btn ${homeDockFocus === 'home' ? 'active' : ''}`}
+              onClick={handleDockHome}
+            >
+              <Home size={16} strokeWidth={2.4} />
+              <span>Home</span>
+            </button>
+            <button
+              type="button"
+              className={`ld-btn ${homeDockFocus === 'history' ? 'active' : ''}`}
+              onClick={handleDockHistory}
+            >
+              <History size={16} strokeWidth={2.4} />
+              <span>History</span>
+            </button>
+            <button
+              type="button"
+              className="ld-btn"
+              onClick={handleDockJoin}
+            >
+              <KeyRound size={15} strokeWidth={2.4} />
+              <span>Join</span>
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="liquid-droplet-btn"
+            onClick={handleDockHome}
+            title="Back to Sidequest Home"
+            aria-label="Back to Sidequest Home"
+          >
+            <Home size={20} strokeWidth={2.4} />
+          </button>
+        )}
       </nav>
-      )}
 
       {toast && (
         <div

@@ -256,7 +256,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </section>
 
         {/* Game History with Host Immortalize / Unimmortalize */}
-        <section className="history-section" aria-label="Game History">
+        <section id="game-history" className="history-section" aria-label="Game History">
           <div className="history-head">
             <div className="history-title-wrap">
               <History size={16} />
