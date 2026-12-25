@@ -9,7 +9,7 @@
    ========================================================================= */
 
 :root {
-  --font-palshi: 'Space Grotesk', 'Figtree', system-ui, sans-serif;
+  --font-palshi: 'Kalshi Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-golf: 'Fraunces', Georgia, serif;
   --font-gems: 'Instrument Serif', Georgia, serif;
 }
@@ -57,57 +57,59 @@
   box-shadow: 8px 8px 0 #1b1714;
 }
 
-/* --- Home Card 2: Palshi (Sleek Fintech Exchange) --- */
+/* --- Home Card 2: Palshi (Exact Kalshi Design System) --- */
 .launcher-palshi {
   font-family: var(--font-palshi);
-  border-radius: 12px;
+  font-feature-settings: 'case' 1;
+  border-radius: 14px;
   background: #ffffff;
-  border: 1px solid #cde5d8;
-  box-shadow: 0 4px 20px rgba(7, 38, 25, 0.07);
-  color: #0b2419;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.05);
+  color: rgba(0, 0, 0, 0.9);
 }
 
 .launcher-palshi:hover {
   transform: translateY(-4px);
-  border-color: #00c874;
-  box-shadow: 0 14px 32px rgba(0, 200, 116, 0.14);
+  border-color: #28cc95;
+  box-shadow: 0 12px 28px rgba(40, 204, 149, 0.16);
 }
 
 .launcher-palshi .launcher-icon-tile {
-  border-radius: 11px;
-  border: 1px solid rgba(8, 35, 23, 0.16);
-  box-shadow: 0 4px 12px rgba(0, 210, 122, 0.22);
-  background: #00d97e;
-  color: #1b1714;
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 3px 10px rgba(40, 204, 149, 0.25);
+  background: #28cc95;
+  color: #003221;
 }
 
 .launcher-palshi .launcher-body h2 {
   font-family: var(--font-palshi);
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
 .launcher-palshi .launcher-body p {
-  color: #4b695b;
+  color: rgba(0, 0, 0, 0.55);
 }
 
 .launcher-palshi .launcher-pill {
   border-width: 1px;
-  background: #ebfff5;
-  color: #027a48;
-  border-color: #a6f4c5;
+  background: rgba(0, 182, 122, 0.14);
+  color: #006d49;
+  border-color: rgba(0, 182, 122, 0.22);
 }
 
 .launcher-palshi .palshi-strip {
-  border-radius: 9px;
-  background: #f5fbf8;
-  border: 1px solid #dceee4;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.07);
 }
 
 .launcher-palshi .palshi-arrow {
   border-radius: 999px;
   border: none;
-  background: #00d97e;
-  color: #1b1714;
+  background: #28cc95;
+  color: #003221;
 }
 
 /* --- Home Card 3: Pub Golf (Preppy Ivy / Nantucket Clubhouse) --- */
@@ -268,12 +270,18 @@
 }
 
 /* =========================================================================
-   1. PALSHI WORLD — SLEEK FINTECH TRADING EXCHANGE
+   1. PALSHI WORLD — EXACT KALSHI DESIGN SYSTEM (Kalshi Sans + Live Palette)
    ========================================================================= */
 body.theme-palshi {
-  background: #f4f7f6;
-  color: #0b2419;
+  background: #ffffff;
+  color: rgba(0, 0, 0, 0.9);
   font-family: var(--font-palshi);
+  font-feature-settings: 'case' 1;
+}
+
+.palshi-shell {
+  font-family: var(--font-palshi);
+  font-feature-settings: 'case' 1;
 }
 
 .palshi-shell h1,
@@ -281,69 +289,99 @@ body.theme-palshi {
 .palshi-shell h3,
 .palshi-shell .palshi-brand {
   font-family: var(--font-palshi);
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.palshi-shell .palshi-brand {
+  font-weight: 700;
+  color: #28cc95;
 }
 
 .palshi-shell .k-box,
 .palshi-shell .box,
 .palshi-shell .market-card,
 .palshi-shell .modal-sheet {
-  border-radius: 12px;
-  border: 1px solid #d5e5dc;
-  box-shadow: 0 2px 12px rgba(7, 38, 25, 0.05);
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 
 .palshi-shell .market-card:hover {
-  border-color: #00c874;
-  box-shadow: 0 10px 26px rgba(7, 38, 25, 0.08);
+  border-color: rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   transform: translateY(-2px);
 }
 
 .palshi-shell .palshi-topbar {
-  background: rgba(255, 255, 255, 0.92);
-  border-bottom: 1px solid #dce9e2;
+  background: rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   backdrop-filter: blur(14px);
 }
 
 .palshi-shell .palshi-mark {
   border-radius: 9px;
   border: none;
-  background: #00d97e;
-  color: #1b1714;
-  box-shadow: 0 2px 8px rgba(0, 217, 126, 0.3);
+  background: #28cc95;
+  color: #003221;
+  box-shadow: none;
 }
 
 .palshi-shell .btn,
 .palshi-shell .back-pill {
-  border-radius: 10px;
+  border-radius: 999px;
   border-width: 1px;
+  border-color: rgba(0, 0, 0, 0.12);
   box-shadow: none;
+  font-family: var(--font-palshi);
+  font-weight: 600;
 }
 
 .palshi-shell .btn.kalshi {
-  background: #00d97e;
-  color: #082317;
-  border-color: #00c270;
+  background: #28cc95;
+  color: #003221;
+  border-color: #28cc95;
 }
 
 .palshi-shell .btn.kalshi:hover:not(:disabled) {
-  background: #00c874;
+  background: #00c382;
+  border-color: #00c382;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 217, 126, 0.28);
+  box-shadow: 0 4px 12px rgba(40, 204, 149, 0.28);
 }
 
-.palshi-shell .yes-btn,
+.palshi-shell .yes-btn {
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(0, 182, 122, 0.14);
+  color: #006d49;
+  box-shadow: none;
+}
+
+.palshi-shell .yes-btn:hover:not(:disabled) {
+  background: rgba(0, 182, 122, 0.22);
+  border-color: rgba(0, 182, 122, 0.35);
+}
+
 .palshi-shell .no-btn {
   border-radius: 10px;
-  border-width: 1px;
+  border: 1px solid transparent;
+  background: rgba(224, 42, 50, 0.12);
+  color: #86191e;
   box-shadow: none;
+}
+
+.palshi-shell .no-btn:hover:not(:disabled) {
+  background: rgba(224, 42, 50, 0.18);
+  border-color: rgba(224, 42, 50, 0.32);
 }
 
 .palshi-shell .classified-card {
   border-radius: 14px;
-  background: linear-gradient(135deg, #0b2419 0%, #103827 100%);
-  border: 1px solid #1d573e;
-  box-shadow: 0 10px 28px rgba(11, 36, 25, 0.14);
+  background: #003221;
+  border: 1px solid rgba(40, 204, 149, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 50, 33, 0.14);
 }
 
 .palshi-shell .classified-compact {
@@ -403,28 +441,28 @@ body.theme-palshi {
 }
 
 .palshi-shell .res-mini-btn {
-  padding: 5px 9px;
-  border-radius: 7px;
-  border: 1px solid #d5e5dc;
-  background: #f6fbf8;
-  font: 700 11px var(--mono);
-  color: #0b2419;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.03);
+  font: 600 11px var(--font-palshi);
+  color: rgba(0, 0, 0, 0.9);
   cursor: pointer;
   transition: all 0.14s ease;
 }
 
 .palshi-shell .res-mini-btn.yes:hover,
 .palshi-shell .res-mini-btn.yes.voted {
-  background: #00d97e;
-  border-color: #00c270;
-  color: #082317;
+  background: #00b67a;
+  border-color: #00b67a;
+  color: #ffffff;
 }
 
 .palshi-shell .res-mini-btn.no:hover,
 .palshi-shell .res-mini-btn.no.voted {
-  background: #fee2e2;
-  border-color: #ef4444;
-  color: #991b1b;
+  background: #e02a32;
+  border-color: #e02a32;
+  color: #ffffff;
 }
 
 .trade-glance-grid {
@@ -434,8 +472,8 @@ body.theme-palshi {
 }
 
 .trade-glance-cell {
-  background: #f5fbf8;
-  border: 1px solid #d5e5dc;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 10px;
   padding: 12px;
   display: flex;

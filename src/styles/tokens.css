@@ -1,3 +1,35 @@
+@font-face {
+  font-family: 'Kalshi Sans';
+  src: url('/fonts/KalshiSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Kalshi Sans';
+  src: url('/fonts/KalshiSans-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Kalshi Sans';
+  src: url('/fonts/KalshiSans-Semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Kalshi Sans';
+  src: url('/fonts/KalshiSans-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Core Sidequest & Food Crawl tokens (inspired by Two Bites) */
   --ink: #1b1714;
@@ -14,20 +46,23 @@
   --basil-soft: #e6f4ea;
   --crust: #c4742a;
 
-  /* Palshi (Kalshi-inspired emerald exchange palette) */
-  --kalshi-bg: #f3f9f6;
-  --kalshi-bg-deep: #e4f3ec;
+  /* Palshi — Exact Kalshi live design tokens from kalshi.com */
+  --kalshi-bg: #ffffff;
+  --kalshi-bg-deep: rgba(0, 0, 0, 0.05);
   --kalshi-card: #ffffff;
-  --kalshi-ink: #0b2018;
-  --kalshi-muted: #51685e;
-  --kalshi-line: #cfe4da;
-  --kalshi-green: #00c97e;
-  --kalshi-green-bright: #00d98b;
-  --kalshi-green-deep: #008f5a;
-  --kalshi-green-soft: #e3fbf1;
-  --kalshi-no: #e5484d;
-  --kalshi-no-soft: #feecee;
-  --kalshi-no-deep: #b92b30;
+  --kalshi-ink: rgba(0, 0, 0, 0.9);
+  --kalshi-muted: rgba(0, 0, 0, 0.55);
+  --kalshi-line: rgba(0, 0, 0, 0.1);
+  --kalshi-brand: #28cc95;
+  --kalshi-forest: #003221;
+  --kalshi-green: #00b67a;
+  --kalshi-green-bright: #00d991;
+  --kalshi-green-deep: #006d49;
+  --kalshi-green-soft: rgba(0, 182, 122, 0.14);
+  --kalshi-no: #e02a32;
+  --kalshi-no-soft: rgba(224, 42, 50, 0.12);
+  --kalshi-no-deep: #86191e;
+  --kalshi-blue: #0a46e0;
 
   /* Typography */
   --display: "Bricolage Grotesque", "Figtree", system-ui, -apple-system, sans-serif;
