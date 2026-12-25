@@ -24,6 +24,7 @@ import type { SushiSession } from '../sushi/types';
 
 interface HomeScreenProps {
   view: 'home' | 'history';
+  onSelectHome: () => void;
   onOpenFood: () => void;
   onOpenPalshi: () => void;
   onOpenGolf: () => void;
@@ -46,6 +47,7 @@ interface HomeScreenProps {
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   view,
+  onSelectHome,
   onOpenFood,
   onOpenPalshi,
   onOpenGolf,
@@ -82,7 +84,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     <div className="home-shell fade-in">
       <header className="home-topbar">
         <div className="wrap home-nav">
-          <div className="sq-brand">
+          <button
+            type="button"
+            className="sq-brand"
+            onClick={onSelectHome}
+            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+            aria-label="Go to Sidequest Home"
+          >
             <span className="sq-logo-mark" aria-hidden="true">
               <svg viewBox="0 0 64 64" width="21" height="21" fill="none">
                 <path
@@ -102,7 +110,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </svg>
             </span>
             <span className="sq-brand-name">sidequest</span>
-          </div>
+          </button>
           <div className="home-nav-actions">
             <button type="button" className="home-join-pill" onClick={onQuickJoin}>
               <KeyRound size={12} strokeWidth={2.4} />

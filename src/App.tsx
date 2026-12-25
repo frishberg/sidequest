@@ -495,6 +495,7 @@ export function App() {
 
   const isHomeScreen = !lobbyGame && tab === 'home';
   const [homeDockFocus, setHomeDockFocus] = useState<'home' | 'history'>('home');
+  const backToHomeViewRef = useRef<'home' | 'history'>('home');
   const [dockPulse, setDockPulse] = useState<'idle' | 'compress' | 'expand'>('idle');
   const prevHomeRef = useRef<boolean>(isHomeScreen);
 
@@ -542,8 +543,20 @@ export function App() {
   };
 
   const handleDockJoin = () => {
+    backToHomeViewRef.current = isHomeScreen ? homeDockFocus : 'home';
     setLobbyInitialMode('join');
     setLobbyGame('palshi');
+  };
+
+  const handleBackToRoot = () => {
+    setLobbyGame(null);
+    setLobbyInitialMode('host');
+    setHomeDockFocus(backToHomeViewRef.current);
+    setTab('home');
+    window.setTimeout(() => {
+      const scroller = document.querySelector('.iphone-scroll');
+      if (scroller) scroller.scrollTo({ top: 0, behavior: 'auto' });
+    }, 10);
   };
 
   return (
@@ -585,18 +598,18 @@ export function App() {
           game={lobbyGame}
           initialMode={lobbyInitialMode}
           onSwitchGame={(nextGame) => setLobbyGame(nextGame)}
-          onBackHome={() => {
-            setLobbyGame(null);
-            setLobbyInitialMode('host');
-            setTab('home');
-          }}
+          onBackHome={handleBackToRoot}
           onResumeActive={() => {
             const target = lobbyGame;
             setLobbyGame(null);
             setLobbyInitialMode('host');
+            backToHomeViewRef.current = 'home';
             setTab(target);
           }}
-          onStartGame={handleStartFromLobby}
+          onStartGame={(payload) => {
+            backToHomeViewRef.current = 'home';
+            handleStartFromLobby(payload);
+          }}
           onToast={showToast}
         />
       )}
@@ -604,27 +617,32 @@ export function App() {
       {!lobbyGame && tab === 'home' && (
         <HomeScreen
           view={homeDockFocus}
+          onSelectHome={() => setHomeDockFocus('home')}
           onOpenFood={() => {
+            backToHomeViewRef.current = 'home';
             setLobbyInitialMode('host');
             setLobbyGame('food');
           }}
           onOpenPalshi={() => {
+            backToHomeViewRef.current = 'home';
             setLobbyInitialMode('host');
             setLobbyGame('palshi');
           }}
           onOpenGolf={() => {
+            backToHomeViewRef.current = 'home';
             setLobbyInitialMode('host');
             setLobbyGame('golf');
           }}
-          onOpenGems={() => setTab('gems')}
+          onOpenGems={() => {
+            backToHomeViewRef.current = 'home';
+            setTab('gems');
+          }}
           onOpenSushi={() => {
+            backToHomeViewRef.current = 'home';
             setLobbyInitialMode('host');
             setLobbyGame('sushi');
           }}
-          onQuickJoin={() => {
-            setLobbyInitialMode('join');
-            setLobbyGame('palshi');
-          }}
+          onQuickJoin={handleDockJoin}
           activeCrawl={activeCrawl}
           palshiNight={palshiNight}
           golfCourse={golfCourse}
@@ -632,6 +650,7 @@ export function App() {
           sushiSession={sushiSession}
           history={history}
           onOpenHistoryGame={(entry) => {
+            backToHomeViewRef.current = 'history';
             if (entry.game === 'food' && crawls.some((c) => c.id === entry.id)) {
               setActiveCrawlId(entry.id);
             }
@@ -642,6 +661,7 @@ export function App() {
           onDeleteHistory={handleDeleteHistory}
           onShareHistory={handleShareHistory}
           onPlayAgainHistory={(entry) => {
+            backToHomeViewRef.current = 'history';
             setLobbyInitialMode('host');
             setLobbyGame(entry.game);
           }}
@@ -677,7 +697,7 @@ export function App() {
           onCreateCrawl={handleCreateCrawl}
           onUpdateCrawl={handleUpdateCrawl}
           onSaveRating={handleSaveRating}
-          onBackHome={() => setTab('home')}
+          onBackHome={handleBackToRoot}
           onToast={showToast}
         />
       )}
@@ -687,7 +707,7 @@ export function App() {
           night={palshiNight}
           immortalized={isGameImmortalized('palshi')}
           onUpdateNight={guardedUpdatePalshi}
-          onBackHome={() => setTab('home')}
+          onBackHome={handleBackToRoot}
           onToast={showToast}
         />
       )}
@@ -696,7 +716,7 @@ export function App() {
         <PubGolfApp
           course={golfCourse}
           onUpdateCourse={guardedUpdateGolf}
-          onBackHome={() => setTab('home')}
+          onBackHome={handleBackToRoot}
           onToast={showToast}
         />
       )}
@@ -705,7 +725,7 @@ export function App() {
         <GemsCrawlApp
           crawl={gemCrawl}
           onUpdateCrawl={setGemCrawl}
-          onBackHome={() => setTab('home')}
+          onBackHome={handleBackToRoot}
           onToast={showToast}
         />
       )}
@@ -714,7 +734,7 @@ export function App() {
         <SushiApp
           session={sushiSession}
           onUpdateSession={guardedUpdateSushi}
-          onBackHome={() => setTab('home')}
+          onBackHome={handleBackToRoot}
           onToast={showToast}
         />
       )}
