@@ -449,6 +449,38 @@ export function App() {
       : null;
 
   return (
+    <div className="iphone-stage">
+      <div className="iphone-chassis">
+        <span className="iphone-btn-action" aria-hidden="true" />
+        <span className="iphone-btn-vol-up" aria-hidden="true" />
+        <span className="iphone-btn-vol-down" aria-hidden="true" />
+        <span className="iphone-btn-power" aria-hidden="true" />
+        <div className="iphone-screen">
+          <div className="iphone-statusbar" aria-hidden="true">
+            <span className="iphone-time">9:41</span>
+            <div className="iphone-island">
+              <span className="iphone-camera" />
+            </div>
+            <div className="iphone-status-icons">
+              <svg width="16" height="11" viewBox="0 0 18 12" fill="currentColor">
+                <rect x="0" y="7.5" width="3" height="4.5" rx="1" />
+                <rect x="4.5" y="5" width="3" height="7" rx="1" />
+                <rect x="9" y="2.5" width="3" height="9.5" rx="1" />
+                <rect x="13.5" y="0" width="3" height="12" rx="1" />
+              </svg>
+              <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                <path d="M1.5 4.2C5.2 0.8 10.8 0.8 14.5 4.2" />
+                <path d="M4.2 7C6.4 5 9.6 5 11.8 7" />
+                <circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none" />
+              </svg>
+              <svg width="24" height="12" viewBox="0 0 27 13" fill="none">
+                <rect x="0.75" y="0.75" width="22.5" height="11.5" rx="3.2" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
+                <rect x="2.6" y="2.6" width="18.8" height="7.8" rx="1.7" fill="currentColor" />
+                <path d="M25 4.5V8.5C25.9 8.2 26.5 7.4 26.5 6.5C26.5 5.6 25.9 4.8 25 4.5Z" fill="currentColor" fillOpacity="0.45" />
+              </svg>
+            </div>
+          </div>
+          <div className="iphone-scroll">
     <div className="app-root">
       {lobbyGame && (
         <GameLobbyFlow
@@ -654,6 +686,13 @@ export function App() {
           {toast}
         </div>
       )}
+    </div>
+          </div>
+          <div className="iphone-home-bar" aria-hidden="true">
+            <span />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

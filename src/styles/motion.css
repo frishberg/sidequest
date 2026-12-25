@@ -1286,33 +1286,168 @@
    ========================================================================= */
 :root {
   --font-home: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --mobile-max: 430px;
+  --mobile-max: 402px;
 }
 
 body {
-  background: #ebe8e3;
+  background: radial-gradient(circle at 50% 0%, #f5f2ec 0%, #e4e0d8 100%);
 }
 
 body.theme-palshi {
-  background: #eef1ef;
+  background: radial-gradient(circle at 50% 0%, #eff5f2 0%, #dfe7e3 100%);
 }
 
 body.theme-golf {
-  background: #e6ebe9;
+  background: radial-gradient(circle at 50% 0%, #edf2f7 0%, #dce4ec 100%);
 }
 
 body.theme-sushi {
-  background: #ece8e0;
+  background: radial-gradient(circle at 50% 0%, #f5efe6 0%, #e6dfd4 100%);
+}
+
+/* Realistic iPhone 16 Pro Titanium Frame on Desktop */
+.iphone-stage {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+}
+
+.iphone-chassis {
+  position: relative;
+  width: 422px;
+  max-width: 100%;
+  height: min(868px, calc(100dvh - 40px));
+  padding: 10px;
+  border-radius: 58px;
+  background: linear-gradient(145deg, #3c3a37 0%, #1c1c1e 28%, #101012 70%, #2f2e2c 100%);
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.28),
+    0 10px 26px rgba(0, 0, 0, 0.16),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.22),
+    inset 0 0 0 4px rgba(0, 0, 0, 0.72);
+}
+
+.iphone-btn-action,
+.iphone-btn-vol-up,
+.iphone-btn-vol-down,
+.iphone-btn-power {
+  position: absolute;
+  width: 3.5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #4b4946, #262523, #4b4946);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.iphone-btn-action { left: -3.5px; top: 138px; height: 28px; }
+.iphone-btn-vol-up { left: -3.5px; top: 186px; height: 54px; }
+.iphone-btn-vol-down { left: -3.5px; top: 252px; height: 54px; }
+.iphone-btn-power { right: -3.5px; top: 214px; height: 78px; }
+
+.iphone-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 48px;
+  overflow: hidden;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  /* Creates a containing block so position:fixed (dock, modals, toasts) stays inside the iPhone screen */
+  transform: translateZ(0);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.iphone-statusbar {
+  flex-shrink: 0;
+  height: 46px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(250, 250, 250, 0.94);
+  color: #141414;
+  position: relative;
+  z-index: 60;
+  user-select: none;
+}
+
+.iphone-time {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-home);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  width: 48px;
+}
+
+.iphone-island {
+  width: 112px;
+  height: 30px;
+  border-radius: 999px;
+  background: #0a0a0b;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.iphone-camera {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #284166 0%, #101726 55%, #05070c 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.08);
+}
+
+.iphone-status-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: 66px;
+  justify-content: flex-end;
+}
+
+.iphone-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.iphone-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.iphone-home-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 95;
+}
+
+.iphone-home-bar span {
+  width: 132px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.28);
 }
 
 .app-root {
   width: 100%;
-  max-width: var(--mobile-max);
-  min-height: 100dvh;
+  max-width: 100%;
+  min-height: 100%;
   margin: 0 auto;
   position: relative;
   background: #ffffff;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
   overflow-x: clip;
 }
 
@@ -1700,12 +1835,51 @@ body.theme-sushi {
   border: 1.5px solid #1b1714;
 }
 
+.ios-dock {
+  bottom: 24px !important;
+}
+
 @media (max-width: 479px) {
   body,
   body.theme-palshi,
   body.theme-golf,
   body.theme-sushi {
     background: #fafafa;
+  }
+  .iphone-stage {
+    padding: 0;
+    display: block;
+  }
+  .iphone-chassis {
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .iphone-btn-action,
+  .iphone-btn-vol-up,
+  .iphone-btn-vol-down,
+  .iphone-btn-power,
+  .iphone-statusbar,
+  .iphone-home-bar {
+    display: none;
+  }
+  .iphone-screen {
+    border-radius: 0;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    transform: none;
+    box-shadow: none;
+  }
+  .iphone-scroll {
+    overflow: visible;
+  }
+  .ios-dock {
+    bottom: max(14px, env(safe-area-inset-bottom)) !important;
   }
   .app-root {
     max-width: 100%;
