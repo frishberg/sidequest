@@ -2382,7 +2382,7 @@ body.theme-sushi {
   box-shadow:
     0 18px 42px rgba(17, 17, 17, 0.16),
     0 4px 12px rgba(17, 17, 17, 0.08);
-  z-index: 40;
+  z-index: 75;
   transform-origin: top right;
   animation: historyPopIn 0.22s cubic-bezier(0.22, 1.2, 0.36, 1) both;
 }

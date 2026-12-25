@@ -310,13 +310,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
 
           <div className="history-list">
-            {history.map((entry, idx) => {
+            {history.map((entry) => {
               const isHost = entry.isHost !== false;
               const isMenuOpen = openMenuId === entry.id;
               const isArmedUnlock = armedUnlockId === entry.id;
               const isArmedDelete = armedDeleteId === entry.id;
               const isRenaming = renamingId === entry.id;
-              const openUpward = idx >= history.length - 1 && history.length > 1;
+              const openUpward = true;
               const GameIcon =
                 entry.game === 'food'
                   ? Utensils
