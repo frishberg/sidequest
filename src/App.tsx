@@ -191,12 +191,23 @@ export function App() {
 
   const handleStartFromLobby = (cfg: GameLaunchConfig) => {
     if (cfg.game === 'food') {
-      const created = generateAiFoodCrawl({
-        cuisine: cfg.cuisine || 'Pizza',
-        city: cfg.city || 'NYC',
-        stopCount: cfg.stopCount || 5,
-        crewNames: cfg.players,
-      });
+      const base =
+        cfg.plannedFoodCrawl ??
+        generateAiFoodCrawl({
+          cuisine: cfg.cuisine || 'Pizza',
+          city: cfg.city || 'NYC',
+          stopCount: cfg.stopCount || 5,
+          crewNames: cfg.players,
+        });
+      const foodPalette = ['#e63946', '#2a9d8f', '#f4a261', '#457b9d', '#74a846', '#9b5de5'];
+      const created: FoodCrawl = {
+        ...base,
+        crew: cfg.players.map((name, i) => ({
+          id: `crew-${i}-${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+          name,
+          color: foodPalette[i % foodPalette.length],
+        })),
+      };
       handleCreateCrawl(created);
       setLobbyGame(null);
       setTab('food');
@@ -223,12 +234,24 @@ export function App() {
     }
 
     if (cfg.game === 'golf') {
-      const created = planAiPubGolf({
-        area: cfg.golfArea || 'West Village to LES',
-        holeCount: cfg.holeCount || 9,
-        playerNames: cfg.players,
-        activityMode: cfg.activityMode || 'constant_random',
-      });
+      const palette = ['#13294b', '#d94f4f', '#3a7ca5', '#e09f3e', '#2a7b4c', '#745296'];
+      const base =
+        cfg.plannedGolfCourse ??
+        planAiPubGolf({
+          area: cfg.golfArea || 'West Village to LES',
+          holeCount: cfg.holeCount || 9,
+          playerNames: cfg.players,
+          activityMode: cfg.activityMode || 'constant_random',
+        });
+      const created: PubGolfCourse = {
+        ...base,
+        players: cfg.players.map((name, i) => ({
+          id: `gp-${i}-${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+          name,
+          initials: name.slice(0, 2).toUpperCase(),
+          color: palette[i % palette.length],
+        })),
+      };
       setGolfCourse(created);
       setLobbyGame(null);
       setTab('golf');

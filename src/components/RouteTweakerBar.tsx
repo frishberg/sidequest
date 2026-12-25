@@ -5,6 +5,7 @@ interface RouteTweakerBarProps {
   placeholder: string;
   suggestions: string[];
   accent?: 'warm' | 'golf' | 'gems';
+  defaultOpen?: boolean;
   onSubmitPrompt: (prompt: string) => string;
 }
 
@@ -12,8 +13,10 @@ export const RouteTweakerBar: React.FC<RouteTweakerBarProps> = ({
   placeholder,
   suggestions,
   accent = 'warm',
+  defaultOpen = false,
   onSubmitPrompt,
 }) => {
+  const [open, setOpen] = useState(defaultOpen);
   const [input, setInput] = useState('');
   const [lastReply, setLastReply] = useState<{ prompt: string; reply: string } | null>(null);
 
@@ -30,8 +33,40 @@ export const RouteTweakerBar: React.FC<RouteTweakerBarProps> = ({
     runPrompt(input);
   };
 
+  if (!open) {
+    return (
+      <div className="tweaker-collapsed-row">
+        <button
+          type="button"
+          className={`tweaker-pill-btn tweaker-pill-${accent}`}
+          onClick={() => setOpen(true)}
+          aria-label="Open AI route assistant"
+        >
+          <Sparkles size={15} />
+          <span>AI Route Edit</span>
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className={`box tweaker-bar tweaker-${accent}`}>
+    <div className={`box tweaker-bar tweaker-${accent} tab-panel-enter`}>
+      {!defaultOpen && (
+        <div className="tweaker-panel-head">
+          <span className="tweaker-panel-label mono">
+            <Sparkles size={12} /> AI ROUTE ASSISTANT
+          </span>
+          <button
+            type="button"
+            className="tweaker-dismiss"
+            onClick={() => setOpen(false)}
+            aria-label="Collapse AI route assistant"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="tweaker-form">
         <input
           type="text"

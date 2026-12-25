@@ -7,20 +7,26 @@ import {
   Fish,
   Flag,
   KeyRound,
+  MapPin,
   Play,
   Plus,
+  RefreshCw,
   Sparkles,
   TrendingUp,
   Users,
   Utensils,
   X,
 } from 'lucide-react';
-import type { ActivityMode } from '../golf/types';
+import type { FoodCrawl } from '../food/types';
+import { generateAiFoodCrawl, tweakFoodCrawl } from '../food/planner';
+import type { ActivityMode, PubGolfCourse } from '../golf/types';
 import { ACTIVITY_MODES } from '../golf/types';
+import { planAiPubGolf, tweakGolfCourse } from '../golf/seedData';
 import type { WagerModeId } from '../palshi/types';
 import { WAGER_MODES } from '../palshi/types';
 import type { SushiUnit } from '../sushi/types';
 import { DevinBadge } from './DevinBadge';
+import { RouteTweakerBar } from './RouteTweakerBar';
 
 export type LobbyGameId = 'food' | 'palshi' | 'golf' | 'sushi';
 
@@ -32,6 +38,7 @@ export interface GameLaunchConfig {
   cuisine?: string;
   city?: string;
   stopCount?: number;
+  plannedFoodCrawl?: FoodCrawl;
   // Palshi
   nightTitle?: string;
   wagerMode?: WagerModeId;
@@ -39,6 +46,7 @@ export interface GameLaunchConfig {
   golfArea?: string;
   holeCount?: number;
   activityMode?: ActivityMode;
+  plannedGolfCourse?: PubGolfCourse;
   // Roll Call
   restaurant?: string;
   sushiPrice?: number;
@@ -115,13 +123,19 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   onToast,
 }) => {
   const meta = GAME_META[game];
-  const [step, setStep] = useState<'setup' | 'lobby'>('setup');
+  const hasRoutePlanner = game === 'food' || game === 'golf';
+  const [step, setStep] = useState<'setup' | 'plan' | 'lobby'>('setup');
   const [entryMode, setEntryMode] = useState<'host' | 'join'>(initialMode);
   const [roomCode, setRoomCode] = useState<string>(() => generateRoomCode());
   const [joinCode, setJoinCode] = useState('');
   const [joinName, setJoinName] = useState('');
   const [joinedAs, setJoinedAs] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  // Saved AI-planned routes (for Food Crawl & Pub Golf)
+  const [plannedFood, setPlannedFood] = useState<FoodCrawl | null>(null);
+  const [plannedGolf, setPlannedGolf] = useState<PubGolfCourse | null>(null);
+  const [routeBump, setRouteBump] = useState(0);
 
   // Shared Lobby Roster
   const [players, setPlayers] = useState<string[]>(['Aron', 'Ken', 'Brandon', 'Maya', 'Josh']);
@@ -147,11 +161,17 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [sushiUnit, setSushiUnit] = useState<SushiUnit>('pieces');
 
   const summaryPills = useMemo(() => {
-    if (game === 'food') return [cuisine, city, `${stopCount} stops`];
+    if (game === 'food') {
+      const count = plannedFood ? plannedFood.stops.length : stopCount;
+      return [cuisine, city, `${count} stops locked`];
+    }
     if (game === 'palshi') return [WAGER_MODES[wagerMode].label, nightTitle];
-    if (game === 'golf') return [golfArea, `${holeCount} holes`, ACTIVITY_MODES[activityMode].shortLabel];
+    if (game === 'golf') {
+      const count = plannedGolf ? plannedGolf.holes.length : holeCount;
+      return [golfArea, `${count} holes locked`, ACTIVITY_MODES[activityMode].shortLabel];
+    }
     return [restaurant, `$${sushiPrice} AYCE`, sushiUnit === 'pieces' ? 'Pieces' : 'Plates'];
-  }, [game, cuisine, city, stopCount, wagerMode, nightTitle, golfArea, holeCount, activityMode, restaurant, sushiPrice, sushiUnit]);
+  }, [game, cuisine, city, stopCount, plannedFood, wagerMode, nightTitle, golfArea, holeCount, activityMode, plannedGolf, restaurant, sushiPrice, sushiUnit]);
 
   const handleCopyCode = () => {
     if (navigator.clipboard) {
@@ -200,6 +220,55 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     onToast(`Joined room ${code} as ${name}!`);
   };
 
+  const buildFreshPlan = () => {
+    if (game === 'food') {
+      const draft = generateAiFoodCrawl({
+        cuisine: cuisine.trim() || 'Pizza',
+        city: city.trim() || 'NYC',
+        stopCount,
+        crewNames: players,
+      });
+      setPlannedFood(draft);
+      setRouteBump((n) => n + 1);
+      return;
+    }
+    if (game === 'golf') {
+      const draft = planAiPubGolf({
+        area: golfArea.trim() || 'West Village to LES',
+        holeCount,
+        playerNames: players,
+        activityMode,
+      });
+      setPlannedGolf(draft);
+      setRouteBump((n) => n + 1);
+    }
+  };
+
+  const handleSetupContinue = () => {
+    if (hasRoutePlanner) {
+      buildFreshPlan();
+      setStep('plan');
+    } else {
+      setStep('lobby');
+    }
+  };
+
+  const handleTweakPlannedRoute = (prompt: string): string => {
+    if (game === 'food' && plannedFood) {
+      const { updated, reply } = tweakFoodCrawl(plannedFood, prompt);
+      setPlannedFood(updated);
+      setRouteBump((n) => n + 1);
+      return reply;
+    }
+    if (game === 'golf' && plannedGolf) {
+      const { updated, reply } = tweakGolfCourse(plannedGolf, prompt);
+      setPlannedGolf(updated);
+      setRouteBump((n) => n + 1);
+      return reply;
+    }
+    return 'Route updated.';
+  };
+
   const handleLaunch = () => {
     onStartGame({
       game,
@@ -208,11 +277,13 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       cuisine,
       city,
       stopCount,
+      plannedFoodCrawl: plannedFood ?? undefined,
       nightTitle,
       wagerMode,
       golfArea,
       holeCount,
       activityMode,
+      plannedGolfCourse: plannedGolf ?? undefined,
       restaurant,
       sushiPrice,
       sushiUnit,
@@ -227,10 +298,26 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             <button
               type="button"
               className="back-pill"
-              onClick={step === 'lobby' ? () => setStep('setup') : onBackHome}
+              onClick={() => {
+                if (step === 'lobby') {
+                  setStep(hasRoutePlanner && entryMode === 'host' ? 'plan' : 'setup');
+                } else if (step === 'plan') {
+                  setStep('setup');
+                } else {
+                  onBackHome();
+                }
+              }}
             >
               <ArrowLeft size={15} strokeWidth={2.6} />
-              <span>{step === 'lobby' ? 'Settings' : 'Sidequest'}</span>
+              <span>
+                {step === 'lobby'
+                  ? hasRoutePlanner && entryMode === 'host'
+                    ? 'Edit Route'
+                    : 'Settings'
+                  : step === 'plan'
+                  ? 'Settings'
+                  : 'Sidequest'}
+              </span>
             </button>
             <div className="lobby-brand">
               <span className="lobby-mark">{meta.icon}</span>
@@ -534,14 +621,109 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             <button
               type="button"
               className="btn big full-width lobby-primary-cta"
-              onClick={() => setStep('lobby')}
+              onClick={handleSetupContinue}
             >
               <Sparkles size={18} />
-              <span>Create Room Lobby</span>
+              <span>{hasRoutePlanner ? 'Plan Route with AI' : 'Create Room Lobby'}</span>
               <ArrowRight size={18} />
             </button>
             </>
             )}
+          </section>
+        ) : step === 'plan' ? (
+          <section key="step-plan" className="lobby-stage tab-panel-enter">
+            <div className="lobby-head">
+              <span className="lobby-eyebrow mono">STEP 2 · AI ROUTE PLANNER</span>
+              <h1>{game === 'food' ? plannedFood?.title || 'Your Food Crawl' : plannedGolf?.title || 'Your Pub Golf Route'}</h1>
+            </div>
+
+            <RouteTweakerBar
+              accent={game === 'golf' ? 'golf' : 'warm'}
+              defaultOpen
+              placeholder={
+                game === 'food'
+                  ? 'Chat with AI: "swap stop 2", "closer walk", "add another stop"...'
+                  : 'Chat with AI: "swap hole 3", "more dives", "add another hole"...'
+              }
+              suggestions={
+                game === 'food'
+                  ? ['Swap stop 2', 'Closer walk', 'Add a stop']
+                  : ['Swap hole 2', 'Closer bars', 'Add a hole']
+              }
+              onSubmitPrompt={handleTweakPlannedRoute}
+            />
+
+            <div className="lobby-card">
+              <div className="lobby-roster-head">
+                <div className="lobby-roster-title">
+                  <MapPin size={17} />
+                  <strong>
+                    {game === 'food'
+                      ? `${plannedFood?.stops.length || 0} Planned Stops`
+                      : `${plannedGolf?.holes.length || 0} Planned Holes`}
+                  </strong>
+                </div>
+                <button
+                  type="button"
+                  className="btn small ghost"
+                  onClick={buildFreshPlan}
+                  title="Generate a fresh route"
+                >
+                  <RefreshCw size={13} />
+                  <span>Re-plan</span>
+                </button>
+              </div>
+
+              <div key={routeBump} className="plan-route-list">
+                {game === 'food' &&
+                  plannedFood?.stops.map((stop, idx) => (
+                    <div
+                      key={stop.id}
+                      className="plan-stop-row"
+                      style={{ animationDelay: `${idx * 35}ms` }}
+                    >
+                      <span className="plan-stop-num mono">{stop.number}</span>
+                      <div className="plan-stop-info">
+                        <strong>{stop.name}</strong>
+                        <span>
+                          {stop.neighborhood} · {stop.order}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+
+                {game === 'golf' &&
+                  plannedGolf?.holes.map((hole, idx) => (
+                    <div
+                      key={hole.id}
+                      className="plan-stop-row"
+                      style={{ animationDelay: `${idx * 35}ms` }}
+                    >
+                      <span className="plan-stop-num mono">{hole.number}</span>
+                      <div className="plan-stop-info">
+                        <strong>{hole.barName}</strong>
+                        <span>
+                          {hole.neighborhood} · {hole.drink}
+                        </span>
+                      </div>
+                      <span className="plan-par-pill mono">Par {hole.par}</span>
+                    </div>
+                  ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="btn big full-width lobby-primary-cta"
+              onClick={() => {
+                setStep('lobby');
+                onToast('Route saved! Share your room code.');
+              }}
+            >
+              <Check size={18} />
+              <span>Save Route &amp; Open Lobby</span>
+              <ArrowRight size={18} />
+            </button>
           </section>
         ) : (
           /* STEP 2: JACKBOX-STYLE ROOM CODE LOBBY */
