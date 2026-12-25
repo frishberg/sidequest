@@ -1,0 +1,607 @@
+import type { CrawlStop, CrewMember, Criterion, FoodCrawl } from './types';
+
+export const CREW_COLORS = ['#d9381e', '#2e7d47', '#2563eb', '#9333ea', '#c4742a', '#0d9488'];
+
+export function computeRatingScore(
+  criteria: Criterion[],
+  scores: Record<string, number>
+): { raw: number; maxPossible: number; score10: number } {
+  const maxPossible = criteria.reduce((sum, c) => sum + c.max, 0);
+  const raw = criteria.reduce((sum, c) => sum + (scores[c.key] ?? 0), 0);
+  const score10 = maxPossible > 0 ? Math.round((raw / maxPossible) * 100) / 10 : 0;
+  return { raw: Math.round(raw * 10) / 10, maxPossible, score10 };
+}
+
+export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; criteria: Criterion[] } {
+  const c = cuisineRaw.toLowerCase();
+
+  if (c.includes('pizza') || c.includes('slice')) {
+    return {
+      emoji: '🍕',
+      criteria: [
+        { key: 'sauce', label: 'Sauce', max: 10, step: 0.1, nudge: 0.1, hint: 'Tang, balance, brightness' },
+        { key: 'crust', label: 'Crust', max: 10, step: 0.1, nudge: 0.1, hint: 'Char, chew, flavor' },
+        { key: 'crispiness', label: 'Crispiness', max: 8, step: 0.1, nudge: 0.1, hint: 'Undercarriage and zero flop' },
+        { key: 'cheese', label: 'Cheese', max: 8, step: 0.1, nudge: 0.1, hint: 'Melt, pull, quality' },
+        { key: 'thin', label: 'Thin', max: 6, step: 0.1, nudge: 0.1, hint: 'Ratio and foldability' },
+        { key: 'overall', label: 'Overall', max: 38, step: 0.5, nudge: 0.5, hint: 'How much it all comes together' },
+      ],
+    };
+  }
+
+  if (c.includes('thai') || c.includes('curry') || c.includes('noodle')) {
+    return {
+      emoji: '🌶️',
+      criteria: [
+        { key: 'balance', label: 'Sweet / Sour / Salty', max: 10, step: 0.1, nudge: 0.1, hint: 'Classic Thai flavor harmony' },
+        { key: 'heat', label: 'Spice & Heat', max: 10, step: 0.1, nudge: 0.1, hint: 'Chili kick without masking flavor' },
+        { key: 'wok', label: 'Wok Hei & Texture', max: 8, step: 0.1, nudge: 0.1, hint: 'Smoky char and noodle bounce' },
+        { key: 'aromatics', label: 'Herbs & Aromatics', max: 8, step: 0.1, nudge: 0.1, hint: 'Thai basil, lime leaf, galangal' },
+        { key: 'overall', label: 'Overall', max: 34, step: 0.5, nudge: 0.5, hint: 'Would you cross town for this?' },
+      ],
+    };
+  }
+
+  if (c.includes('ramen') || c.includes('pho') || c.includes('soup')) {
+    return {
+      emoji: '🍜',
+      criteria: [
+        { key: 'broth', label: 'Broth Depth', max: 10, step: 0.1, nudge: 0.1, hint: 'Richness, umami, collagen body' },
+        { key: 'noodles', label: 'Noodle Chew', max: 10, step: 0.1, nudge: 0.1, hint: 'Snap, spring, broth cling' },
+        { key: 'toppings', label: 'Protein & Egg', max: 8, step: 0.1, nudge: 0.1, hint: 'Chashu tenderness and jammy yolk' },
+        { key: 'aroma', label: 'Tare & Aroma Oil', max: 6, step: 0.1, nudge: 0.1, hint: 'First-sip fragrance and seasoning' },
+        { key: 'overall', label: 'Overall', max: 36, step: 0.5, nudge: 0.5, hint: 'Full bowl satisfaction' },
+      ],
+    };
+  }
+
+  if (c.includes('taco') || c.includes('burrito') || c.includes('mexican')) {
+    return {
+      emoji: '🌮',
+      criteria: [
+        { key: 'tortilla', label: 'Tortilla', max: 10, step: 0.1, nudge: 0.1, hint: 'Fresh nixtamal corn or pillowy flour' },
+        { key: 'filling', label: 'Meat & Sear', max: 10, step: 0.1, nudge: 0.1, hint: 'Juiciness, crispy edges, seasoning' },
+        { key: 'salsa', label: 'Salsa & Heat', max: 8, step: 0.1, nudge: 0.1, hint: 'Brightness, smoke, kick' },
+        { key: 'ratio', label: 'Bite Ratio', max: 6, step: 0.1, nudge: 0.1, hint: 'Structural integrity to the last bite' },
+        { key: 'overall', label: 'Overall', max: 36, step: 0.5, nudge: 0.5, hint: 'Pure taco joy' },
+      ],
+    };
+  }
+
+  if (c.includes('bagel') || c.includes('bakery') || c.includes('pastry')) {
+    return {
+      emoji: '🥯',
+      criteria: [
+        { key: 'crust', label: 'Exterior Blister', max: 10, step: 0.1, nudge: 0.1, hint: 'Kettle-boiled gloss and crackle' },
+        { key: 'chew', label: 'Crumb & Chew', max: 10, step: 0.1, nudge: 0.1, hint: 'Dense, malty interior pull' },
+        { key: 'schmear', label: 'Schmear / Filling', max: 8, step: 0.1, nudge: 0.1, hint: 'Freshness, generous ratio' },
+        { key: 'warmth', label: 'Freshness', max: 6, step: 0.1, nudge: 0.1, hint: 'Straight-out-of-the-oven factor' },
+        { key: 'overall', label: 'Overall', max: 36, step: 0.5, nudge: 0.5, hint: 'Sunday morning perfection' },
+      ],
+    };
+  }
+
+  if (c.includes('ice cream') || c.includes('gelato') || c.includes('dessert') || c.includes('cookie')) {
+    return {
+      emoji: '🍦',
+      criteria: [
+        { key: 'texture', label: 'Texture & Scoop', max: 10, step: 0.1, nudge: 0.1, hint: 'Creaminess, density, zero ice crystals' },
+        { key: 'flavor', label: 'Flavor Clarity', max: 10, step: 0.1, nudge: 0.1, hint: 'True ingredients, not just sugar' },
+        { key: 'sweetness', label: 'Sweetness Balance', max: 8, step: 0.1, nudge: 0.1, hint: 'Rich without being cloying' },
+        { key: 'vessel', label: 'Cone / Mix-ins', max: 6, step: 0.1, nudge: 0.1, hint: 'Crunch, contrast, finish' },
+        { key: 'overall', label: 'Overall', max: 36, step: 0.5, nudge: 0.5, hint: 'Worth the brain freeze' },
+      ],
+    };
+  }
+
+  if (c.includes('burger') || c.includes('smash')) {
+    return {
+      emoji: '🍔',
+      criteria: [
+        { key: 'patty', label: 'Patty & Lace', max: 10, step: 0.1, nudge: 0.1, hint: 'Maillard crust and beef flavor' },
+        { key: 'bun', label: 'Bun', max: 8, step: 0.1, nudge: 0.1, hint: 'Toasted potato roll squish' },
+        { key: 'cheese', label: 'Cheese & Sauce', max: 8, step: 0.1, nudge: 0.1, hint: 'Melt and tangy-savory drip' },
+        { key: 'fries', label: 'Side / Fries', max: 6, step: 0.1, nudge: 0.1, hint: 'Crispness and salt' },
+        { key: 'overall', label: 'Overall', max: 38, step: 0.5, nudge: 0.5, hint: 'Total burger dominance' },
+      ],
+    };
+  }
+
+  if (c.includes('coffee') || c.includes('espresso') || c.includes('matcha')) {
+    return {
+      emoji: '☕',
+      criteria: [
+        { key: 'extraction', label: 'Extraction & Body', max: 10, step: 0.1, nudge: 0.1, hint: 'Syrupy crema, zero bitterness' },
+        { key: 'notes', label: 'Tasting Notes', max: 10, step: 0.1, nudge: 0.1, hint: 'Clarity, sweetness, acidity' },
+        { key: 'milk', label: 'Microfoam / Temp', max: 8, step: 0.1, nudge: 0.1, hint: 'Silky texture and drinkable heat' },
+        { key: 'vibe', label: 'Cafe Vibe', max: 6, step: 0.1, nudge: 0.1, hint: 'Seating, playlist, baristas' },
+        { key: 'overall', label: 'Overall', max: 36, step: 0.5, nudge: 0.5, hint: 'New daily regular material' },
+      ],
+    };
+  }
+
+  return {
+    emoji: '🍽️',
+    criteria: [
+      { key: 'flavor', label: 'Flavor Depth', max: 10, step: 0.1, nudge: 0.1, hint: 'Seasoning, balance, punch' },
+      { key: 'texture', label: 'Texture & Execution', max: 10, step: 0.1, nudge: 0.1, hint: 'Cook, contrast, craft' },
+      { key: 'signature', label: 'Signature Factor', max: 8, step: 0.1, nudge: 0.1, hint: 'Memorable dish identity' },
+      { key: 'vibe', label: 'Vibe & Pace', max: 6, step: 0.1, nudge: 0.1, hint: 'Energy, hospitality, value' },
+      { key: 'overall', label: 'Overall', max: 36, step: 0.5, nudge: 0.5, hint: 'How much it all comes together' },
+    ],
+  };
+}
+
+interface SpotTemplate {
+  name: string;
+  neighborhood: string;
+  address: string;
+  order: string;
+  vibeNote: string;
+  transitText: string;
+  transitLine?: string;
+}
+
+const CURATED_DB: Record<string, SpotTemplate[]> = {
+  'nyc:thai': [
+    {
+      name: 'Fish Cheeks',
+      neighborhood: 'NoHo',
+      address: '55 Bond St',
+      order: 'Coconut Crab Curry & Zabb Wings',
+      vibeNote: 'Bright, loud, fiery seafood-forward Thai. Start with the wings before the heat builds.',
+      transitText: '11 min walk east to East Village',
+    },
+    {
+      name: 'Soothr',
+      neighborhood: 'East Village',
+      address: '204 E 13th St',
+      order: 'Koong Karee & Sukhothai Noodle Soup',
+      vibeNote: 'Silky noodle bar energy with deep regional broths and killer cocktails.',
+      transitText: '9 min walk south on 2nd Ave',
+    },
+    {
+      name: 'Thai Diner',
+      neighborhood: 'Nolita',
+      address: '186 Mott St',
+      order: 'Thai Disco Fries & Khao Soi',
+      vibeNote: 'Retro diner booths meets bold Thai comfort. Split the khao soi so you save room.',
+      transitText: '14 min on F train to Elmhurst',
+      transitLine: 'F',
+    },
+    {
+      name: 'SriPraPhai',
+      neighborhood: 'Woodside',
+      address: '64-13 39th Ave',
+      order: 'Crispy Watercress Salad & Drunken Noodles',
+      vibeNote: 'Queens legend. Order medium-spicy unless the whole crew is brave.',
+      transitText: '8 min walk to Elmhurst Ave',
+    },
+    {
+      name: 'Ayada Thai',
+      neighborhood: 'Elmhurst',
+      address: '77-08 Woodside Ave',
+      order: 'Crispy Duck Panang & Papaya Salad',
+      vibeNote: 'Zero-compromise spice levels and wok hei that hits the table sizzling.',
+      transitText: '12 min on 7 train toward Midtown',
+      transitLine: '7',
+    },
+    {
+      name: 'Somtum Der',
+      neighborhood: 'East Village',
+      address: '85 Avenue A',
+      order: 'Tum Thai Khai Kem & Moo Ping Skewers',
+      vibeNote: 'Isan specialist with smoky grilled pork skewers and razor-sharp papaya salads.',
+      transitText: '6 min walk to Alphabet City',
+    },
+    {
+      name: 'Ugly Baby',
+      neighborhood: 'Carroll Gardens',
+      address: '407 Smith St',
+      order: 'Khao Soi & Kang Hoh',
+      vibeNote: 'Unapologetically regional and fiery. Keep Thai iced tea on standby.',
+      transitText: '10 min walk north',
+    },
+    {
+      name: 'Chalong',
+      neighborhood: 'Hell’s Kitchen',
+      address: '749 9th Ave',
+      order: 'Southern Yellow Crab Curry & Roti',
+      vibeNote: 'Southern Thai powerhouse with flaky roti built for scooping every drop of curry.',
+      transitText: 'Final stop',
+    },
+  ],
+  'nyc:ramen': [
+    {
+      name: 'Tonchin',
+      neighborhood: 'Midtown',
+      address: '13 W 36th St',
+      order: 'Tokyo Tonkotsu & Smoked Dashi',
+      vibeNote: 'House-made wavy noodles and rich, balanced pork-seafood broth.',
+      transitText: '12 min on R/W to Union Square',
+      transitLine: 'R',
+    },
+    {
+      name: 'Ramen Ishida',
+      neighborhood: 'Lower East Side',
+      address: '122 Ludlow St',
+      order: 'New Tokyo Style Shoyu',
+      vibeNote: 'Crystal-clear chicken shoyu broth with insane aroma oil precision.',
+      transitText: '7 min walk to East Village',
+    },
+    {
+      name: 'Minca',
+      neighborhood: 'East Village',
+      address: '536 E 5th St',
+      order: 'Shio Pork & Spicy Miso',
+      vibeNote: 'Old-school NYC staple. Cash-only energy and deep, comforting bowls.',
+      transitText: '8 min walk west',
+    },
+    {
+      name: 'Nakamura',
+      neighborhood: 'Lower East Side',
+      address: '172 Delancey St',
+      order: 'Torigara White Chicken & Tontoro',
+      vibeNote: 'Tiny counter with Michelin-pedigree broth clarity.',
+      transitText: '15 min on F train to Brooklyn',
+      transitLine: 'F',
+    },
+    {
+      name: 'Okiboru House of Tsukemen',
+      neighborhood: 'Lower East Side',
+      address: '117 Orchard St',
+      order: 'Signature Dipping Tsukemen',
+      vibeNote: 'Thick cold noodles dipped into a super-concentrated 12-hour fish-pork broth.',
+      transitText: 'Final stop',
+    },
+  ],
+  'nyc:tacos': [
+    {
+      name: 'Los Tacos No. 1',
+      neighborhood: 'Chelsea Market',
+      address: '75 9th Ave',
+      order: 'Adobada on Corn with Everything',
+      vibeNote: 'Spit-roasted pork shaved straight onto hand-pressed tortillas. Non-negotiable opener.',
+      transitText: '14 min on L train to 1st Ave',
+      transitLine: 'L',
+    },
+    {
+      name: 'Taqueria Ramirez',
+      neighborhood: 'Greenpoint',
+      address: '94 Franklin St',
+      order: 'Suadero & Campechano',
+      vibeNote: 'Mexico City street-stall perfection with crispy confit beef and bright salsa verde.',
+      transitText: '10 min walk toward Williamsburg',
+    },
+    {
+      name: 'Birria-Landia',
+      neighborhood: 'Williamsburg',
+      address: '491 Metropolitan Ave',
+      order: 'Taco de Birria + Consome Cup',
+      vibeNote: 'Crisp red-dipped tortillas and rich spiced beef consome for dunking.',
+      transitText: '15 min on G/L train',
+      transitLine: 'G',
+    },
+    {
+      name: 'Tacos El Bronco',
+      neighborhood: 'Sunset Park',
+      address: '4324 4th Ave',
+      order: 'Al Pastor & Lengua',
+      vibeNote: 'Brooklyn truck institution with generous scoops of pineapple and charred onions.',
+      transitText: '12 min walk south',
+    },
+    {
+      name: 'Carnitas Ramirez',
+      neighborhood: 'East Village',
+      address: '210 E 3rd St',
+      order: 'Surtida & Costilla Carnitas',
+      vibeNote: 'Every cut of slow-cooked pork, tender and crisp at the same time.',
+      transitText: 'Final stop',
+    },
+  ],
+  'chicago:pizza': [
+    {
+      name: 'Vito & Nick’s',
+      neighborhood: 'Ashburn',
+      address: '8433 S Pulaski Rd',
+      order: 'Sausage Tavern-Style Thin Crust',
+      vibeNote: 'The blueprint for Chicago cracker-thin tavern cut. Crispy squares from edge to center.',
+      transitText: '20 min drive north',
+    },
+    {
+      name: 'Pequod’s Pizza',
+      neighborhood: 'Lincoln Park',
+      address: '2207 N Clybourn Ave',
+      order: 'Caramelized Crust Pan Pepperoni',
+      vibeNote: 'That famous charred cheese halo around the rim. Pace yourself here.',
+      transitText: '12 min on Brown Line',
+      transitLine: 'BRN',
+    },
+    {
+      name: 'Spacca Napoli',
+      neighborhood: 'Ravenswood',
+      address: '1769 W Sunnyside Ave',
+      order: 'Margherita & Pistacchio',
+      vibeNote: 'Authentic leopard-spotted Neapolitan pies baked in a wood-fired oven.',
+      transitText: '15 min walk south',
+    },
+    {
+      name: 'Zarella Pizzeria',
+      neighborhood: 'River North',
+      address: '531 N Wells St',
+      order: 'Artisan Tavern & Hot Honey',
+      vibeNote: 'High-energy dining room with ultra-crisp dough and sharp provolone.',
+      transitText: '10 min walk to West Loop',
+    },
+    {
+      name: 'Lou Malnati’s',
+      neighborhood: 'Gold Coast',
+      address: '1120 N State St',
+      order: 'Buttercrust Classic Deep Dish',
+      vibeNote: 'Classic closer: flaky buttercrust, vine-ripened tomato sauce, and sliced mozzarella.',
+      transitText: 'Final stop',
+    },
+  ],
+  'chicago:thai': [
+    {
+      name: 'Sticky Rice',
+      neighborhood: 'North Center',
+      address: '4018 N Western Ave',
+      order: 'Khao Soi & Northern Larb',
+      vibeNote: 'Tiny, beloved Northern Thai gem with rich curry noodles and fiery salads.',
+      transitText: '11 min drive to Uptown',
+    },
+    {
+      name: 'Immm Rice & Beyond',
+      neighborhood: 'Uptown',
+      address: '4949 N Broadway',
+      order: 'Boat Noodles & Crispy Pork Belly',
+      vibeNote: 'Bangkok street-market counter with steam-table gems and bold spice.',
+      transitText: '14 min on Red Line south',
+      transitLine: 'RED',
+    },
+    {
+      name: 'Aroy Thai',
+      neighborhood: 'Ravenswood',
+      address: '4656 N Damen Ave',
+      order: 'Pad See Ew & Duck Curry',
+      vibeNote: 'Deep wok char on the wide rice noodles and super consistent sauces.',
+      transitText: '15 min toward Logan Square',
+    },
+    {
+      name: 'Opart Thai House',
+      neighborhood: 'West Town',
+      address: '1906 S Western Ave',
+      order: 'Tiger Cry Beef & Spicy Basil',
+      vibeNote: 'Chicago institution with smoky grilled beef and serious chili heat.',
+      transitText: '10 min walk to Pilsen edge',
+    },
+    {
+      name: 'JJ Thai Street Food',
+      neighborhood: 'West Town',
+      address: '1715 W Chicago Ave',
+      order: 'Crab Fried Rice & Thai Iced Tea',
+      vibeNote: 'Casual counter serving fragrant, high-heat street classics.',
+      transitText: 'Final stop',
+    },
+  ],
+  'la:tacos': [
+    {
+      name: 'Leo’s Tacos Truck',
+      neighborhood: 'Mid-City',
+      address: '1515 S La Brea Ave',
+      order: 'Al Pastor off the Trompo',
+      vibeNote: 'Crisp pineapple flicked straight from the spit into your taco. Pure LA magic.',
+      transitText: '12 min drive east',
+    },
+    {
+      name: 'Mariscos Jalisco',
+      neighborhood: 'Boyle Heights',
+      address: '3040 E Olympic Blvd',
+      order: 'Tacos de Camaron',
+      vibeNote: 'Golden fried shrimp tacos drowned in cool avocado and fresh salsa.',
+      transitText: '9 min drive to Arts District',
+    },
+    {
+      name: 'Sonoratown',
+      neighborhood: 'Downtown LA',
+      address: '208 E 8th St',
+      order: 'Costilla on Flour Tortilla',
+      vibeNote: 'Mesquite-grilled carne asada wrapped in handmade San Luis Rio Colorado flour tortillas.',
+      transitText: '10 min drive north',
+    },
+    {
+      name: 'Villa’s Tacos',
+      neighborhood: 'Highland Park',
+      address: '5455 N Figueroa St',
+      order: 'Blue Corn Quesataco Trio',
+      vibeNote: 'Hand-pressed blue corn tortillas griddled with crispy cheese and crema.',
+      transitText: '14 min drive west',
+    },
+    {
+      name: 'Tire Shop Taqueria',
+      neighborhood: 'South Central',
+      address: '4077 S Avalon Blvd',
+      order: 'Charcoal Carne Asada',
+      vibeNote: 'Smoke-kissed beef chopped to order over glowing mesquite coals.',
+      transitText: 'Final stop',
+    },
+  ],
+};
+
+function normalizeCityKey(city: string): string {
+  const c = city.toLowerCase().trim();
+  if (c.includes('new york') || c === 'nyc' || c.includes('manhattan') || c.includes('brooklyn')) return 'nyc';
+  if (c.includes('chicago') || c === 'chi') return 'chicago';
+  if (c.includes('los angeles') || c === 'la') return 'la';
+  return c.replace(/[^a-z0-9]/g, '');
+}
+
+function normalizeCuisineKey(cuisine: string): string {
+  const c = cuisine.toLowerCase().trim();
+  if (c.includes('thai')) return 'thai';
+  if (c.includes('pizza') || c.includes('slice')) return 'pizza';
+  if (c.includes('ramen')) return 'ramen';
+  if (c.includes('taco')) return 'tacos';
+  return c.replace(/[^a-z0-9]/g, '');
+}
+
+function generateProceduralStops(city: string, cuisine: string, count: number): SpotTemplate[] {
+  const capCuisine = cuisine.trim().replace(/\b\w/g, (l) => l.toUpperCase());
+  const capCity = city.trim().replace(/\b\w/g, (l) => l.toUpperCase());
+
+  const archetypes = [
+    {
+      prefix: 'House of',
+      hood: 'Downtown',
+      order: `Classic Signature ${capCuisine}`,
+      vibe: `High-energy opener in ${capCity} to set the baseline score for the whole crew.`,
+      transit: '9 min walk north',
+    },
+    {
+      prefix: 'Little',
+      hood: 'Arts District',
+      order: `Chef’s Tasting Plate (${capCuisine})`,
+      vibe: `Counter-service favorite known for bold seasoning and zero shortcuts.`,
+      transit: '11 min walk east',
+    },
+    {
+      prefix: 'Old Town',
+      hood: 'Westside',
+      order: `Spicy House Special`,
+      vibe: `Neighborhood legend where regulars swear by the original recipe.`,
+      transit: '8 min transit hop',
+    },
+    {
+      prefix: 'Golden',
+      hood: 'Midtown',
+      order: `Crispy Shareable & House Classic`,
+      vibe: `Great mid-crawl breather: split two plates so everyone stays in fighting shape.`,
+      transit: '10 min walk south',
+    },
+    {
+      prefix: 'Corner',
+      hood: 'Market Quarter',
+      order: `Late-Afternoon Cult Favorite`,
+      vibe: `Small menu, massive flavor. Expect debate on the leaderboard after this bite.`,
+      transit: '7 min walk west',
+    },
+    {
+      prefix: 'Bistro',
+      hood: 'Riverfront',
+      order: `Modern Twist ${capCuisine}`,
+      vibe: `Upscale execution with bright ingredients and crisp presentation.`,
+      transit: '12 min walk',
+    },
+    {
+      prefix: 'Midnight',
+      hood: 'Old Quarter',
+      order: `Street-Style Closer`,
+      vibe: `Rowdy late-day stop that always steals a few 9+ scores.`,
+      transit: '6 min walk',
+    },
+    {
+      prefix: 'Grand',
+      hood: 'Central Square',
+      order: `The Finale Dish`,
+      vibe: `Victory-lap finale to crown the undisputed #1 of ${capCity}.`,
+      transit: 'Final stop',
+    },
+  ];
+
+  return Array.from({ length: count }, (_, idx) => {
+    const a = archetypes[idx % archetypes.length];
+    return {
+      name: `${a.prefix} ${capCuisine}`,
+      neighborhood: `${a.hood}, ${capCity}`,
+      address: `${110 + idx * 74} Main St`,
+      order: a.order,
+      vibeNote: a.vibe,
+      transitText: idx === count - 1 ? 'Final stop' : a.transit,
+    };
+  });
+}
+
+export function generateAiFoodCrawl(params: {
+  cuisine: string;
+  city: string;
+  stopCount?: number;
+  crewNames: string[];
+}): FoodCrawl {
+  const cuisine = params.cuisine.trim() || 'Thai';
+  const city = params.city.trim() || 'NYC';
+  const count = Math.min(8, Math.max(3, params.stopCount || 5));
+
+  const cityKey = normalizeCityKey(city);
+  const cuisineKey = normalizeCuisineKey(cuisine);
+  const dbKey = `${cityKey}:${cuisineKey}`;
+
+  const curated = CURATED_DB[dbKey];
+  const templates =
+    curated && curated.length >= count
+      ? curated.slice(0, count)
+      : curated
+        ? [...curated, ...generateProceduralStops(city, cuisine, count - curated.length)]
+        : generateProceduralStops(city, cuisine, count);
+
+  const { emoji, criteria } = getCriteriaForCuisine(cuisine);
+
+  const crew: CrewMember[] = (params.crewNames.length ? params.crewNames : ['Aron', 'Josh']).map(
+    (raw, i) => {
+      const name = raw.trim();
+      return {
+        id: name.toLowerCase().replace(/[^a-z0-9]/g, '') + '-' + i,
+        name,
+        color: CREW_COLORS[i % CREW_COLORS.length],
+      };
+    }
+  );
+
+  // Schedule stops starting at 1:00 PM, 50 mins apart
+  const startMinutes = 13 * 60;
+  const stops: CrawlStop[] = templates.map((t, idx) => {
+    const totalMin = startMinutes + idx * 50;
+    const hr24 = Math.floor(totalMin / 60) % 24;
+    const min = totalMin % 60;
+    const suffix = hr24 >= 12 ? 'PM' : 'AM';
+    const hr12 = hr24 % 12 === 0 ? 12 : hr24 % 12;
+    const timeStr = `${hr12}:${min.toString().padStart(2, '0')} ${suffix}`;
+
+    return {
+      id: `stop-${Date.now()}-${idx}`,
+      number: idx + 1,
+      time: timeStr,
+      name: t.name,
+      neighborhood: t.neighborhood,
+      address: t.address,
+      order: t.order,
+      vibeNote: t.vibeNote,
+      transitToNext:
+        idx < templates.length - 1
+          ? [
+              t.transitLine
+                ? { mode: 'transit', line: t.transitLine, text: t.transitText }
+                : { mode: 'walk', text: t.transitText },
+            ]
+          : undefined,
+      ratings: {},
+    };
+  });
+
+  const capCuisine = cuisine.replace(/\b\w/g, (l) => l.toUpperCase());
+  const capCity = city.length <= 3 ? city.toUpperCase() : city.replace(/\b\w/g, (l) => l.toUpperCase());
+
+  return {
+    id: `crawl-${Date.now()}`,
+    title: `${capCity} ${capCuisine} Crawl`,
+    subtitle: `${count} curated stops across ${capCity}: taste, score, and crown the undisputed #1.`,
+    cuisine: capCuisine,
+    city: capCity,
+    emoji,
+    createdAt: new Date().toISOString(),
+    isAiPlanned: true,
+    crew,
+    criteria,
+    stops,
+  };
+}
