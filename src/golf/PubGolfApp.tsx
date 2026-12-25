@@ -220,43 +220,44 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
       {/* Hero Band */}
       <section className="golf-hero">
         <div className="wrap">
-          <div className="hero-badges">
-            <span className="golf-pill mono">
-              <Flag size={12} /> {course.holes.length} HOLES · PAR {totalCoursePar}
-            </span>
-            <span className="golf-city-pill mono">{course.city.toUpperCase()}</span>
+          <div className="golf-kicker mono">
+            {course.holes.length} HOLES · PAR {totalCoursePar} · {course.city.toUpperCase()}
           </div>
 
           <h1>{course.title}</h1>
 
           {course.activityMode === 'constant_random' && (
-            <div className="active-rule-banner compact-rule-banner">
-              <span className="rule-tag mono">HOUSE RULE</span>
-              <p>{course.constantRule}</p>
-              <button
-                type="button"
-                className={`btn small ghost ${armedAction === 'reroll-house' ? 'btn-confirm-armed' : ''}`}
-                onClick={() => runWithConfirm('reroll-house', 'Confirm Re-roll', handleRerollConstant)}
-                title="Deal a different house rule"
-              >
-                <Shuffle size={12} />
-                <span>{armedAction === 'reroll-house' ? 'Confirm?' : 'Re-roll'}</span>
-              </button>
+            <div className="golf-rule-card">
+              <div className="golf-rule-card-top">
+                <span className="golf-rule-label mono">HOUSE RULE</span>
+                <button
+                  type="button"
+                  className={`golf-rule-reroll ${armedAction === 'reroll-house' ? 'btn-confirm-armed' : ''}`}
+                  onClick={() => runWithConfirm('reroll-house', 'Confirm Re-roll', handleRerollConstant)}
+                  title="Deal a different house rule"
+                >
+                  <Shuffle size={12} />
+                  <span>{armedAction === 'reroll-house' ? 'Confirm?' : 'Re-roll'}</span>
+                </button>
+              </div>
+              <p className="golf-rule-text">{course.constantRule}</p>
             </div>
           )}
 
           {course.activityMode === 'totally_random' && (
-            <div className="active-rule-banner compact-rule-banner">
-              <span className="rule-tag mono">BAR RULES</span>
-              <p>Random challenge at every bar</p>
-              <button
-                type="button"
-                className={`btn small ghost ${armedAction === 'shuffle-all' ? 'btn-confirm-armed' : ''}`}
-                onClick={() => runWithConfirm('shuffle-all', 'Confirm Shuffle', handleShuffleAllHoles)}
-              >
-                <Shuffle size={12} />
-                <span>{armedAction === 'shuffle-all' ? 'Confirm?' : 'Shuffle'}</span>
-              </button>
+            <div className="golf-rule-card">
+              <div className="golf-rule-card-top">
+                <span className="golf-rule-label mono">BAR RULES</span>
+                <button
+                  type="button"
+                  className={`golf-rule-reroll ${armedAction === 'shuffle-all' ? 'btn-confirm-armed' : ''}`}
+                  onClick={() => runWithConfirm('shuffle-all', 'Confirm Shuffle', handleShuffleAllHoles)}
+                >
+                  <Shuffle size={12} />
+                  <span>{armedAction === 'shuffle-all' ? 'Confirm?' : 'Shuffle'}</span>
+                </button>
+              </div>
+              <p className="golf-rule-text">Random challenge at every bar.</p>
             </div>
           )}
         </div>

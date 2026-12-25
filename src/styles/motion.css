@@ -954,6 +954,192 @@
   transform: scale(0.95);
 }
 
+/* =========================================================================
+   LIVE GAME VIEW CLEANUP (Pub Golf, Food Crawl, Palshi, Roll Call)
+   ========================================================================= */
+.iphone-scroll {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Pub Golf: clean editorial hero, airy 2-row house rule card, unclipped leaderboard */
+.golf-hero {
+  background-image: none !important;
+  background-color: #f8f5ec !important;
+  padding: 18px 0 16px !important;
+}
+
+.golf-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #5b677d;
+  margin-bottom: 6px;
+}
+
+.golf-hero h1 {
+  font-size: 28px !important;
+  line-height: 1.08 !important;
+  margin: 0 0 14px !important;
+}
+
+.golf-rule-card {
+  background: #ffffff;
+  border: 1.5px solid rgba(19, 41, 75, 0.16);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 7px;
+}
+
+.golf-rule-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.golf-rule-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #13294b;
+  background: #eef2f9;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.golf-rule-reroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(19, 41, 75, 0.18);
+  background: #ffffff;
+  color: #13294b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.golf-rule-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: #1f2937;
+}
+
+.golf-lb-head,
+.golf-lb-row {
+  grid-template-columns: 28px minmax(0, 1fr) 50px 56px !important;
+  gap: 6px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+.golf-lb-head > span:nth-child(3),
+.golf-lb-head > span:nth-child(4),
+.golf-lb-row > :nth-child(3),
+.golf-lb-row > :nth-child(4) {
+  justify-self: end;
+  text-align: right;
+}
+
+/* Food Crawl: compact hero + sleek 3-column stat strip so stops appear immediately */
+.food-shell .hero-band {
+  padding: 18px 0 16px !important;
+}
+
+.food-shell .food-hero-title {
+  font-size: 30px !important;
+  line-height: 1.06 !important;
+  margin: 8px 0 6px !important;
+}
+
+.food-shell .food-lede {
+  font-size: 14px !important;
+  margin: 0 0 12px !important;
+}
+
+.food-shell .stats-strip {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 14px !important;
+}
+
+.food-shell .stat-card {
+  padding: 10px 10px !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  border-width: 1.5px !important;
+}
+
+.food-shell .stat-label {
+  font-size: 10px !important;
+}
+
+.food-shell .stat-val {
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+}
+
+/* Palshi: hide scrollbar on viewer bar, single-line tabs, un-crushed Secret Vault card */
+.viewer-bar-inner,
+.viewer-pills {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.viewer-bar-inner::-webkit-scrollbar,
+.viewer-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.palshi-hero {
+  padding: 14px 0 14px !important;
+}
+
+.palshi-hero h1 {
+  font-size: 26px !important;
+  line-height: 1.1 !important;
+  margin: 6px 0 4px !important;
+}
+
+.floor-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 4px !important;
+}
+
+.floor-tab {
+  white-space: nowrap !important;
+  padding: 8px 6px !important;
+  font-size: 13px !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+
+.secret-vault-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  padding: 16px !important;
+}
+
+.vault-stats {
+  display: flex !important;
+  gap: 20px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-left: none !important;
+  padding-left: 0 !important;
+}
+
 .compact-rule-banner {
   margin-top: 12px;
   display: flex;

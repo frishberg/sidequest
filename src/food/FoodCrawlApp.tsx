@@ -27,7 +27,6 @@ interface FoodCrawlAppProps {
 export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
   crawls,
   activeCrawlId,
-  onSelectCrawl,
   onCreateCrawl,
   onUpdateCrawl,
   onSaveRating,
@@ -97,28 +96,6 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
           </button>
         </div>
       </header>
-
-      {/* Crawl Switcher Bar (only shown when multiple crawls exist) */}
-      {crawls.length > 1 && (
-        <div className="crawl-switcher-bar">
-          <div className="wrap switcher-inner">
-            <span className="switcher-label">SAVED CRAWLS</span>
-            <div className="switcher-pills">
-              {crawls.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  className={`crawl-tab ${c.id === crawl.id ? 'active' : ''}`}
-                  onClick={() => onSelectCrawl(c.id)}
-                >
-                  <span>{c.title}</span>
-                  {c.isAiPlanned && <span className="ai-mini-tag">AI</span>}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Hero Band */}
       <section className="hero-band">

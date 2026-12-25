@@ -731,24 +731,24 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                 className={`floor-tab ${floorTab === 'markets' ? 'active' : ''}`}
                 onClick={() => setFloorTab('markets')}
               >
-                <TrendingUp size={15} />
-                <span>Markets ({night.markets.length})</span>
+                <TrendingUp size={14} />
+                <span>Markets</span>
               </button>
               <button
                 type="button"
                 className={`floor-tab ${floorTab === 'tape' ? 'active' : ''}`}
                 onClick={() => setFloorTab('tape')}
               >
-                <Activity size={15} />
-                <span>Live Tape ({night.trades.length})</span>
+                <Activity size={14} />
+                <span>Tape</span>
               </button>
               <button
                 type="button"
                 className={`floor-tab ${floorTab === 'portfolio' ? 'active' : ''}`}
                 onClick={() => setFloorTab('portfolio')}
               >
-                <Trophy size={15} />
-                <span>Portfolio &amp; Standings</span>
+                <Trophy size={14} />
+                <span>Standings</span>
               </button>
             </div>
 
