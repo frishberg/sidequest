@@ -752,25 +752,28 @@ export function App() {
               type="button"
               className={`ld-btn ${homeDockFocus === 'home' ? 'active' : ''}`}
               onClick={handleDockHome}
+              aria-label="Home"
+              title="Home"
             >
-              <Home size={16} strokeWidth={2.4} />
-              <span>Home</span>
+              <Home size={19} strokeWidth={2.3} />
             </button>
             <button
               type="button"
               className={`ld-btn ${homeDockFocus === 'history' ? 'active' : ''}`}
               onClick={handleDockHistory}
+              aria-label="Game History"
+              title="Game History"
             >
-              <History size={16} strokeWidth={2.4} />
-              <span>History</span>
+              <History size={19} strokeWidth={2.3} />
             </button>
             <button
               type="button"
               className="ld-btn"
               onClick={handleDockJoin}
+              aria-label="Join with Code"
+              title="Join with Code"
             >
-              <KeyRound size={15} strokeWidth={2.4} />
-              <span>Join</span>
+              <KeyRound size={18} strokeWidth={2.3} />
             </button>
           </div>
         ) : (
