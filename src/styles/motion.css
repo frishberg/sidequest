@@ -2571,6 +2571,7 @@ body.theme-sushi {
 .app-root {
   flex: 1 0 100%;
   min-height: 100%;
+  padding-bottom: 0 !important;
   display: flex;
   flex-direction: column;
 }
@@ -3105,7 +3106,7 @@ body.theme-sushi {
   }
 
   .lobby-main {
-    padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
   }
   .lobby-topbar {
     padding-top: max(10px, env(safe-area-inset-top)) !important;
