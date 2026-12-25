@@ -200,11 +200,11 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
             <DevinBadge variant="warm" />
             <button
               type="button"
-              className="btn small golf-btn"
+              className="btn small ghost"
               onClick={() => setSetupOpen(true)}
             >
               <Sparkles size={14} />
-              <span>AI Plan Area</span>
+              <span>Re-plan</span>
             </button>
           </div>
         </div>

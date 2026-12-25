@@ -1,14 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  Sparkles,
   Star,
   MapPin,
   Clock,
   Footprints,
   TrainFront,
   Trophy,
-  Plus,
 } from 'lucide-react';
 import type { FoodCrawl, StopRating } from './types';
 import { DevinBadge } from '../components/DevinBadge';
@@ -85,15 +83,6 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
           <div className="nav-actions">
             <button
               type="button"
-              className="btn small ghost"
-              onClick={() => setPlannerOpen(true)}
-              data-testid="open-ai-planner"
-            >
-              <Sparkles size={14} />
-              <span>AI Plan</span>
-            </button>
-            <button
-              type="button"
               className="btn small"
               onClick={() =>
                 setRateTarget({
@@ -103,39 +92,33 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
               }
             >
               <Star size={14} />
-              <span>Rate</span>
+              <span>Rate Stop</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Crawl Switcher Bar */}
-      <div className="crawl-switcher-bar">
-        <div className="wrap switcher-inner">
-          <span className="switcher-label">YOUR CRAWLS</span>
-          <div className="switcher-pills">
-            {crawls.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={`crawl-tab ${c.id === crawl.id ? 'active' : ''}`}
-                onClick={() => onSelectCrawl(c.id)}
-              >
-                <span>{c.title}</span>
-                {c.isAiPlanned && <span className="ai-mini-tag">AI</span>}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="crawl-tab add-tab"
-              onClick={() => setPlannerOpen(true)}
-            >
-              <Plus size={14} />
-              <span>New Crawl</span>
-            </button>
+      {/* Crawl Switcher Bar (only shown when multiple crawls exist) */}
+      {crawls.length > 1 && (
+        <div className="crawl-switcher-bar">
+          <div className="wrap switcher-inner">
+            <span className="switcher-label">SAVED CRAWLS</span>
+            <div className="switcher-pills">
+              {crawls.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`crawl-tab ${c.id === crawl.id ? 'active' : ''}`}
+                  onClick={() => onSelectCrawl(c.id)}
+                >
+                  <span>{c.title}</span>
+                  {c.isAiPlanned && <span className="ai-mini-tag">AI</span>}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Hero Band */}
       <section className="hero-band">
@@ -177,15 +160,8 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                 })
               }
             >
-              <span>Rate a Stop</span>
-            </button>
-            <button
-              type="button"
-              className="btn big ghost"
-              onClick={() => setPlannerOpen(true)}
-            >
-              <Sparkles size={17} />
-              <span>Plan Another City or Cuisine</span>
+              <Star size={17} />
+              <span>Rate Next Stop</span>
             </button>
           </div>
 

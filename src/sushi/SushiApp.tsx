@@ -61,12 +61,6 @@ export const SushiApp: React.FC<SushiAppProps> = ({
     setBumpKey((k) => k + 1);
   };
 
-  const handleToggleUnit = (unit: SushiUnit) => {
-    if (unit === session.unit) return;
-    onUpdateSession({ ...session, unit });
-    onToast(`Counting by ${unit}`);
-  };
-
   const handleResetCounts = () => {
     if (!confirmReset) {
       setConfirmReset(true);
@@ -224,36 +218,9 @@ export const SushiApp: React.FC<SushiAppProps> = ({
         <div className="wrap sushi-hero-inner">
           <div>
             <span className="sushi-kicker mono">
-              AYCE SUSHI · {session.neighborhood.toUpperCase()} · ${session.pricePerPerson}/PP
+              AYCE SUSHI · {session.neighborhood.toUpperCase()} · ${session.pricePerPerson}/PP · {session.unit.toUpperCase()}
             </span>
             <h1>{session.restaurant}</h1>
-          </div>
-
-          <div className="sushi-hero-actions">
-            <div className="sushi-unit-toggle" role="group" aria-label="Count unit">
-              <button
-                type="button"
-                className={session.unit === 'pieces' ? 'active' : ''}
-                onClick={() => handleToggleUnit('pieces')}
-              >
-                Pieces
-              </button>
-              <button
-                type="button"
-                className={session.unit === 'plates' ? 'active' : ''}
-                onClick={() => handleToggleUnit('plates')}
-              >
-                Plates
-              </button>
-            </div>
-            <button
-              type="button"
-              className="btn sushi-btn"
-              onClick={() => setFullscreen(true)}
-            >
-              <Maximize2 size={15} />
-              <span>Fullscreen Counter</span>
-            </button>
           </div>
         </div>
       </section>
