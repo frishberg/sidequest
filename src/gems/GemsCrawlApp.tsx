@@ -127,7 +127,7 @@ export const GemsCrawlApp: React.FC<GemsCrawlAppProps> = ({
           </div>
 
           <div className="nav-actions">
-            <DevinBadge variant="warm" />
+            <DevinBadge variant="neon" />
             <button
               type="button"
               className="btn small gems-btn"

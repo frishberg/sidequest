@@ -84,6 +84,8 @@ export function App() {
 
   useEffect(() => {
     document.body.classList.toggle('theme-palshi', tab === 'palshi');
+    document.body.classList.toggle('theme-golf', tab === 'golf');
+    document.body.classList.toggle('theme-gems', tab === 'gems');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [tab]);
 
@@ -213,7 +215,15 @@ export function App() {
 
       {/* iOS-style Floating Bottom Dock */}
       <nav
-        className={`ios-dock ${tab === 'palshi' ? 'dock-kalshi' : ''}`}
+        className={`ios-dock ${
+          tab === 'palshi'
+            ? 'dock-kalshi'
+            : tab === 'golf'
+              ? 'dock-golf'
+              : tab === 'gems'
+                ? 'dock-gems'
+                : ''
+        }`}
         aria-label="App switcher"
       >
         <button
@@ -259,7 +269,18 @@ export function App() {
       </nav>
 
       {toast && (
-        <div className={`toast-pill ${tab === 'palshi' ? 'toast-kalshi' : ''}`} role="status">
+        <div
+          className={`toast-pill ${
+            tab === 'palshi'
+              ? 'toast-kalshi'
+              : tab === 'gems'
+                ? 'toast-gems'
+                : tab === 'golf'
+                  ? 'toast-golf'
+                  : ''
+          }`}
+          role="status"
+        >
           {toast}
         </div>
       )}

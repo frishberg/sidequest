@@ -1,13 +1,19 @@
 import React from 'react';
 
 interface DevinBadgeProps {
-  variant?: 'warm' | 'kalshi';
+  variant?: 'warm' | 'kalshi' | 'neon';
 }
 
 export const DevinBadge: React.FC<DevinBadgeProps> = ({ variant = 'warm' }) => {
   return (
     <a
-      className={`devin-pill ${variant === 'kalshi' ? 'devin-pill-kalshi' : ''}`}
+      className={`devin-pill ${
+        variant === 'kalshi'
+          ? 'devin-pill-kalshi'
+          : variant === 'neon'
+            ? 'devin-pill-neon'
+            : ''
+      }`}
       href="https://devin.ai"
       target="_blank"
       rel="noopener noreferrer"
