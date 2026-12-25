@@ -2503,7 +2503,13 @@ body.theme-sushi {
   }
 }
 
-@media (max-width: 479px) {
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
   body,
   body.theme-palshi,
   body.theme-golf,
@@ -2511,17 +2517,20 @@ body.theme-sushi {
     background: #fafafa;
   }
   .iphone-stage {
-    padding: 0;
-    display: block;
+    padding: 0 !important;
+    display: block !important;
+    min-height: 100dvh;
+    width: 100%;
   }
   .iphone-chassis {
-    width: 100%;
-    height: auto;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
     min-height: 100dvh;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
   }
   .iphone-btn-action,
   .iphone-btn-vol-up,
@@ -2529,25 +2538,89 @@ body.theme-sushi {
   .iphone-btn-power,
   .iphone-statusbar,
   .iphone-home-bar {
-    display: none;
+    display: none !important;
   }
   .iphone-screen {
-    border-radius: 0;
-    height: auto;
+    width: 100% !important;
+    border-radius: 0 !important;
+    height: auto !important;
     min-height: 100dvh;
-    overflow: visible;
-    transform: none;
-    box-shadow: none;
+    overflow: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
   }
   .iphone-scroll {
-    overflow: visible;
-  }
-  .ios-dock {
-    bottom: max(14px, env(safe-area-inset-bottom)) !important;
+    overflow: visible !important;
+    min-height: 100dvh;
   }
   .app-root {
-    max-width: 100%;
-    box-shadow: none;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100dvh;
+    box-shadow: none !important;
+  }
+  .app-root .wrap {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  .home-topbar {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .home-nav {
+    height: 54px !important;
+    gap: 6px !important;
+  }
+  .sq-logo-mark {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 9px !important;
+  }
+  .sq-brand {
+    gap: 7px !important;
+  }
+  .sq-brand-name {
+    font-size: 16.5px !important;
+  }
+  .home-nav-actions {
+    gap: 5px !important;
+  }
+  .home-topbar .devin-pill {
+    height: 30px !important;
+    padding: 0 8px !important;
+    font-size: 10.5px !important;
+    gap: 4px !important;
+  }
+  .home-join-pill {
+    height: 30px !important;
+    padding: 0 10px !important;
+    font-size: 11.5px !important;
+    gap: 4px !important;
+  }
+  .home-hero h1 {
+    font-size: 27px !important;
+  }
+  .launcher-preview-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .launcher-preview-strip > div {
+    min-width: 0;
+  }
+  .launcher-preview-strip strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .liquid-dock {
+    bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  }
+  .lobby-shell {
+    min-height: 100dvh !important;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .lobby-topbar {
+    padding-top: max(10px, env(safe-area-inset-top)) !important;
   }
 }
 
