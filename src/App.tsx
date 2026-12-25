@@ -508,7 +508,7 @@ export function App() {
     if (prevHomeRef.current !== isHomeScreen) {
       setDockPulse(isHomeScreen ? 'expand' : 'compress');
       prevHomeRef.current = isHomeScreen;
-      const t = window.setTimeout(() => setDockPulse('idle'), 880);
+      const t = window.setTimeout(() => setDockPulse('idle'), 660);
       return () => window.clearTimeout(t);
     }
   }, [isHomeScreen]);
