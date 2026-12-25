@@ -32,6 +32,7 @@ import {
 import { createDemoNight, formatWager, makePlayer, PROPOSAL_IDEAS } from './seedData';
 import { ProbChart } from './ProbChart';
 import { TradeDrawer } from './TradeDrawer';
+import { MarketDetailView } from './MarketDetailView';
 import { DevinBadge } from '../components/DevinBadge';
 
 interface PalshiAppProps {
@@ -49,6 +50,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
 }) => {
   const [viewerId, setViewerId] = useState<string>(night.players[0]?.id || '');
   const [floorTab, setFloorTab] = useState<'markets' | 'tape' | 'portfolio'>('markets');
+  const [selectedMarketId, setSelectedMarketId] = useState<string | null>(null);
   const [tradeTarget, setTradeTarget] = useState<{
     marketId: string;
     side: 'YES' | 'NO';
@@ -776,7 +778,25 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
               </button>
             </div>
 
-            {floorTab === 'markets' && (
+            {floorTab === 'markets' && (() => {
+              const selectedMarket = selectedMarketId
+                ? visibleMarkets.find((m) => m.id === selectedMarketId) || null
+                : null;
+              if (selectedMarket) {
+                return (
+                  <MarketDetailView
+                    night={night}
+                    market={selectedMarket}
+                    viewer={viewer}
+                    quorum={quorum}
+                    isRevealed={isRevealed}
+                    onBack={() => setSelectedMarketId(null)}
+                    onOpenTrade={(marketId, side) => setTradeTarget({ marketId, side })}
+                    onVoteResolve={handleVoteResolve}
+                  />
+                );
+              }
+              return (
               <div className="markets-layout">
                 {/* Compact Single-Row Classified Vault Strip */}
                 {ownMarket && !isRevealed && (
@@ -854,7 +874,8 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                     return (
                       <article
                         key={market.id}
-                        className={`k-box market-card ${market.resolvedOutcome ? 'settled' : ''}`}
+                        className={`k-box market-card market-card-clickable ${market.resolvedOutcome ? 'settled' : ''}`}
+                        onClick={() => setSelectedMarketId(market.id)}
                       >
                         <div className="market-card-top">
                           <div className="market-subject-chip">
@@ -925,7 +946,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                                 <span>Trading Closed</span>
                               </div>
                             ) : (
-                              <div className="trade-btn-pair">
+                              <div className="trade-btn-pair" onClick={(e) => e.stopPropagation()}>
                                 <button
                                   type="button"
                                   className="trade-pill-btn yes"
@@ -952,7 +973,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                             )}
 
                             {/* Sleek 1-Line Majority Resolve Bar */}
-                            <div className="resolution-inline">
+                            <div className="resolution-inline" onClick={(e) => e.stopPropagation()}>
                               <span className="res-inline-label mono">
                                 Settle ({quorum} needed)
                               </span>
@@ -982,7 +1003,8 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                   })}
                 </div>
               </div>
-            )}
+              );
+            })()}
 
             {/* TRADE TAPE TAB */}
             {floorTab === 'tape' && (

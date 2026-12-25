@@ -1,0 +1,300 @@
+/* =========================================================================
+   SIDEQUEST MOTION SYSTEM — FLUID PAGE TRANSITIONS & TACTILE MICRO-INTERACTIONS
+   Note: Never leave transform on shell containers (so position:fixed modals
+   always anchor to the viewport). Use opacity/blur on shells and transform
+   only on inner cards/elements with animation-fill-mode: backwards.
+   ========================================================================= */
+
+@keyframes sqPageReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sqCardRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sqModalSpring {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sqBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sqToastPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* 1. Page & View Transitions */
+.home-shell,
+.food-shell,
+.palshi-shell,
+.golf-shell,
+.gems-shell,
+.page-enter {
+  animation: sqPageReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* 2. Staggered Card Cascades across Home, Food, Palshi, Golf, and Hidden Gems */
+.launcher-card,
+.market-card,
+.stop-card,
+.hole-card,
+.gem-stop-card,
+.lb-row,
+.detail-hero-card,
+.detail-sub-card {
+  animation: sqCardRise 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.launcher-card:nth-child(1),
+.market-card:nth-child(1),
+.stop-card:nth-child(1),
+.hole-card:nth-child(1),
+.gem-stop-card:nth-child(1) {
+  animation-delay: 20ms;
+}
+
+.launcher-card:nth-child(2),
+.market-card:nth-child(2),
+.stop-card:nth-child(2),
+.hole-card:nth-child(2),
+.gem-stop-card:nth-child(2) {
+  animation-delay: 65ms;
+}
+
+.launcher-card:nth-child(3),
+.market-card:nth-child(3),
+.stop-card:nth-child(3),
+.hole-card:nth-child(3),
+.gem-stop-card:nth-child(3) {
+  animation-delay: 110ms;
+}
+
+.launcher-card:nth-child(4),
+.market-card:nth-child(4),
+.stop-card:nth-child(4),
+.hole-card:nth-child(4),
+.gem-stop-card:nth-child(4) {
+  animation-delay: 155ms;
+}
+
+.market-card:nth-child(n + 5),
+.stop-card:nth-child(n + 5),
+.hole-card:nth-child(n + 5),
+.gem-stop-card:nth-child(n + 5) {
+  animation-delay: 195ms;
+}
+
+/* 3. Modal & Backdrop Springs */
+.modal-backdrop {
+  animation: sqBackdropFade 0.18s ease-out backwards;
+}
+
+.modal-sheet {
+  animation: sqModalSpring 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* 4. Toast Notification Pop */
+.toast-pill {
+  animation: sqToastPop 0.26s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* 5. Tactile Press Feedback on EVERY Interactive Control */
+.btn,
+.back-pill,
+.dock-item,
+.viewer-pill,
+.floor-tab,
+.trade-pill-btn,
+.side-btn,
+.mode-tab,
+.stake-pill,
+.res-mini-btn,
+.mode-choice-btn,
+.score-cell,
+.tweaker-chip,
+.pick-chip,
+.meh-btn,
+.meh-mini-btn,
+.icon-close-btn,
+.launcher-card {
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.btn:active:not(:disabled),
+.back-pill:active,
+.dock-item:active,
+.viewer-pill:active,
+.floor-tab:active,
+.trade-pill-btn:active,
+.side-btn:active,
+.mode-tab:active,
+.stake-pill:active:not(:disabled),
+.res-mini-btn:active,
+.mode-choice-btn:active,
+.score-cell:active,
+.tweaker-chip:active,
+.pick-chip:active,
+.meh-btn:active,
+.meh-mini-btn:active,
+.icon-close-btn:active {
+  transform: scale(0.95) !important;
+}
+
+.launcher-card:active {
+  transform: scale(0.985) !important;
+}
+
+/* Subtle arrow slide on launcher card hover */
+.launcher-card:hover .launcher-arrow {
+  transform: translateX(4px);
+}
+
+.launcher-arrow {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Clickable Palshi Market Cards + Detail View Styles */
+.market-card-clickable {
+  cursor: pointer;
+}
+
+.market-detail-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.detail-hero-card,
+.detail-sub-card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.detail-head h2 {
+  margin: 6px 0 6px;
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.2;
+}
+
+.detail-rule {
+  margin: 0;
+  font-size: 13.5px;
+  color: #4b695b;
+}
+
+.detail-odds-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.detail-odds-box strong {
+  font-size: 38px;
+  line-height: 1;
+  color: #0b2419;
+}
+
+.detail-chart-wrap {
+  padding: 8px 0;
+}
+
+.detail-sub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.detail-sub-head h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.detail-vote-bars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.detail-res-btn {
+  padding: 12px 14px !important;
+  font-size: 13px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detail-voters-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: #4b695b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
