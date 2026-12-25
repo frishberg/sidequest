@@ -1095,6 +1095,20 @@
   color: #4f6482;
 }
 
+/* Two-tap confirmation armed state for high-impact / irreversible actions */
+.btn-confirm-armed {
+  background: #e02a32 !important;
+  color: #ffffff !important;
+  border-color: #b91c23 !important;
+  box-shadow: 0 0 0 3px rgba(224, 42, 50, 0.22) !important;
+  animation: sqConfirmPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes sqConfirmPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(224, 42, 50, 0.22); }
+  50% { box-shadow: 0 0 0 6px rgba(224, 42, 50, 0.1); }
+}
+
 .plan-stop-num {
   width: 30px;
   height: 30px;

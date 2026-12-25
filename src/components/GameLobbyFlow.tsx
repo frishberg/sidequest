@@ -141,6 +141,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [plannedFood, setPlannedFood] = useState<FoodCrawl | null>(null);
   const [plannedGolf, setPlannedGolf] = useState<PubGolfCourse | null>(null);
   const [routeBump, setRouteBump] = useState(0);
+  const [confirmReplan, setConfirmReplan] = useState(false);
 
   // Shared Lobby Roster
   const [players, setPlayers] = useState<string[]>(['Aron', 'Josh', 'Ken', 'Brandon', 'Maya']);
@@ -730,12 +731,21 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 </div>
                 <button
                   type="button"
-                  className="btn small ghost"
-                  onClick={buildFreshPlan}
+                  className={`btn small ghost ${confirmReplan ? 'btn-confirm-armed' : ''}`}
+                  onClick={() => {
+                    if (!confirmReplan) {
+                      setConfirmReplan(true);
+                      onToast('Tap Re-plan again to replace this route');
+                      window.setTimeout(() => setConfirmReplan(false), 4000);
+                      return;
+                    }
+                    setConfirmReplan(false);
+                    buildFreshPlan();
+                  }}
                   title="Generate a fresh route"
                 >
                   <RefreshCw size={13} />
-                  <span>Re-plan</span>
+                  <span>{confirmReplan ? 'Confirm Re-plan?' : 'Re-plan'}</span>
                 </button>
               </div>
 

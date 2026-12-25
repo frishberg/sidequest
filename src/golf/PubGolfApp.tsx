@@ -45,6 +45,20 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
   } | null>(null);
   const [draftStrokes, setDraftStrokes] = useState(3);
   const [draftPenalty, setDraftPenalty] = useState(0);
+  const [armedAction, setArmedAction] = useState<string | null>(null);
+
+  const runWithConfirm = (key: string, label: string, fn: () => void) => {
+    if (armedAction !== key) {
+      setArmedAction(key);
+      onToast(`Tap "${label}" again to confirm`);
+      window.setTimeout(() => {
+        setArmedAction((curr) => (curr === key ? null : curr));
+      }, 4000);
+      return;
+    }
+    setArmedAction(null);
+    fn();
+  };
 
   const [setupOpen, setSetupOpen] = useState(false);
   const [newArea, setNewArea] = useState('Williamsburg & Greenpoint');
@@ -217,12 +231,12 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
               <p>{course.constantRule}</p>
               <button
                 type="button"
-                className="btn small ghost"
-                onClick={handleRerollConstant}
+                className={`btn small ghost ${armedAction === 'reroll-house' ? 'btn-confirm-armed' : ''}`}
+                onClick={() => runWithConfirm('reroll-house', 'Confirm Re-roll', handleRerollConstant)}
                 title="Deal a different house rule"
               >
                 <Shuffle size={12} />
-                <span>Re-roll</span>
+                <span>{armedAction === 'reroll-house' ? 'Confirm?' : 'Re-roll'}</span>
               </button>
             </div>
           )}
@@ -233,11 +247,11 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
               <p>Random challenge at every bar</p>
               <button
                 type="button"
-                className="btn small ghost"
-                onClick={handleShuffleAllHoles}
+                className={`btn small ghost ${armedAction === 'shuffle-all' ? 'btn-confirm-armed' : ''}`}
+                onClick={() => runWithConfirm('shuffle-all', 'Confirm Shuffle', handleShuffleAllHoles)}
               >
                 <Shuffle size={12} />
-                <span>Shuffle</span>
+                <span>{armedAction === 'shuffle-all' ? 'Confirm?' : 'Shuffle'}</span>
               </button>
             </div>
           )}

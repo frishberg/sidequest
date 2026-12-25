@@ -54,6 +54,20 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
     side: 'YES' | 'NO';
   } | null>(null);
   const [setupOpen, setSetupOpen] = useState(false);
+  const [armedAction, setArmedAction] = useState<string | null>(null);
+
+  const runWithConfirm = (key: string, label: string, fn: () => void) => {
+    if (armedAction !== key) {
+      setArmedAction(key);
+      onToast(`Tap "${label}" again to confirm`);
+      window.setTimeout(() => {
+        setArmedAction((curr) => (curr === key ? null : curr));
+      }, 4000);
+      return;
+    }
+    setArmedAction(null);
+    fn();
+  };
 
   // Proposal drafts keyed by subjectPlayerId
   const [drafts, setDrafts] = useState<
@@ -478,14 +492,20 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
             {night.phase === 'live' && (
               <button
                 type="button"
-                className="btn small kalshi-dark"
-                onClick={() => {
-                  onUpdateNight({ ...night, phase: 'closed' });
-                  onToast('Closing Bell rung! Every Classified Vault is now unlocked.');
-                }}
+                className={`btn small kalshi-dark ${armedAction === 'closing-bell' ? 'btn-confirm-armed' : ''}`}
+                onClick={() =>
+                  runWithConfirm('closing-bell', 'Confirm Reveal', () => {
+                    onUpdateNight({ ...night, phase: 'closed' });
+                    onToast('Closing Bell rung! Every Classified Vault is now unlocked.');
+                  })
+                }
               >
                 <Bell size={14} />
-                <span>Ring Closing Bell &amp; Reveal</span>
+                <span>
+                  {armedAction === 'closing-bell'
+                    ? 'Tap Again to Reveal Vaults'
+                    : 'Ring Closing Bell & Reveal'}
+                </span>
               </button>
             )}
             {night.phase === 'closed' && (
@@ -525,14 +545,20 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                 </button>
                 <button
                   type="button"
-                  className="btn small kalshi"
-                  onClick={() => {
-                    onUpdateNight({ ...night, phase: 'vote' });
-                    onToast('Moved to Voting Round! Pick the best bet for each friend.');
-                  }}
+                  className={`btn small kalshi ${armedAction === 'to-vote' ? 'btn-confirm-armed' : ''}`}
+                  onClick={() =>
+                    runWithConfirm('to-vote', 'Confirm Voting', () => {
+                      onUpdateNight({ ...night, phase: 'vote' });
+                      onToast('Moved to Voting Round! Pick the best bet for each friend.');
+                    })
+                  }
                 >
                   <Vote size={14} />
-                  <span>Move to Voting ({night.proposals.length} submitted)</span>
+                  <span>
+                    {armedAction === 'to-vote'
+                      ? 'Confirm Start Voting?'
+                      : `Move to Voting (${night.proposals.length} submitted)`}
+                  </span>
                 </button>
               </div>
             </div>
@@ -640,9 +666,17 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                   tonight&apos;s official Palshi market.
                 </p>
               </div>
-              <button type="button" className="btn kalshi" onClick={handleEnactMarkets}>
+              <button
+                type="button"
+                className={`btn kalshi ${armedAction === 'enact' ? 'btn-confirm-armed' : ''}`}
+                onClick={() => runWithConfirm('enact', 'Confirm Go Live', handleEnactMarkets)}
+              >
                 <TrendingUp size={16} />
-                <span>Enact Winning Slate &amp; Open Floor</span>
+                <span>
+                  {armedAction === 'enact'
+                    ? 'Confirm Open Trading Floor?'
+                    : 'Enact Winning Slate & Open Floor'}
+                </span>
               </button>
             </div>
 

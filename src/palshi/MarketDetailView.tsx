@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowLeft, CheckCircle2, Lock, Unlock, TrendingUp } from 'lucide-react';
 import type { PalshiMarket, PalshiNight, Player } from './types';
 import { getMarketPots, lmsrProbYes, probToCents } from './lmsr';
@@ -28,6 +28,7 @@ export const MarketDetailView: React.FC<MarketDetailViewProps> = ({
   onVoteResolve,
   onToggleLock,
 }) => {
+  const [confirmLock, setConfirmLock] = useState(false);
   const subject = night.players.find((p) => p.id === market.subjectPlayerId);
   const probYes = lmsrProbYes(market.qYes, market.qNo, market.liquidityB);
   const yesCents = probToCents(probYes);
@@ -67,11 +68,23 @@ export const MarketDetailView: React.FC<MarketDetailViewProps> = ({
           {!market.resolvedOutcome && !isRevealed && (
             <button
               type="button"
-              className="res-mini-btn"
-              onClick={() => onToggleLock(market.id)}
+              className={`res-mini-btn ${confirmLock ? 'btn-confirm-armed' : ''}`}
+              onClick={() => {
+                if (!confirmLock) {
+                  setConfirmLock(true);
+                  window.setTimeout(() => setConfirmLock(false), 4000);
+                  return;
+                }
+                setConfirmLock(false);
+                onToggleLock(market.id);
+              }}
               title="Freeze betting when the event happens so nobody can pile in late"
             >
-              {market.locked ? (
+              {confirmLock ? (
+                <>
+                  <Lock size={11} /> {market.locked ? 'Confirm Unlock?' : 'Confirm Lock?'}
+                </>
+              ) : market.locked ? (
                 <>
                   <Unlock size={11} /> Unlock
                 </>
