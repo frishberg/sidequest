@@ -998,10 +998,35 @@
 }
 
 /* Plan Route Step List */
+.lobby-roster-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lobby-roster-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
+}
+
+.lobby-roster-title svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+.lobby-roster-title strong {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
 .plan-route-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
 }
 
 .plan-stop-row {
@@ -1013,6 +1038,52 @@
   background: rgba(27, 23, 20, 0.035);
   border: 1.5px solid rgba(27, 23, 20, 0.1);
   animation: sqRowGlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.plan-stop-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #5b5147;
+  font-weight: 600;
+}
+
+.plan-stop-loc svg {
+  flex-shrink: 0;
+  opacity: 0.72;
+}
+
+.plan-stop-order {
+  font-size: 12.5px;
+  color: #7c7166;
+}
+
+.plan-leg-connector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0 5px 28px;
+}
+
+.plan-leg-line {
+  width: 2px;
+  height: 18px;
+  border-radius: 2px;
+  background: rgba(27, 23, 20, 0.16);
+  flex-shrink: 0;
+}
+
+.plan-leg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #5b5147;
+  background: rgba(27, 23, 20, 0.05);
+  padding: 3px 10px;
+  border-radius: 999px;
 }
 
 .plan-stop-num {

@@ -6,6 +6,7 @@ import {
   Copy,
   Fish,
   Flag,
+  Footprints,
   KeyRound,
   MapPin,
   Minus,
@@ -13,6 +14,7 @@ import {
   Plus,
   RefreshCw,
   Sparkles,
+  TrainFront,
   TrendingUp,
   Users,
   Utensils,
@@ -741,39 +743,89 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
 
               <div key={routeBump} className="plan-route-list">
                 {game === 'food' &&
-                  plannedFood?.stops.map((stop, idx) => (
-                    <div
-                      key={stop.id}
-                      className="plan-stop-row"
-                      style={{ animationDelay: `${idx * 35}ms` }}
-                    >
-                      <span className="plan-stop-num mono">{stop.number}</span>
-                      <div className="plan-stop-info">
-                        <strong>{stop.name}</strong>
-                        <span>
-                          {stop.neighborhood} · {stop.order}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                  plannedFood?.stops.map((stop, idx) => {
+                    const isLast = idx === plannedFood.stops.length - 1;
+                    const leg = stop.transitToNext?.[0];
+                    const walkLabel = leg
+                      ? leg.line
+                        ? `${leg.line} · ${leg.text}`
+                        : leg.text
+                      : `${4 + ((idx * 3) % 7)} min walk · 0.${2 + (idx % 4)} mi`;
+                    return (
+                      <React.Fragment key={stop.id}>
+                        <div
+                          className="plan-stop-row"
+                          style={{ animationDelay: `${idx * 35}ms` }}
+                        >
+                          <span className="plan-stop-num mono">{stop.number}</span>
+                          <div className="plan-stop-info">
+                            <strong>{stop.name}</strong>
+                            <span className="plan-stop-loc">
+                              <MapPin size={12} />
+                              <span>
+                                {stop.address
+                                  ? `${stop.address} · ${stop.neighborhood}`
+                                  : stop.neighborhood}
+                              </span>
+                            </span>
+                            <span className="plan-stop-order">{stop.order}</span>
+                          </div>
+                        </div>
+                        {!isLast && (
+                          <div className="plan-leg-connector mono">
+                            <span className="plan-leg-line" aria-hidden="true" />
+                            <span className="plan-leg-pill">
+                              {leg?.mode === 'transit' ? (
+                                <TrainFront size={12} />
+                              ) : (
+                                <Footprints size={12} />
+                              )}
+                              <span>{walkLabel}</span>
+                            </span>
+                          </div>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
 
                 {game === 'golf' &&
-                  plannedGolf?.holes.map((hole, idx) => (
-                    <div
-                      key={hole.id}
-                      className="plan-stop-row"
-                      style={{ animationDelay: `${idx * 35}ms` }}
-                    >
-                      <span className="plan-stop-num mono">{hole.number}</span>
-                      <div className="plan-stop-info">
-                        <strong>{hole.barName}</strong>
-                        <span>
-                          {hole.neighborhood} · {hole.drink}
-                        </span>
-                      </div>
-                      <span className="plan-par-pill mono">Par {hole.par}</span>
-                    </div>
-                  ))}
+                  plannedGolf?.holes.map((hole, idx) => {
+                    const isLast = idx === plannedGolf.holes.length - 1;
+                    const mins = 3 + ((idx * 2) % 6);
+                    const miles = (mins * 0.05).toFixed(2);
+                    return (
+                      <React.Fragment key={hole.id}>
+                        <div
+                          className="plan-stop-row"
+                          style={{ animationDelay: `${idx * 35}ms` }}
+                        >
+                          <span className="plan-stop-num mono">{hole.number}</span>
+                          <div className="plan-stop-info">
+                            <strong>{hole.barName}</strong>
+                            <span className="plan-stop-loc">
+                              <MapPin size={12} />
+                              <span>
+                                {hole.neighborhood}, {plannedGolf.city}
+                              </span>
+                            </span>
+                            <span className="plan-stop-order">{hole.drink}</span>
+                          </div>
+                          <span className="plan-par-pill mono">Par {hole.par}</span>
+                        </div>
+                        {!isLast && (
+                          <div className="plan-leg-connector mono">
+                            <span className="plan-leg-line" aria-hidden="true" />
+                            <span className="plan-leg-pill">
+                              <Footprints size={12} />
+                              <span>
+                                {mins} min walk · {miles} mi
+                              </span>
+                            </span>
+                          </div>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
               </div>
             </div>
 
