@@ -1334,16 +1334,23 @@ body.theme-sushi {
 }
 
 .ios-dock {
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
   max-width: calc(var(--mobile-max) - 24px) !important;
   width: calc(100% - 24px) !important;
-  padding: 6px !important;
+  padding: 5px !important;
   gap: 2px !important;
+  box-sizing: border-box !important;
 }
 
 .ios-dock .dock-btn {
-  padding: 8px 6px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  justify-content: center !important;
+  padding: 8px 4px !important;
   font-size: 11px !important;
   gap: 4px !important;
+  white-space: nowrap !important;
 }
 
 .toast {
