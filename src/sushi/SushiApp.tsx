@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import type { SushiSession, SushiUnit } from './types';
 import { makeSushiPlayer } from './types';
-import { DevinBadge } from '../components/DevinBadge';
 
 interface SushiAppProps {
   session: SushiSession;
@@ -192,7 +191,6 @@ export const SushiApp: React.FC<SushiAppProps> = ({
           </div>
 
           <div className="nav-actions">
-            <DevinBadge variant="warm" />
             <button
               type="button"
               className="btn small sushi-btn"

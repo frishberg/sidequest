@@ -32,7 +32,6 @@ import { formatWager, makePlayer, PROPOSAL_IDEAS } from './seedData';
 import { ProbChart } from './ProbChart';
 import { TradeDrawer } from './TradeDrawer';
 import { MarketDetailView } from './MarketDetailView';
-import { DevinBadge } from '../components/DevinBadge';
 
 interface PalshiAppProps {
   night: PalshiNight;
@@ -409,9 +408,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
             </div>
           </div>
 
-          <div className="nav-actions">
-            <DevinBadge variant="kalshi" />
-          </div>
+          <div className="nav-actions" />
         </div>
       </header>
 

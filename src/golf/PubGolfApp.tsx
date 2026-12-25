@@ -24,7 +24,6 @@ import {
   pickRandom,
   scoreTerm,
 } from './seedData';
-import { DevinBadge } from '../components/DevinBadge';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
 
 interface PubGolfAppProps {
@@ -196,9 +195,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
             </div>
           </div>
 
-          <div className="nav-actions">
-            <DevinBadge variant="warm" />
-          </div>
+          <div className="nav-actions" />
         </div>
       </header>
 

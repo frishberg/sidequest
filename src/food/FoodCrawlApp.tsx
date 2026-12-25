@@ -9,7 +9,6 @@ import {
   Trophy,
 } from 'lucide-react';
 import type { FoodCrawl, StopRating } from './types';
-import { DevinBadge } from '../components/DevinBadge';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
 import { tweakFoodCrawl } from './planner';
 import { PlannerModal } from './PlannerModal';
@@ -130,7 +129,6 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                 {crawl.city.toUpperCase()} · {stats.visitedStops} OF {crawl.stops.length} STOPS RATED
               </span>
             </div>
-            <DevinBadge variant="warm" />
           </div>
 
           <h1 className="food-hero-title">

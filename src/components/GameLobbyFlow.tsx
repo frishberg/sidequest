@@ -28,7 +28,6 @@ import { planAiPubGolf, tweakGolfCourse } from '../golf/seedData';
 import type { WagerModeId } from '../palshi/types';
 import { WAGER_MODES } from '../palshi/types';
 import type { SushiUnit } from '../sushi/types';
-import { DevinBadge } from './DevinBadge';
 import { RouteTweakerBar } from './RouteTweakerBar';
 import { findRoom, saveRoom } from '../utils/roomStore';
 
@@ -380,7 +379,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               <span>Resume Active</span>
               <ArrowRight size={13} />
             </button>
-            <DevinBadge variant="warm" />
           </div>
         </div>
       </header>

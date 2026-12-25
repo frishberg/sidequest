@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import type { GemBarStop, GemCrawl, GemRating } from './types';
 import { planAiGemCrawl, tweakGemCrawl } from './planner';
-import { DevinBadge } from '../components/DevinBadge';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
 
 interface GemsCrawlAppProps {
@@ -126,7 +125,6 @@ export const GemsCrawlApp: React.FC<GemsCrawlAppProps> = ({
           </div>
 
           <div className="nav-actions">
-            <DevinBadge variant="neon" />
             <button
               type="button"
               className="btn small gems-btn"
