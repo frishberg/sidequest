@@ -6,7 +6,6 @@ import {
   Utensils,
   Lock,
   Unlock,
-  Compass,
   Flag,
   Fish,
   KeyRound,
@@ -99,7 +98,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <div className="wrap home-nav">
           <div className="sq-brand">
             <span className="sq-logo-mark" aria-hidden="true">
-              <Compass size={18} strokeWidth={2.5} />
+              <svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+                <path
+                  d="M22 50V14"
+                  stroke="#FFFFFF"
+                  strokeOpacity="0.4"
+                  strokeWidth="6.5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M22 50V44C22 33 30 28 42 24"
+                  stroke="#FFFFFF"
+                  strokeWidth="6.5"
+                  strokeLinecap="round"
+                />
+                <circle cx="45" cy="22" r="5.5" fill="#FFFFFF" />
+              </svg>
             </span>
             <span className="sq-brand-name">Sidequest</span>
           </div>

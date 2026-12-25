@@ -1552,10 +1552,10 @@ body.theme-sushi {
   width: 32px !important;
   height: 32px !important;
   border-radius: 10px !important;
-  background: #ff385c !important;
+  background: linear-gradient(145deg, #2563eb 0%, #4f46e5 100%) !important;
   color: #ffffff !important;
   border: none !important;
-  box-shadow: 0 3px 10px rgba(255, 56, 92, 0.28) !important;
+  box-shadow: 0 3px 10px rgba(59, 72, 246, 0.3) !important;
   display: grid;
   place-items: center;
 }
