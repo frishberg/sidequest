@@ -709,21 +709,42 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             </>
             )}
           </section>
-        ) : step === 'plan' ? (
+        ) : step === 'plan' ? (() => {
+          const resolveBorough = (neighborhoods: string[], fallbackCity: string) => {
+            const joined = neighborhoods.join(' ').toLowerCase();
+            if (/williamsburg|bushwick|greenpoint|brooklyn|park slope|dumbo|cobble|carroll|bed-stuy|fort greene|red hook|crown heights|boerum/.test(joined)) return 'Brooklyn';
+            if (/astoria|flushing|long island city|lic|jackson heights|sunnyside|queens/.test(joined)) return 'Queens';
+            if (/bronx|arthur ave|mott haven/.test(joined)) return 'The Bronx';
+            if (/staten/.test(joined)) return 'Staten Island';
+            if (/village|soho|noho|les|lower east|east village|chelsea|midtown|tribeca|chinatown|nolita|upper east|upper west|harlem|flatiron|gramercy|hell|meatpacking|fidi|bowery|murray hill|manhattan/.test(joined)) return 'Manhattan';
+            return fallbackCity || 'Manhattan';
+          };
+          const planBorough =
+            game === 'food'
+              ? resolveBorough(
+                  (plannedFood?.stops || []).map((s) => s.neighborhood),
+                  plannedFood?.city || city
+                )
+              : resolveBorough(
+                  (plannedGolf?.holes || []).map((h) => h.neighborhood),
+                  plannedGolf?.city || 'NYC'
+                );
+          const planCount =
+            game === 'food'
+              ? `${plannedFood?.stops.length || 0} stops`
+              : `${plannedGolf?.holes.length || 0} holes`;
+
+          return (
           <section key="step-plan" className="lobby-stage tab-panel-enter">
             <div className="lobby-head">
-              <span className="lobby-eyebrow mono">STEP 2 · AI ROUTE PLANNER</span>
+              <span className="lobby-eyebrow mono">{planBorough.toUpperCase()} · {planCount.toUpperCase()}</span>
               <h1>{game === 'food' ? plannedFood?.title || 'Your Two Bites Route' : plannedGolf?.title || 'Your Pub Golf Route'}</h1>
             </div>
 
             <RouteTweakerBar
               accent={game === 'golf' ? 'golf' : 'warm'}
               defaultOpen
-              placeholder={
-                game === 'food'
-                  ? 'Chat with AI: "swap stop 2", "closer walk", "add another stop"...'
-                  : 'Chat with AI: "swap hole 3", "more dives", "add another hole"...'
-              }
+              placeholder="Ask AI to tweak route..."
               suggestions={
                 game === 'food'
                   ? ['Swap stop 2', 'Closer walk', 'Add a stop']
@@ -735,12 +756,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             <div className="lobby-card">
               <div className="lobby-roster-head">
                 <div className="lobby-roster-title">
-                  <MapPin size={17} />
-                  <strong>
-                    {game === 'food'
-                      ? `${plannedFood?.stops.length || 0} Planned Stops`
-                      : `${plannedGolf?.holes.length || 0} Planned Holes`}
-                  </strong>
+                  <MapPin size={16} />
+                  <strong>{planBorough} Route</strong>
                 </div>
                 <button
                   type="button"
@@ -758,7 +775,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                   title="Generate a fresh route"
                 >
                   <RefreshCw size={13} />
-                  <span>{confirmReplan ? 'Confirm Re-plan?' : 'Re-plan'}</span>
+                  <span>{confirmReplan ? 'Confirm?' : 'Re-plan'}</span>
                 </button>
               </div>
 
@@ -784,14 +801,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                           <span className="plan-stop-num mono">{stop.number}</span>
                           <div className="plan-stop-info">
                             <strong>{stop.name}</strong>
-                            <span className="plan-stop-loc">
-                              <MapPin size={12} />
-                              <span>
-                                {stop.address
-                                  ? `${stop.address} · ${stop.neighborhood}`
-                                  : stop.neighborhood}
-                              </span>
-                            </span>
                             <span className="plan-stop-order">{stop.order}</span>
                           </div>
                         </div>
@@ -813,12 +822,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                           <span className="plan-stop-num mono">{hole.number}</span>
                           <div className="plan-stop-info">
                             <strong>{hole.barName}</strong>
-                            <span className="plan-stop-loc">
-                              <MapPin size={12} />
-                              <span>
-                                {hole.neighborhood}, {plannedGolf.city}
-                              </span>
-                            </span>
                             <span className="plan-stop-order">{hole.drink}</span>
                           </div>
                           <span className="plan-par-pill mono">Par {hole.par}</span>
@@ -849,7 +852,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               <ArrowRight size={18} />
             </button>
           </section>
-        ) : (
+          );
+        })() : (
           /* STEP 2: JACKBOX-STYLE ROOM CODE LOBBY */
           <section key="step-lobby" className="lobby-stage tab-panel-enter">
             <div className="room-code-hero">
