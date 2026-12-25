@@ -335,8 +335,10 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     onStartGame(cfg);
   };
 
+  const isStandaloneJoin = initialMode === 'join' && step === 'setup';
+
   return (
-    <div className={`lobby-shell ${meta.accentClass} fade-in`}>
+    <div className={`lobby-shell ${isStandaloneJoin ? 'lobby-theme-join' : meta.accentClass} fade-in`}>
       <header className="lobby-topbar">
         <div className="lobby-nav-grid">
           <button
@@ -365,8 +367,23 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
           </button>
 
           <div className="lobby-brand-center">
-            <span className="lobby-mark">{meta.icon}</span>
-            <span>{meta.name}</span>
+            {isStandaloneJoin ? (
+              <>
+                <span className="sq-logo-mark" style={{ width: 24, height: 24, borderRadius: 7 }} aria-hidden="true">
+                  <svg viewBox="0 0 64 64" width="15" height="15" fill="none">
+                    <path d="M20 52V13" stroke="currentColor" strokeOpacity="0.34" strokeWidth="6" strokeLinecap="round" />
+                    <path d="M20 52C20 33 44 34 44 17" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+                    <circle cx="44" cy="14" r="5" fill="currentColor" />
+                  </svg>
+                </span>
+                <span>Join Room</span>
+              </>
+            ) : (
+              <>
+                <span className="lobby-mark">{meta.icon}</span>
+                <span>{meta.name}</span>
+              </>
+            )}
           </div>
 
           <span className="lobby-topbar-spacer" aria-hidden="true" />
@@ -377,11 +394,17 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         {step === 'setup' ? (
           <section key={`step-${entryMode}`} className="lobby-stage tab-panel-enter">
             <div className="lobby-head">
-              <span className="lobby-eyebrow mono">{meta.eyebrow}</span>
-              <h1>{entryMode === 'host' ? `Set up ${meta.name}` : `Join ${meta.name}`}</h1>
+              <span className="lobby-eyebrow mono">{isStandaloneJoin ? 'SIDEQUEST · ROOM CODE' : meta.eyebrow}</span>
+              <h1>
+                {isStandaloneJoin
+                  ? 'Join a Game'
+                  : entryMode === 'host'
+                  ? `Set up ${meta.name}`
+                  : `Join ${meta.name}`}
+              </h1>
             </div>
 
-            {/* Host vs Join Toggle */}
+            {!isStandaloneJoin && (
             <div className="lobby-mode-toggle" role="tablist" aria-label="Host or Join">
               <button
                 type="button"
@@ -404,6 +427,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 <span>Join Code</span>
               </button>
             </div>
+            )}
 
             {entryMode === 'join' ? (
               <form onSubmit={handleJoinByCode} className="lobby-stage">
