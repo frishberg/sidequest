@@ -22,6 +22,9 @@ import { createDemoGemCrawl } from './gems/planner';
 import { SushiApp } from './sushi/SushiApp';
 import type { SushiSession } from './sushi/types';
 import { createSeedSushiSession, makeSushiPlayer } from './sushi/types';
+import { OnboardingChat } from './components/OnboardingChat';
+import { AccountSheet } from './components/AccountSheet';
+import { clearUser, loadUser, type SidequestUser } from './services/userIdentity';
 
 type AppTab = 'home' | 'food' | 'palshi' | 'golf' | 'gems' | 'sushi';
 
@@ -97,6 +100,9 @@ function loadSushi(): SushiSession {
 }
 
 export function App() {
+  const [user, setUser] = useState<SidequestUser | null>(() => loadUser());
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => !loadUser());
+  const [accountSheetOpen, setAccountSheetOpen] = useState(false);
   const [tab, setTab] = useState<AppTab>('home');
   const [lobbyGame, setLobbyGame] = useState<LobbyGameId | null>(null);
   const [lobbyInitialMode, setLobbyInitialMode] = useState<'host' | 'join'>('host');
@@ -493,7 +499,7 @@ export function App() {
         ) || null
       : null;
 
-  const isHomeScreen = !lobbyGame && tab === 'home';
+  const isHomeScreen = !showOnboarding && !lobbyGame && tab === 'home';
   const [homeDockFocus, setHomeDockFocus] = useState<'home' | 'history'>('home');
   const [navDir, setNavDir] = useState<'push' | 'pop' | 'none'>('none');
   const backToHomeViewRef = useRef<'home' | 'history'>('home');
@@ -598,6 +604,19 @@ export function App() {
           </div>
           <div className="iphone-scroll">
     <div className="app-root">
+      {showOnboarding ? (
+        <OnboardingChat
+          onComplete={(nextUser) => {
+            setUser(nextUser);
+            setShowOnboarding(false);
+            showToast(`Welcome, ${nextUser.firstName}!`);
+          }}
+          onSkipGuest={() => {
+            setShowOnboarding(false);
+          }}
+        />
+      ) : (
+      <>
       <div
         key={lobbyGame ? `lobby-${lobbyGame}-${lobbyInitialMode}` : `tab-${tab}`}
         className={`screen-transition ${navDir === 'push' ? 'dir-push' : navDir === 'pop' ? 'dir-pop' : ''}`}
@@ -606,6 +625,7 @@ export function App() {
         <GameLobbyFlow
           game={lobbyGame}
           initialMode={lobbyInitialMode}
+          currentUserName={user?.firstName}
           onSwitchGame={(nextGame) => setLobbyGame(nextGame)}
           onBackHome={handleBackToRoot}
           onResumeActive={() => {
@@ -627,6 +647,8 @@ export function App() {
       {!lobbyGame && tab === 'home' && (
         <HomeScreen
           view={homeDockFocus}
+          user={user}
+          onOpenAccount={() => setAccountSheetOpen(true)}
           onSelectHome={() => setHomeDockFocus('home')}
           onOpenFood={() => {
             setNavDir('push');
@@ -830,6 +852,25 @@ export function App() {
         >
           {toast}
         </div>
+      )}
+      {accountSheetOpen && (
+        <AccountSheet
+          user={user}
+          onClose={() => setAccountSheetOpen(false)}
+          onReplayOnboarding={() => {
+            setAccountSheetOpen(false);
+            setShowOnboarding(true);
+          }}
+          onSignOut={() => {
+            clearUser();
+            setUser(null);
+            setAccountSheetOpen(false);
+            setShowOnboarding(true);
+            showToast('Signed out.');
+          }}
+        />
+      )}
+      </>
       )}
     </div>
           </div>

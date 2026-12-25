@@ -30,6 +30,13 @@ import { WAGER_MODES } from '../palshi/types';
 import type { SushiUnit } from '../sushi/types';
 import { RouteTweakerBar } from './RouteTweakerBar';
 import { findRoom, saveRoom } from '../utils/roomStore';
+import {
+  aiResponseToFoodCrawl,
+  aiResponseToPubGolf,
+  generateRouteWithGemini,
+  hasLiveAiConfigured,
+  type AiRouteBackup,
+} from '../services/geminiPlanner';
 
 export type LobbyGameId = 'food' | 'palshi' | 'golf' | 'sushi';
 
@@ -59,6 +66,7 @@ export interface GameLaunchConfig {
 interface GameLobbyFlowProps {
   game: LobbyGameId;
   initialMode?: 'host' | 'join';
+  currentUserName?: string;
   onSwitchGame?: (game: LobbyGameId) => void;
   onBackHome: () => void;
   onResumeActive: () => void;
@@ -121,6 +129,7 @@ const GAME_META: Record<
 export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   game,
   initialMode = 'host',
+  currentUserName,
   onSwitchGame,
   onBackHome,
   onStartGame,
@@ -132,18 +141,26 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [entryMode, setEntryMode] = useState<'host' | 'join'>(initialMode);
   const [roomCode, setRoomCode] = useState<string>(() => generateRoomCode());
   const [joinCode, setJoinCode] = useState('');
-  const [joinName, setJoinName] = useState('');
+  const [joinName, setJoinName] = useState(currentUserName || '');
   const [joinedAs, setJoinedAs] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   // Saved AI-planned routes (for Food Crawl & Pub Golf)
   const [plannedFood, setPlannedFood] = useState<FoodCrawl | null>(null);
   const [plannedGolf, setPlannedGolf] = useState<PubGolfCourse | null>(null);
+  const [aiBackups, setAiBackups] = useState<AiRouteBackup[]>([]);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiSourceTag, setAiSourceTag] = useState<'gemini' | 'proxy' | 'cache' | 'curated'>('curated');
   const [routeBump, setRouteBump] = useState(0);
   const [confirmReplan, setConfirmReplan] = useState(false);
 
   // Shared Lobby Roster
-  const [players, setPlayers] = useState<string[]>(['Aron', 'Josh', 'Ken', 'Brandon', 'Maya']);
+  const [players, setPlayers] = useState<string[]>(() => {
+    const base = ['Aron', 'Josh', 'Ken', 'Brandon', 'Maya'];
+    if (!currentUserName) return base;
+    const rest = base.filter((p) => p.toLowerCase() !== currentUserName.toLowerCase());
+    return [currentUserName, ...rest.slice(0, 4)];
+  });
   const [newPlayer, setNewPlayer] = useState('');
 
   // Food Crawl Setup
@@ -256,27 +273,62 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     onToast(`Joined room ${code} as ${name}!`);
   };
 
-  const buildFreshPlan = () => {
-    if (game === 'food') {
-      const draft = generateAiFoodCrawl({
-        cuisine: cuisine.trim() || 'Pizza',
-        city: city.trim() || 'NYC',
-        stopCount,
-        crewNames: players,
-      });
-      setPlannedFood(draft);
-      setRouteBump((n) => n + 1);
+  const buildFreshPlan = async (bypassCache = false) => {
+    const runFallback = () => {
+      setAiBackups([]);
+      setAiSourceTag('curated');
+      if (game === 'food') {
+        const draft = generateAiFoodCrawl({
+          cuisine: cuisine.trim() || 'Pizza',
+          city: city.trim() || 'NYC',
+          stopCount,
+          crewNames: players,
+        });
+        setPlannedFood(draft);
+        setRouteBump((n) => n + 1);
+      } else if (game === 'golf') {
+        const draft = planAiPubGolf({
+          area: golfArea.trim() || 'West Village to LES',
+          holeCount,
+          playerNames: players,
+          activityMode,
+        });
+        setPlannedGolf(draft);
+        setRouteBump((n) => n + 1);
+      }
+    };
+
+    if (!hasLiveAiConfigured() || (game !== 'food' && game !== 'golf')) {
+      runFallback();
       return;
     }
-    if (game === 'golf') {
-      const draft = planAiPubGolf({
-        area: golfArea.trim() || 'West Village to LES',
-        holeCount,
-        playerNames: players,
-        activityMode,
+
+    setAiLoading(true);
+    try {
+      const res = await generateRouteWithGemini({
+        game,
+        category: game === 'food' ? cuisine.trim() || 'Pizza' : 'Bars & Pubs',
+        area: game === 'food' ? city.trim() || 'NYC' : golfArea.trim() || 'West Village to LES',
+        count: game === 'food' ? stopCount : holeCount,
+        bypassCache,
       });
-      setPlannedGolf(draft);
+      if (!res || !res.stops?.length) {
+        runFallback();
+        return;
+      }
+      setAiBackups(res.backups || []);
+      setAiSourceTag(res.source);
+      if (game === 'food') {
+        setPlannedFood(aiResponseToFoodCrawl(res, cuisine.trim() || 'Pizza', city.trim() || 'NYC', players));
+      } else {
+        setPlannedGolf(aiResponseToPubGolf(res, golfArea.trim() || 'West Village to LES', players));
+      }
       setRouteBump((n) => n + 1);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Using curated route fallback.');
+      runFallback();
+    } finally {
+      setAiLoading(false);
     }
   };
 
@@ -305,8 +357,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       return;
     }
     if (hasRoutePlanner) {
-      buildFreshPlan();
       setStep('plan');
+      void buildFreshPlan(false);
     } else {
       saveRoom(buildCurrentConfig());
       setStep('lobby');
@@ -314,6 +366,32 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   };
 
   const handleTweakPlannedRoute = (prompt: string): string => {
+    // Instant $0 backup swap when user asks to swap a numbered stop/hole
+    const swapMatch = prompt.toLowerCase().match(/swap\s+(?:stop|hole)?\s*(\d+)/);
+    if (swapMatch && aiBackups.length > 0) {
+      const idx = Number(swapMatch[1]) - 1;
+      const [nextBackup, ...restBackups] = aiBackups;
+      if (game === 'food' && plannedFood && idx >= 0 && idx < plannedFood.stops.length) {
+        const prevName = plannedFood.stops[idx].name;
+        const nextStops = plannedFood.stops.map((s, i) =>
+          i === idx ? { ...s, name: nextBackup.name, neighborhood: nextBackup.neighborhood, order: nextBackup.order } : s
+        );
+        setPlannedFood({ ...plannedFood, stops: nextStops });
+        setAiBackups(restBackups);
+        setRouteBump((n) => n + 1);
+        return `Swapped ${prevName} for ${nextBackup.name} (instant backup).`;
+      }
+      if (game === 'golf' && plannedGolf && idx >= 0 && idx < plannedGolf.holes.length) {
+        const prevName = plannedGolf.holes[idx].barName;
+        const nextHoles = plannedGolf.holes.map((h, i) =>
+          i === idx ? { ...h, barName: nextBackup.name, neighborhood: nextBackup.neighborhood, drink: nextBackup.order } : h
+        );
+        setPlannedGolf({ ...plannedGolf, holes: nextHoles });
+        setAiBackups(restBackups);
+        setRouteBump((n) => n + 1);
+        return `Swapped ${prevName} for ${nextBackup.name} (instant backup).`;
+      }
+    }
     if (game === 'food' && plannedFood) {
       const { updated, reply } = tweakFoodCrawl(plannedFood, prompt);
       setPlannedFood(updated);
@@ -758,6 +836,11 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 <div className="lobby-roster-title">
                   <MapPin size={16} />
                   <strong>{planBorough} Route</strong>
+                  {aiSourceTag !== 'curated' && (
+                    <span className="ai-route-badge mono">
+                      {aiSourceTag === 'cache' ? 'CACHED' : 'HELIUM'}
+                    </span>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -770,12 +853,13 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                       return;
                     }
                     setConfirmReplan(false);
-                    buildFreshPlan();
+                    void buildFreshPlan(true);
                   }}
+                  disabled={aiLoading}
                   title="Generate a fresh route"
                 >
-                  <RefreshCw size={13} />
-                  <span>{confirmReplan ? 'Confirm?' : 'Re-plan'}</span>
+                  <RefreshCw size={13} className={aiLoading ? 'spin' : ''} />
+                  <span>{aiLoading ? 'Planning...' : confirmReplan ? 'Confirm?' : 'Re-plan'}</span>
                 </button>
               </div>
 

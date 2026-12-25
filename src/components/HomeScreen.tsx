@@ -21,9 +21,13 @@ import type { PalshiNight } from '../palshi/types';
 import type { PubGolfCourse } from '../golf/types';
 import type { GemCrawl } from '../gems/types';
 import type { SushiSession } from '../sushi/types';
+import type { SidequestUser } from '../services/userIdentity';
+import { hasLiveAiConfigured } from '../services/geminiPlanner';
 
 interface HomeScreenProps {
   view: 'home' | 'history';
+  user?: SidequestUser | null;
+  onOpenAccount?: () => void;
   onSelectHome: () => void;
   onOpenFood: () => void;
   onOpenPalshi: () => void;
@@ -47,6 +51,8 @@ interface HomeScreenProps {
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   view,
+  user,
+  onOpenAccount,
   onSelectHome,
   onOpenFood,
   onOpenPalshi,
@@ -116,6 +122,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <KeyRound size={12} strokeWidth={2.4} />
               <span>Join</span>
             </button>
+            {onOpenAccount && (
+              <button
+                type="button"
+                className="home-account-pill"
+                onClick={onOpenAccount}
+                aria-label="Account and Gemini API settings"
+                data-testid="open-account-sheet"
+              >
+                <span className="home-account-initial">
+                  {(user?.firstName || 'G').slice(0, 1).toUpperCase()}
+                </span>
+                {hasLiveAiConfigured() && <span className="home-ai-dot" aria-hidden="true" />}
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -127,6 +147,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {view === 'home' ? (
           <>
             <section className="home-hero">
+              {user && <span className="home-greeting-tag">hey, {user.firstName}</span>}
               <h1 className="home-title">What&apos;s the move tonight?</h1>
               <p className="home-lede">Pick a game and send the room code.</p>
             </section>
