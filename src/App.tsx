@@ -116,6 +116,8 @@ export function App() {
         dateLabel: 'Tonight',
         summaryStat: `${loadCrawls()[0].stops.length} stops`,
         immortalized: false,
+        isHost: true,
+        hostName: 'Aron',
       },
       {
         id: loadPalshi().id,
@@ -125,6 +127,8 @@ export function App() {
         dateLabel: 'Tonight',
         summaryStat: `${loadPalshi().markets.length} markets`,
         immortalized: false,
+        isHost: true,
+        hostName: 'Aron',
       },
       {
         id: loadGolf().id,
@@ -134,6 +138,8 @@ export function App() {
         dateLabel: 'Tonight',
         summaryStat: `${loadGolf().holes.length} holes`,
         immortalized: false,
+        isHost: false,
+        hostName: 'Josh',
       },
       {
         id: loadSushi().id,
@@ -143,6 +149,8 @@ export function App() {
         dateLabel: 'Tonight',
         summaryStat: `$${loadSushi().pricePerPerson} AYCE`,
         immortalized: false,
+        isHost: true,
+        hostName: 'Aron',
       },
     ])
   );
@@ -225,19 +233,56 @@ export function App() {
     setHistory((prev) =>
       prev.map((h) => {
         if (h.id !== entryId) return h;
+        if (h.isHost === false) {
+          showToast(`Only ${h.hostName || 'the host'} can immortalize this game.`);
+          return h;
+        }
         const nextVal = !h.immortalized;
         showToast(
           nextVal
-            ? `Immortalized "${h.title}" — all values locked.`
-            : `Unimmortalized "${h.title}" — editable again.`
+            ? `Immortalized "${h.title}" · all values locked.`
+            : `Unimmortalized "${h.title}" · editable again.`
         );
         return { ...h, immortalized: nextVal };
       })
     );
   };
 
+  const handleRenameHistory = (entryId: string, newTitle: string) => {
+    const clean = newTitle.trim();
+    if (!clean) return;
+    setHistory((prev) =>
+      prev.map((h) => (h.id === entryId && h.isHost !== false ? { ...h, title: clean } : h))
+    );
+    showToast(`Renamed to "${clean}"`);
+  };
+
+  const handleDeleteHistory = (entryId: string) => {
+    const target = history.find((h) => h.id === entryId);
+    if (!target) return;
+    setHistory((prev) => prev.filter((h) => h.id !== entryId));
+    showToast(
+      target.isHost === false
+        ? `Removed "${target.title}" from your history.`
+        : `Deleted "${target.title}".`
+    );
+  };
+
+  const handleShareHistory = (entry: HistoryEntry) => {
+    const text = `Sidequest · ${entry.title} (${entry.summaryStat})${entry.roomCode ? ` · Room ${entry.roomCode}` : ''}`;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    showToast(`Copied recap for "${entry.title}"`);
+  };
+
   const recordHistory = (entry: HistoryEntry) => {
-    setHistory((prev) => [entry, ...prev.filter((h) => h.id !== entry.id)]);
+    const enriched: HistoryEntry = {
+      isHost: true,
+      hostName: 'Aron',
+      ...entry,
+    };
+    setHistory((prev) => [enriched, ...prev.filter((h) => h.id !== enriched.id)]);
   };
 
   useEffect(() => {
@@ -596,6 +641,13 @@ export function App() {
             setTab(entry.game);
           }}
           onToggleImmortalize={handleToggleImmortalize}
+          onRenameHistory={handleRenameHistory}
+          onDeleteHistory={handleDeleteHistory}
+          onShareHistory={handleShareHistory}
+          onPlayAgainHistory={(entry) => {
+            setLobbyInitialMode('host');
+            setLobbyGame(entry.game);
+          }}
         />
       )}
 
@@ -606,14 +658,16 @@ export function App() {
               <Lock size={13} />
               <span>IMMORTALIZED · ALL VALUES LOCKED</span>
             </span>
-            <button
-              type="button"
-              className="btn small ghost"
-              onClick={() => handleToggleImmortalize(currentImmortalEntry.id)}
-            >
-              <Unlock size={13} />
-              <span>Unimmortalize</span>
-            </button>
+            {currentImmortalEntry.isHost !== false && (
+              <button
+                type="button"
+                className="btn small ghost"
+                onClick={() => handleToggleImmortalize(currentImmortalEntry.id)}
+              >
+                <Unlock size={13} />
+                <span>Unimmortalize</span>
+              </button>
+            )}
           </div>
         </div>
       )}

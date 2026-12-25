@@ -1,5 +1,24 @@
-import React, { useState } from 'react';
-import { ArrowRight, Sparkles, TrendingUp, Utensils, Lock, Unlock, Compass, Flag, Fish, KeyRound, History } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  Sparkles,
+  TrendingUp,
+  Utensils,
+  Lock,
+  Unlock,
+  Compass,
+  Flag,
+  Fish,
+  KeyRound,
+  History,
+  MoreHorizontal,
+  Share2,
+  RotateCcw,
+  Pencil,
+  Trash2,
+  Check,
+  X,
+} from 'lucide-react';
 import { DevinBadge } from './DevinBadge';
 import type { HistoryEntry } from '../utils/historyStore';
 import type { FoodCrawl } from '../food/types';
@@ -25,6 +44,10 @@ interface HomeScreenProps {
   history: HistoryEntry[];
   onOpenHistoryGame: (entry: HistoryEntry) => void;
   onToggleImmortalize: (entryId: string) => void;
+  onRenameHistory: (entryId: string, newTitle: string) => void;
+  onDeleteHistory: (entryId: string) => void;
+  onShareHistory: (entry: HistoryEntry) => void;
+  onPlayAgainHistory: (entry: HistoryEntry) => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
@@ -40,8 +63,29 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   history,
   onOpenHistoryGame,
   onToggleImmortalize,
+  onRenameHistory,
+  onDeleteHistory,
+  onShareHistory,
+  onPlayAgainHistory,
 }) => {
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [armedUnlockId, setArmedUnlockId] = useState<string | null>(null);
+  const [armedDeleteId, setArmedDeleteId] = useState<string | null>(null);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
+
+  useEffect(() => {
+    if (!openMenuId) return;
+    const onDocClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('.history-menu-wrap')) return;
+      setOpenMenuId(null);
+      setArmedUnlockId(null);
+      setArmedDeleteId(null);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [openMenuId]);
   const ratedStops = activeCrawl.stops.filter((s) => Object.keys(s.ratings).length > 0).length;
   const openMarkets = palshiNight.markets.filter((m) => !m.resolvedOutcome).length;
   const wagerMeta = WAGER_MODES[palshiNight.wagerMode];
@@ -255,19 +299,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </button>
         </section>
 
-        {/* Game History with Host Immortalize / Unimmortalize */}
+        {/* Game History with three-dot overflow menu */}
         <section id="game-history" className="history-section" aria-label="Game History">
           <div className="history-head">
             <div className="history-title-wrap">
               <History size={16} />
               <strong>Game History</strong>
             </div>
-            <span className="history-sub mono">Immortalize locks all values</span>
+            <span className="history-sub mono">{history.length} recent</span>
           </div>
 
           <div className="history-list">
-            {history.map((entry) => {
-              const isArmed = armedUnlockId === entry.id;
+            {history.map((entry, idx) => {
+              const isHost = entry.isHost !== false;
+              const isMenuOpen = openMenuId === entry.id;
+              const isArmedUnlock = armedUnlockId === entry.id;
+              const isArmedDelete = armedDeleteId === entry.id;
+              const isRenaming = renamingId === entry.id;
+              const openUpward = idx >= history.length - 1 && history.length > 1;
               const GameIcon =
                 entry.game === 'food'
                   ? Utensils
@@ -279,63 +328,188 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               return (
                 <div
                   key={entry.id}
-                  className={`history-row ${entry.immortalized ? 'is-immortalized' : ''}`}
+                  className={`history-row ${entry.immortalized ? 'is-immortalized' : ''} ${
+                    isMenuOpen ? 'is-menu-open' : ''
+                  }`}
                 >
-                  <button
-                    type="button"
-                    className="history-main-btn"
-                    onClick={() => onOpenHistoryGame(entry)}
-                  >
-                    <span className={`history-icon history-icon-${entry.game}`}>
-                      <GameIcon size={15} strokeWidth={2.5} />
-                    </span>
-                    <div className="history-info">
-                      <div className="history-name-line">
-                        <strong>{entry.title}</strong>
-                        {entry.immortalized && (
-                          <span className="immortal-pill mono">
-                            <Lock size={10} /> IMMORTALIZED
-                          </span>
-                        )}
-                      </div>
-                      <span className="history-meta mono">
-                        {entry.dateLabel}
-                        {entry.roomCode ? ` · ${entry.roomCode}` : ''} · {entry.summaryStat}
-                      </span>
-                    </div>
-                  </button>
-
-                  <div className="history-actions">
-                    <button
-                      type="button"
-                      className={`btn small ${
-                        entry.immortalized ? 'ghost' : 'ghost'
-                      } ${isArmed ? 'btn-confirm-armed' : ''}`}
-                      onClick={() => {
-                        if (entry.immortalized && !isArmed) {
-                          setArmedUnlockId(entry.id);
-                          window.setTimeout(() => {
-                            setArmedUnlockId((curr) => (curr === entry.id ? null : curr));
-                          }, 4000);
-                          return;
-                        }
-                        setArmedUnlockId(null);
-                        onToggleImmortalize(entry.id);
+                  {isRenaming ? (
+                    <form
+                      className="history-rename-form"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        onRenameHistory(entry.id, renameDraft);
+                        setRenamingId(null);
                       }}
                     >
-                      {entry.immortalized ? (
-                        <>
-                          <Unlock size={13} />
-                          <span>{isArmed ? 'Confirm Unlock?' : 'Unimmortalize'}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Lock size={13} />
-                          <span>Immortalize</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
+                      <input
+                        type="text"
+                        className="history-rename-input"
+                        value={renameDraft}
+                        onChange={(e) => setRenameDraft(e.target.value)}
+                        autoFocus
+                      />
+                      <button type="submit" className="history-rename-btn is-save" aria-label="Save name">
+                        <Check size={14} strokeWidth={2.5} />
+                      </button>
+                      <button
+                        type="button"
+                        className="history-rename-btn"
+                        aria-label="Cancel rename"
+                        onClick={() => setRenamingId(null)}
+                      >
+                        <X size={14} strokeWidth={2.5} />
+                      </button>
+                    </form>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="history-main-btn"
+                        onClick={() => onOpenHistoryGame(entry)}
+                      >
+                        <span className={`history-icon history-icon-${entry.game}`}>
+                          <GameIcon size={15} strokeWidth={2.5} />
+                        </span>
+                        <div className="history-info">
+                          <div className="history-name-line">
+                            <strong>{entry.title}</strong>
+                            {entry.immortalized && (
+                              <span className="immortal-pill mono">
+                                <Lock size={9} /> LOCKED
+                              </span>
+                            )}
+                          </div>
+                          <span className="history-meta mono">
+                            {entry.dateLabel} · {entry.summaryStat}
+                            {!isHost && entry.hostName ? ` · Host: ${entry.hostName}` : ''}
+                          </span>
+                        </div>
+                      </button>
+
+                      <div className="history-menu-wrap">
+                        <button
+                          type="button"
+                          className={`history-dots-btn ${isMenuOpen ? 'is-open' : ''}`}
+                          aria-label={`More options for ${entry.title}`}
+                          aria-expanded={isMenuOpen}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setArmedUnlockId(null);
+                            setArmedDeleteId(null);
+                            setOpenMenuId((curr) => (curr === entry.id ? null : entry.id));
+                          }}
+                        >
+                          <MoreHorizontal size={17} strokeWidth={2.2} />
+                        </button>
+
+                        {isMenuOpen && (
+                          <div
+                            className={`history-popover ${openUpward ? 'opens-up' : ''}`}
+                            role="menu"
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className="history-menu-item"
+                              onClick={() => {
+                                onShareHistory(entry);
+                                setOpenMenuId(null);
+                              }}
+                            >
+                              <Share2 size={14} />
+                              <span>Share Recap</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className="history-menu-item"
+                              onClick={() => {
+                                onPlayAgainHistory(entry);
+                                setOpenMenuId(null);
+                              }}
+                            >
+                              <RotateCcw size={14} />
+                              <span>Play Again</span>
+                            </button>
+
+                            {isHost && (
+                              <>
+                                <div className="history-menu-divider" />
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className="history-menu-item"
+                                  onClick={() => {
+                                    setRenameDraft(entry.title);
+                                    setRenamingId(entry.id);
+                                    setOpenMenuId(null);
+                                  }}
+                                >
+                                  <Pencil size={14} />
+                                  <span>Rename</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className={`history-menu-item ${isArmedUnlock ? 'is-armed' : ''}`}
+                                  onClick={() => {
+                                    if (entry.immortalized && !isArmedUnlock) {
+                                      setArmedUnlockId(entry.id);
+                                      return;
+                                    }
+                                    setArmedUnlockId(null);
+                                    onToggleImmortalize(entry.id);
+                                    setOpenMenuId(null);
+                                  }}
+                                >
+                                  {entry.immortalized ? (
+                                    <>
+                                      <Unlock size={14} />
+                                      <span>{isArmedUnlock ? 'Confirm Unlock?' : 'Unimmortalize'}</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Lock size={14} />
+                                      <span>Immortalize</span>
+                                    </>
+                                  )}
+                                </button>
+                              </>
+                            )}
+
+                            <div className="history-menu-divider" />
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className={`history-menu-item is-danger ${isArmedDelete ? 'is-armed-danger' : ''}`}
+                              onClick={() => {
+                                if (!isArmedDelete) {
+                                  setArmedDeleteId(entry.id);
+                                  return;
+                                }
+                                setArmedDeleteId(null);
+                                setOpenMenuId(null);
+                                onDeleteHistory(entry.id);
+                              }}
+                            >
+                              <Trash2 size={14} />
+                              <span>
+                                {isArmedDelete
+                                  ? isHost
+                                    ? 'Confirm Delete?'
+                                    : 'Confirm Remove?'
+                                  : isHost
+                                    ? 'Delete'
+                                    : 'Remove'}
+                              </span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
               );
             })}

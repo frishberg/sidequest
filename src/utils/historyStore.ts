@@ -1,6 +1,6 @@
 import type { LobbyGameId } from '../components/GameLobbyFlow';
 
-const HISTORY_KEY = 'sidequest_history_v1';
+const HISTORY_KEY = 'sidequest_history_v2';
 
 export interface HistoryEntry {
   id: string;
@@ -11,6 +11,8 @@ export interface HistoryEntry {
   roomCode?: string;
   summaryStat: string;
   immortalized: boolean;
+  isHost?: boolean;
+  hostName?: string;
 }
 
 export function loadHistory(seed: HistoryEntry[]): HistoryEntry[] {
