@@ -495,6 +495,7 @@ export function App() {
 
   const isHomeScreen = !lobbyGame && tab === 'home';
   const [homeDockFocus, setHomeDockFocus] = useState<'home' | 'history'>('home');
+  const [navDir, setNavDir] = useState<'push' | 'pop' | 'none'>('none');
   const backToHomeViewRef = useRef<'home' | 'history'>('home');
   const [dockPulse, setDockPulse] = useState<'idle' | 'compress' | 'expand'>('idle');
   const prevHomeRef = useRef<boolean>(isHomeScreen);
@@ -517,6 +518,7 @@ export function App() {
   const handleDockHome = () => {
     setHomeDockFocus('home');
     if (!isHomeScreen) {
+      setNavDir('pop');
       setLobbyGame(null);
       setLobbyInitialMode('host');
       setTab('home');
@@ -531,6 +533,7 @@ export function App() {
   const handleDockHistory = () => {
     setHomeDockFocus('history');
     if (!isHomeScreen) {
+      setNavDir('pop');
       setLobbyGame(null);
       setLobbyInitialMode('host');
       setTab('home');
@@ -543,12 +546,14 @@ export function App() {
   };
 
   const handleDockJoin = () => {
+    setNavDir('push');
     backToHomeViewRef.current = isHomeScreen ? homeDockFocus : 'home';
     setLobbyInitialMode('join');
     setLobbyGame('palshi');
   };
 
   const handleBackToRoot = () => {
+    setNavDir('pop');
     setLobbyGame(null);
     setLobbyInitialMode('host');
     setHomeDockFocus(backToHomeViewRef.current);
@@ -593,6 +598,10 @@ export function App() {
           </div>
           <div className="iphone-scroll">
     <div className="app-root">
+      <div
+        key={lobbyGame ? `lobby-${lobbyGame}-${lobbyInitialMode}` : `tab-${tab}`}
+        className={`screen-transition ${navDir === 'push' ? 'dir-push' : navDir === 'pop' ? 'dir-pop' : ''}`}
+      >
       {lobbyGame && (
         <GameLobbyFlow
           game={lobbyGame}
@@ -607,6 +616,7 @@ export function App() {
             setTab(target);
           }}
           onStartGame={(payload) => {
+            setNavDir('push');
             backToHomeViewRef.current = 'home';
             handleStartFromLobby(payload);
           }}
@@ -619,25 +629,30 @@ export function App() {
           view={homeDockFocus}
           onSelectHome={() => setHomeDockFocus('home')}
           onOpenFood={() => {
+            setNavDir('push');
             backToHomeViewRef.current = 'home';
             setLobbyInitialMode('host');
             setLobbyGame('food');
           }}
           onOpenPalshi={() => {
+            setNavDir('push');
             backToHomeViewRef.current = 'home';
             setLobbyInitialMode('host');
             setLobbyGame('palshi');
           }}
           onOpenGolf={() => {
+            setNavDir('push');
             backToHomeViewRef.current = 'home';
             setLobbyInitialMode('host');
             setLobbyGame('golf');
           }}
           onOpenGems={() => {
+            setNavDir('push');
             backToHomeViewRef.current = 'home';
             setTab('gems');
           }}
           onOpenSushi={() => {
+            setNavDir('push');
             backToHomeViewRef.current = 'home';
             setLobbyInitialMode('host');
             setLobbyGame('sushi');
@@ -650,6 +665,7 @@ export function App() {
           sushiSession={sushiSession}
           history={history}
           onOpenHistoryGame={(entry) => {
+            setNavDir('push');
             backToHomeViewRef.current = 'history';
             if (entry.game === 'food' && crawls.some((c) => c.id === entry.id)) {
               setActiveCrawlId(entry.id);
@@ -661,6 +677,7 @@ export function App() {
           onDeleteHistory={handleDeleteHistory}
           onShareHistory={handleShareHistory}
           onPlayAgainHistory={(entry) => {
+            setNavDir('push');
             backToHomeViewRef.current = 'history';
             setLobbyInitialMode('host');
             setLobbyGame(entry.game);
@@ -738,6 +755,7 @@ export function App() {
           onToast={showToast}
         />
       )}
+      </div>
 
       {/* Liquid Water-Droplet Morphing Dock:
           3-item glass pill on Home (Home · History · Join) -> compresses into a

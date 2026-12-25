@@ -120,7 +120,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </header>
 
-      <main className="wrap home-main">
+      <main
+        key={view}
+        className={`wrap home-main ${view === 'history' ? 'tab-glide-left' : 'tab-glide-right'}`}
+      >
         {view === 'home' ? (
           <>
             <section className="home-hero">
