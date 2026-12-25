@@ -9,12 +9,11 @@ import {
   TrainFront,
   Trophy,
   Plus,
-  RefreshCw,
 } from 'lucide-react';
 import type { FoodCrawl, StopRating } from './types';
 import { DevinBadge } from '../components/DevinBadge';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
-import { swapFoodStop, tweakFoodCrawl } from './planner';
+import { tweakFoodCrawl } from './planner';
 import { PlannerModal } from './PlannerModal';
 import { RateModal } from './RateModal';
 
@@ -362,19 +361,6 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                         </p>
                       </div>
                       <div className="stop-card-actions">
-                        <button
-                          type="button"
-                          className="btn small ghost meh-btn"
-                          title="Meh: swap this spot for another"
-                          onClick={() => {
-                            const res = swapFoodStop(crawl, stop.id);
-                            onUpdateCrawl(res.updated);
-                            onToast(`Swapped ${res.oldName} -> ${res.newName}`);
-                          }}
-                        >
-                          <RefreshCw size={13} />
-                          <span>Meh · Swap</span>
-                        </button>
                         <button
                           type="button"
                           className="btn small"

@@ -12,7 +12,6 @@ import {
   Edit3,
   Users,
   Sparkles,
-  RefreshCw,
 } from 'lucide-react';
 import { ACTIVITY_MODES } from './types';
 import type { ActivityMode, GolfHole, PubGolfCourse } from './types';
@@ -20,7 +19,6 @@ import {
   CONSTANT_RULES,
   PER_BAR_ACTIVITIES,
   planAiPubGolf,
-  swapGolfHole,
   tweakGolfCourse,
   formatToPar,
   pickRandom,
@@ -366,19 +364,6 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                     <span className="hole-hood">
                       <MapPin size={12} /> {hole.neighborhood}
                     </span>
-                    <button
-                      type="button"
-                      className="meh-mini-btn"
-                      title="Meh: swap this bar for another"
-                      onClick={() => {
-                        const res = swapGolfHole(course, hole.id);
-                        onUpdateCourse(res.updated);
-                        onToast(`Swapped ${res.oldName} -> ${res.newName}`);
-                      }}
-                    >
-                      <RefreshCw size={11} />
-                      <span>Meh</span>
-                    </button>
                   </div>
                 </div>
 

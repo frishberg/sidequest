@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   Sparkles,
   MapPin,
-  RefreshCw,
   Star,
   KeyRound,
   Palette,
@@ -14,7 +13,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import type { GemBarStop, GemCrawl, GemRating } from './types';
-import { planAiGemCrawl, swapGemStop, tweakGemCrawl } from './planner';
+import { planAiGemCrawl, tweakGemCrawl } from './planner';
 import { DevinBadge } from '../components/DevinBadge';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
 
@@ -242,19 +241,6 @@ export const GemsCrawlApp: React.FC<GemsCrawlAppProps> = ({
                         </p>
                       </div>
                       <div className="stop-card-actions">
-                        <button
-                          type="button"
-                          className="btn small ghost meh-btn"
-                          title="Meh: swap this bar for another gem"
-                          onClick={() => {
-                            const res = swapGemStop(crawl, stop.id);
-                            onUpdateCrawl(res.updated);
-                            onToast(`Swapped ${res.oldName} -> ${res.newName}`);
-                          }}
-                        >
-                          <RefreshCw size={13} />
-                          <span>Meh</span>
-                        </button>
                         <button
                           type="button"
                           className="btn small gems-btn"
