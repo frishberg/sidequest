@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Compass, Utensils, TrendingUp, Flag, Fish } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
+import { GameLobbyFlow } from './components/GameLobbyFlow';
+import type { GameLaunchConfig, LobbyGameId } from './components/GameLobbyFlow';
 import { FoodCrawlApp } from './food/FoodCrawlApp';
 import type { FoodCrawl, StopRating } from './food/types';
 import { INITIAL_CRAWLS } from './food/seedData';
+import { generateAiFoodCrawl } from './food/planner';
 import { PalshiApp } from './palshi/PalshiApp';
 import type { PalshiNight } from './palshi/types';
-import { createDemoNight } from './palshi/seedData';
+import { WAGER_MODES } from './palshi/types';
+import { createDemoNight, makePlayer } from './palshi/seedData';
 import { PubGolfApp } from './golf/PubGolfApp';
 import type { PubGolfCourse } from './golf/types';
-import { createDemoPubGolf } from './golf/seedData';
+import { createDemoPubGolf, planAiPubGolf } from './golf/seedData';
 import { GemsCrawlApp } from './gems/GemsCrawlApp';
 import type { GemCrawl } from './gems/types';
 import { createDemoGemCrawl } from './gems/planner';
 import { SushiApp } from './sushi/SushiApp';
 import type { SushiSession } from './sushi/types';
-import { createSeedSushiSession } from './sushi/types';
+import { createSeedSushiSession, makeSushiPlayer } from './sushi/types';
 
 type AppTab = 'home' | 'food' | 'palshi' | 'golf' | 'gems' | 'sushi';
 
@@ -92,6 +96,7 @@ function loadSushi(): SushiSession {
 
 export function App() {
   const [tab, setTab] = useState<AppTab>('home');
+  const [lobbyGame, setLobbyGame] = useState<LobbyGameId | null>(null);
   const [crawls, setCrawls] = useState<FoodCrawl[]>(loadCrawls);
   const [activeCrawlId, setActiveCrawlId] = useState<string>(() => loadCrawls()[0].id);
   const [palshiNight, setPalshiNight] = useState<PalshiNight>(loadPalshi);
@@ -183,17 +188,97 @@ export function App() {
     );
   };
 
+  const handleStartFromLobby = (cfg: GameLaunchConfig) => {
+    if (cfg.game === 'food') {
+      const created = generateAiFoodCrawl({
+        cuisine: cfg.cuisine || 'Pizza',
+        city: cfg.city || 'NYC',
+        stopCount: cfg.stopCount || 5,
+        crewNames: cfg.players,
+      });
+      handleCreateCrawl(created);
+      setLobbyGame(null);
+      setTab('food');
+      showToast(`Room ${cfg.roomCode} live · ${created.title}`);
+      return;
+    }
+
+    if (cfg.game === 'palshi') {
+      const mode = cfg.wagerMode || 'drinks';
+      const startBal = WAGER_MODES[mode].startingBankroll;
+      const demo = createDemoNight();
+      const players = cfg.players.map((name, i) => makePlayer(name, i, startBal));
+      setPalshiNight({
+        ...demo,
+        id: `night-${Date.now()}`,
+        title: cfg.nightTitle?.trim() || 'Palshi Night',
+        wagerMode: mode,
+        players: players.length >= 3 ? players : demo.players,
+      });
+      setLobbyGame(null);
+      setTab('palshi');
+      showToast(`Room ${cfg.roomCode} live · Palshi Floor Open`);
+      return;
+    }
+
+    if (cfg.game === 'golf') {
+      const created = planAiPubGolf({
+        area: cfg.golfArea || 'West Village to LES',
+        holeCount: cfg.holeCount || 9,
+        playerNames: cfg.players,
+        activityMode: cfg.activityMode || 'constant_random',
+      });
+      setGolfCourse(created);
+      setLobbyGame(null);
+      setTab('golf');
+      showToast(`Room ${cfg.roomCode} live · ${created.title}`);
+      return;
+    }
+
+    if (cfg.game === 'sushi') {
+      const players = cfg.players.map((name, i) => makeSushiPlayer(name, i, 0));
+      setSushiSession({
+        id: `sushi-${Date.now()}`,
+        restaurant: cfg.restaurant?.trim() || 'Kikoo Sushi',
+        neighborhood: 'NYC',
+        pricePerPerson: cfg.sushiPrice || 38,
+        unit: cfg.sushiUnit || 'pieces',
+        players,
+      });
+      setLobbyGame(null);
+      setTab('sushi');
+      showToast(`Room ${cfg.roomCode} live · Roll Call Started`);
+    }
+  };
+
   const activeCrawl = crawls.find((c) => c.id === activeCrawlId) || crawls[0];
 
   return (
     <div className="app-root">
-      {tab === 'home' && (
+      {lobbyGame && (
+        <GameLobbyFlow
+          game={lobbyGame}
+          onBackHome={() => {
+            setLobbyGame(null);
+            setTab('home');
+          }}
+          onResumeActive={() => {
+            const target = lobbyGame;
+            setLobbyGame(null);
+            setTab(target);
+          }}
+          onStartGame={handleStartFromLobby}
+          onToast={showToast}
+        />
+      )}
+
+      {!lobbyGame && tab === 'home' && (
         <HomeScreen
-          onOpenFood={() => setTab('food')}
-          onOpenPalshi={() => setTab('palshi')}
-          onOpenGolf={() => setTab('golf')}
+          onOpenFood={() => setLobbyGame('food')}
+          onOpenPalshi={() => setLobbyGame('palshi')}
+          onOpenGolf={() => setLobbyGame('golf')}
           onOpenGems={() => setTab('gems')}
-          onOpenSushi={() => setTab('sushi')}
+          onOpenSushi={() => setLobbyGame('sushi')}
           activeCrawl={activeCrawl}
           palshiNight={palshiNight}
           golfCourse={golfCourse}
@@ -202,7 +287,7 @@ export function App() {
         />
       )}
 
-      {tab === 'food' && (
+      {!lobbyGame && tab === 'food' && (
         <FoodCrawlApp
           crawls={crawls}
           activeCrawlId={activeCrawlId}
@@ -215,7 +300,7 @@ export function App() {
         />
       )}
 
-      {tab === 'palshi' && (
+      {!lobbyGame && tab === 'palshi' && (
         <PalshiApp
           night={palshiNight}
           onUpdateNight={setPalshiNight}
@@ -224,7 +309,7 @@ export function App() {
         />
       )}
 
-      {tab === 'golf' && (
+      {!lobbyGame && tab === 'golf' && (
         <PubGolfApp
           course={golfCourse}
           onUpdateCourse={setGolfCourse}
@@ -233,7 +318,7 @@ export function App() {
         />
       )}
 
-      {tab === 'gems' && (
+      {!lobbyGame && tab === 'gems' && (
         <GemsCrawlApp
           crawl={gemCrawl}
           onUpdateCrawl={setGemCrawl}
@@ -242,7 +327,7 @@ export function App() {
         />
       )}
 
-      {tab === 'sushi' && (
+      {!lobbyGame && tab === 'sushi' && (
         <SushiApp
           session={sushiSession}
           onUpdateSession={setSushiSession}
@@ -251,7 +336,8 @@ export function App() {
         />
       )}
 
-      {/* iOS-style Floating Bottom Dock */}
+      {/* iOS-style Floating Bottom Dock (hidden during Setup/Lobby) */}
+      {!lobbyGame && (
       <nav
         className={`ios-dock ${
           tab === 'palshi'
@@ -307,6 +393,7 @@ export function App() {
           <span>Sushi</span>
         </button>
       </nav>
+      )}
 
       {toast && (
         <div

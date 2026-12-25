@@ -118,11 +118,6 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
     }
   };
 
-  const handleChangeMode = (mode: ActivityMode) => {
-    onUpdateCourse({ ...course, activityMode: mode });
-    onToast(`Activity mode: ${ACTIVITY_MODES[mode].label}`);
-  };
-
   const handleRerollConstant = () => {
     const nextRule = pickRandom(CONSTANT_RULES, course.constantRule);
     onUpdateCourse({ ...course, constantRule: nextRule });
@@ -227,50 +222,36 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
 
           <h1>{course.title}</h1>
 
-          {/* 4 Activity Modes Selector */}
-          <div className="box activity-mode-card">
-            <div className="activity-mode-head">
-              <div>
-                <span className="eyebrow">BAR RULES</span>
-              </div>
-              {course.activityMode === 'constant_random' && (
-                <button type="button" className="btn small ghost" onClick={handleRerollConstant}>
-                  <Shuffle size={13} />
-                  <span>Re-roll Rule</span>
-                </button>
-              )}
-              {course.activityMode === 'totally_random' && (
-                <button type="button" className="btn small ghost" onClick={handleShuffleAllHoles}>
-                  <Shuffle size={13} />
-                  <span>Shuffle All Bars</span>
-                </button>
-              )}
+          {course.activityMode === 'constant_random' && (
+            <div className="active-rule-banner compact-rule-banner">
+              <span className="rule-tag mono">HOUSE RULE</span>
+              <p>{course.constantRule}</p>
+              <button
+                type="button"
+                className="btn small ghost"
+                onClick={handleRerollConstant}
+                title="Deal a different house rule"
+              >
+                <Shuffle size={12} />
+                <span>Re-roll</span>
+              </button>
             </div>
+          )}
 
-            <div className="mode-pill-grid">
-              {(Object.keys(ACTIVITY_MODES) as ActivityMode[]).map((modeId) => {
-                const m = ACTIVITY_MODES[modeId];
-                return (
-                  <button
-                    key={modeId}
-                    type="button"
-                    className={`mode-choice-btn ${course.activityMode === modeId ? 'active' : ''}`}
-                    onClick={() => handleChangeMode(modeId)}
-                  >
-                    <strong>{m.label}</strong>
-                    <span>{m.description}</span>
-                  </button>
-                );
-              })}
+          {course.activityMode === 'totally_random' && (
+            <div className="active-rule-banner compact-rule-banner">
+              <span className="rule-tag mono">BAR RULES</span>
+              <p>Random challenge at every bar</p>
+              <button
+                type="button"
+                className="btn small ghost"
+                onClick={handleShuffleAllHoles}
+              >
+                <Shuffle size={12} />
+                <span>Shuffle</span>
+              </button>
             </div>
-
-            {course.activityMode === 'constant_random' && (
-              <div className="active-rule-banner">
-                <span className="rule-tag mono">ALL BARS RULE</span>
-                <p>{course.constantRule}</p>
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </section>
 
