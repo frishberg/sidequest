@@ -75,7 +75,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
 
           <h1 className="home-title">
-            What&apos;s the <em>sidequest</em> tonight?
+            What&apos;s the <em>move</em> tonight?
           </h1>
           <p className="home-lede">
             Pick tonight&apos;s game with your crew.
