@@ -2642,25 +2642,29 @@ body.theme-sushi {
   border-color: rgba(242, 106, 75, 0.5);
 }
 
-/* Home keeps bottom clearance for the floating dock; in-game/lobby screens have full viewport height */
+/* Home keeps compact clearance for the floating dock; in-game/lobby screens have full viewport height */
 .home-shell {
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 100% !important;
-  padding-bottom: 108px !important;
+  padding-bottom: 80px !important;
+}
+
+.home-main {
+  padding-bottom: 0 !important;
 }
 
 .food-shell,
 .palshi-shell,
 .golf-shell,
 .sushi-shell {
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 100% !important;
-  padding-bottom: 36px !important;
+  padding-bottom: 24px !important;
 }
 
-/* Vertically center Setup / Join / Lobby screens inside the phone with zero dock overlap */
+/* Vertically center Setup / Join / Lobby screens inside the phone with 100% full-height background */
 .lobby-shell {
-  flex: 1;
+  flex: 1 0 100% !important;
   min-height: 100% !important;
   display: flex !important;
   flex-direction: column !important;
@@ -2668,25 +2672,46 @@ body.theme-sushi {
 }
 
 .app-root {
-  flex: 1 0 auto;
+  flex: 1 0 100%;
   min-height: 100%;
   display: flex;
   flex-direction: column;
 }
 
 .lobby-main {
-  flex: 1 !important;
+  flex: 1 0 auto !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-start !important;
-  padding-top: 12px !important;
-  padding-bottom: 40px !important;
+  padding-top: 10px !important;
+  padding-bottom: 24px !important;
 }
 
 .lobby-main.is-setup {
   justify-content: center !important;
-  padding-top: 14px !important;
-  padding-bottom: 24px !important;
+  padding-top: 8px !important;
+  padding-bottom: 16px !important;
+}
+
+.lobby-main.is-setup .lobby-stage {
+  gap: 11px !important;
+}
+
+.lobby-main.is-setup .lobby-head h1 {
+  font-size: 28px !important;
+}
+
+.lobby-main.is-setup .setup-stack {
+  gap: 14px !important;
+}
+
+.lobby-main.is-setup .lobby-card {
+  padding: 15px 16px !important;
+  gap: 12px !important;
+}
+
+.lobby-main.is-setup .lobby-primary-cta {
+  height: 52px !important;
 }
 
 .lobby-stage {
