@@ -2199,7 +2199,7 @@ body.theme-sushi {
   border-color: rgba(242, 106, 75, 0.5);
 }
 
-/* Ensure shells fill the iPhone viewport cleanly without excess scroll whitespace */
+/* Ensure shells fill the iPhone viewport cleanly with full clearance above the floating Home dock */
 .home-shell,
 .food-shell,
 .palshi-shell,
@@ -2207,16 +2207,16 @@ body.theme-sushi {
 .sushi-shell {
   flex: 1;
   min-height: 100% !important;
-  padding-bottom: 92px !important;
+  padding-bottom: 118px !important;
 }
 
-/* Vertically center Setup / Join / Lobby screens inside the phone with zero extra whitespace */
+/* Vertically center Setup / Join / Lobby screens inside the phone with full bottom clearance */
 .lobby-shell {
   flex: 1;
   min-height: 100% !important;
   display: flex !important;
   flex-direction: column !important;
-  padding-bottom: 96px !important;
+  padding-bottom: 0 !important;
 }
 
 .lobby-main {
@@ -2224,8 +2224,8 @@ body.theme-sushi {
   display: flex !important;
   flex-direction: column !important;
   justify-content: center !important;
-  padding-top: 8px !important;
-  padding-bottom: 8px !important;
+  padding-top: 10px !important;
+  padding-bottom: 116px !important;
 }
 
 .lobby-head {
@@ -2670,7 +2670,11 @@ body.theme-sushi {
   }
   .lobby-shell {
     min-height: 100dvh !important;
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: 0 !important;
+  }
+
+  .lobby-main {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
   }
   .lobby-topbar {
     padding-top: max(10px, env(safe-area-inset-top)) !important;
