@@ -1412,6 +1412,8 @@ body.theme-sushi {
 
 .iphone-scroll {
   flex: 1;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -1443,6 +1445,9 @@ body.theme-sushi {
 }
 
 .app-root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 100%;
   min-height: 100%;
@@ -2133,13 +2138,47 @@ body.theme-sushi {
   border-color: rgba(242, 106, 75, 0.5);
 }
 
-/* Ensure bottom CTAs inside Setup/Lobby & games clear the floating Home droplet */
-.lobby-shell,
+/* Ensure shells fill the iPhone viewport cleanly without excess scroll whitespace */
+.home-shell,
 .food-shell,
 .palshi-shell,
 .golf-shell,
 .sushi-shell {
-  padding-bottom: 110px !important;
+  flex: 1;
+  min-height: 100% !important;
+  padding-bottom: 92px !important;
+}
+
+/* Vertically center Setup / Join / Lobby screens inside the phone with zero extra whitespace */
+.lobby-shell {
+  flex: 1;
+  min-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding-bottom: 84px !important;
+}
+
+.lobby-main {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+}
+
+.lobby-card {
+  padding: 18px !important;
+  gap: 14px !important;
+}
+
+.lobby-hero-head {
+  margin-bottom: 14px !important;
+}
+
+.lobby-hero-head h1 {
+  font-size: 28px !important;
+  line-height: 1.08 !important;
 }
 
 .lobby-topbar .lobby-brand,
