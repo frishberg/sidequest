@@ -85,19 +85,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <span className="sq-logo-mark" aria-hidden="true">
               <svg viewBox="0 0 64 64" width="21" height="21" fill="none">
                 <path
-                  d="M22 50V14"
-                  stroke="#FFFFFF"
-                  strokeOpacity="0.34"
+                  d="M20 52V13"
+                  stroke="currentColor"
+                  strokeOpacity="0.3"
                   strokeWidth="6"
                   strokeLinecap="round"
                 />
                 <path
-                  d="M22 50V43C22 33 30 28 42 24"
-                  stroke="#FFFFFF"
+                  d="M20 52C20 33 44 34 44 17"
+                  stroke="currentColor"
                   strokeWidth="6"
                   strokeLinecap="round"
                 />
-                <circle cx="45" cy="22" r="5" fill="#FFFFFF" />
+                <circle cx="44" cy="14" r="5" fill="currentColor" />
               </svg>
             </span>
             <span className="sq-brand-name">sidequest</span>
