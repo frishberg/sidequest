@@ -145,7 +145,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             <div className="launcher-body">
               <div className="launcher-eyebrow palshi-eyebrow">FRIEND PREDICTION EXCHANGE</div>
-              <h2>Palshi</h2>
+              <h2>PALSHI</h2>
               <p>Live YES/NO bets about your pals, hidden from the subject.</p>
             </div>
 

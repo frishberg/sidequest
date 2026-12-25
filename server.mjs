@@ -17,6 +17,8 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
   '.json': 'application/json; charset=utf-8',
   '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
 };
 
 const server = http.createServer((req, res) => {

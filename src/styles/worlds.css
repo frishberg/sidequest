@@ -85,7 +85,8 @@
 .launcher-palshi .launcher-body h2 {
   font-family: var(--font-palshi);
   font-weight: 700;
-  letter-spacing: -0.025em;
+  color: #00b67a;
+  letter-spacing: -0.02em;
 }
 
 .launcher-palshi .launcher-body p {
