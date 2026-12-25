@@ -1425,28 +1425,60 @@ body.theme-sushi {
   line-height: 1 !important;
 }
 
-.home-join-pill {
+.home-nav-actions {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 14px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.home-topbar .devin-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 32px !important;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  background: #ffffff !important;
+  color: #222222 !important;
+  font-family: var(--font-home) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+  text-decoration: none !important;
+}
+
+.home-topbar .devin-pill svg {
+  width: 13px !important;
+  height: 13px !important;
+  flex-shrink: 0 !important;
+}
+
+.home-join-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
   border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  background: #ffffff;
-  color: #222222;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: #222222;
+  color: #ffffff;
   font-family: var(--font-home);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
 .home-join-pill:hover {
-  border-color: rgba(0, 0, 0, 0.24);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  background: #000000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
 }
 
 .home-join-pill:active {

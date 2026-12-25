@@ -59,9 +59,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </span>
             <span className="sq-brand-name">Sidequest</span>
           </div>
-          <div className="nav-actions">
+          <div className="home-nav-actions">
+            <DevinBadge variant="warm" />
             <button type="button" className="home-join-pill" onClick={onQuickJoin}>
-              <KeyRound size={13} strokeWidth={2.4} />
+              <KeyRound size={12} strokeWidth={2.4} />
               <span>Join</span>
             </button>
           </div>
@@ -340,10 +341,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             })}
           </div>
         </section>
-
-        <footer className="home-footer-credit">
-          <DevinBadge variant="warm" />
-        </footer>
       </main>
     </div>
   );
