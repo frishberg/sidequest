@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUp, Check, MessageSquare } from 'lucide-react';
+import { ManhattanSubwayMap } from './ManhattanSubwayMap';
 import {
   formatPhoneDisplay,
   isValidPhone,
@@ -151,22 +152,20 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     }
   };
 
-  /* 1. GATSBY-STYLE KNOCK TO ENTER SPLASH */
+  /* 1. MINIMAL NYC MANHATTAN SUBWAY OPENING SPLASH */
   if (step === 'knock') {
     return (
       <button
         type="button"
-        className="onb-splash"
+        className="onb-splash onb-splash-nyc"
         onClick={startChat}
         data-testid="onb-knock-enter"
       >
-        <div className="onb-splash-glow" aria-hidden="true" />
-        <div className="onb-splash-center">
+        <div className="onb-splash-top">
           <span className="onb-splash-wordmark">sidequest</span>
-          <div className="onb-splash-dots" aria-hidden="true">
-            <span />
-            <span />
-          </div>
+        </div>
+        <ManhattanSubwayMap />
+        <div className="onb-splash-bottom">
           <span className="onb-splash-cue">TAP TO ENTER</span>
         </div>
       </button>
