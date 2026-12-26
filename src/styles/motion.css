@@ -223,6 +223,44 @@
   animation: sqPanelReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+.ai-route-warning {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: #fff7ed;
+  border: 1.5px solid #fdba74;
+  color: #7c2d12;
+  animation: sqPanelReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.ai-route-warning-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.ai-route-warning-text strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+
+.ai-route-warning-text p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #9a3412;
+}
+
+.ai-route-warning .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 /* 5. Tactile Press Feedback on EVERY Interactive Control */
 .btn,
 .back-pill,

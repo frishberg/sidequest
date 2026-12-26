@@ -50,6 +50,7 @@ export interface AiRouteResponse {
   title: string;
   borough: string;
   corridor: string;
+  warning?: string;
   stops: AiRouteStop[];
   backups: AiRouteBackup[];
   source: 'gemini' | 'proxy' | 'cache';
@@ -220,6 +221,7 @@ export interface AiChatTurn {
 export interface AiTweakResponse {
   title?: string;
   reply: string;
+  warning?: string;
   stops: AiRouteStop[];
   backups?: AiRouteBackup[];
 }

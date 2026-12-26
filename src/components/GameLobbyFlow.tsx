@@ -151,6 +151,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [plannedFood, setPlannedFood] = useState<FoodCrawl | null>(null);
   const [plannedGolf, setPlannedGolf] = useState<PubGolfCourse | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
+  const [aiWarning, setAiWarning] = useState<string | null>(null);
   const [aiHistory, setAiHistory] = useState<AiChatTurn[]>([]);
   const [routeBump, setRouteBump] = useState(0);
   const [confirmReplan, setConfirmReplan] = useState(false);
@@ -279,6 +280,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     const reqId = ++planReqRef.current;
     if (game === 'food') setPlannedFood(null);
     else if (game === 'golf') setPlannedGolf(null);
+    setAiWarning(null);
     setAiHistory([]);
 
     const runFallback = () => {
@@ -319,7 +321,21 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         bypassCache,
       });
       if (reqId !== planReqRef.current) return;
-      if (!res || !res.stops?.length) {
+      if (!res) {
+        runFallback();
+        return;
+      }
+      setAiWarning(res.warning?.trim() || null);
+      if (!res.stops?.length) {
+        if (res.warning?.trim()) {
+          if (game === 'food') {
+            setPlannedFood(aiResponseToFoodCrawl(res, cuisine.trim() || 'Pizza', city.trim() || 'NYC', players));
+          } else {
+            setPlannedGolf(aiResponseToPubGolf(res, golfArea.trim() || 'West Village to LES', players));
+          }
+          setRouteBump((n) => n + 1);
+          return;
+        }
         runFallback();
         return;
       }
@@ -928,6 +944,21 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             />
 
             <div className="lobby-card">
+              {aiWarning && (
+                <div className="ai-route-warning" role="alert">
+                  <div className="ai-route-warning-text">
+                    <strong>Heads up — not enough verified spots</strong>
+                    <p>{aiWarning}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn small ghost"
+                    onClick={() => setStep('setup')}
+                  >
+                    Edit Setup
+                  </button>
+                </div>
+              )}
               <div className="lobby-roster-head">
                 <div className="lobby-roster-title">
                   <MapPin size={16} />
