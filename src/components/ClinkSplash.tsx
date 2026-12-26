@@ -50,7 +50,7 @@ export const ClinkSplash: React.FC<ClinkSplashProps> = ({ onEnter }) => {
             {/* Minimal clink sparks */}
             <g className="sq-clink-sparks">
               <line x1="120" y1="22" x2="120" y2="11" stroke="#1D211D" strokeWidth="2.2" strokeLinecap="round" />
-              <line x1="108" y1="27" x2="100" y2="19" stroke="#769A52" strokeWidth="2.2" strokeLinecap="round" />
+              <line x1="108" y1="27" x2="100" y2="19" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" />
               <line x1="132" y1="27" x2="140" y2="19" stroke="#EF4444" strokeWidth="2.2" strokeLinecap="round" />
             </g>
 
@@ -58,7 +58,7 @@ export const ClinkSplash: React.FC<ClinkSplashProps> = ({ onEnter }) => {
             <g className="sq-drink-left">
               <path
                 d="M 47 56 L 97 56 L 72 93 Z"
-                fill="#769A52"
+                fill="#22C55E"
               />
               <path
                 d="M 38 44 L 106 44 L 72 94 Z"
