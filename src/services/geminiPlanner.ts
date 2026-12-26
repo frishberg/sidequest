@@ -50,10 +50,14 @@ export function buildGoogleMapsUrl(
   city?: string
 ): string {
   const parts = [name.trim(), (address || '').trim(), (neighborhood || '').trim(), (city || '').trim()].filter(Boolean);
-  // Deduplicate redundant city/neighborhood if already inside address
   const query = address?.trim()
     ? `${name.trim()} ${address.trim()}`
     : parts.join(' ');
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const isApple = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && 'ontouchend' in document);
+  if (isApple) {
+    return `https://maps.apple.com/?q=${encodeURIComponent(query)}`;
+  }
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 

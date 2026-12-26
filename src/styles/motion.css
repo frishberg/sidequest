@@ -3977,15 +3977,11 @@ body.theme-sushi {
   cursor: pointer;
 }
 
+.maps-stealth:hover,
+.maps-stealth:active,
 .maps-stealth:hover h3,
 .maps-stealth:active h3 {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.maps-stealth:hover .stop-meta,
-.maps-stealth:active .stop-meta {
-  color: #1b1714;
+  text-decoration: none;
 }
 
 .food-shell .sec-head {

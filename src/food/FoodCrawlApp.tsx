@@ -456,7 +456,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                           href={buildGoogleMapsUrl(stop.name, stop.address, stop.neighborhood, crawl.city)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`Open ${stop.name} in Google Maps`}
+                          aria-label={`Open ${stop.name} in Maps`}
                         >
                           <h3>{stop.name}</h3>
                           <p className="stop-meta">
