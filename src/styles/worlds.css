@@ -138,8 +138,8 @@
 }
 
 .launcher-food:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 8px 8px 0 #1b1714;
+  transform: translateY(-3px);
+  box-shadow: 5px 8px 0 #1b1714;
 }
 
 /* --- Home Card 2: Palshi (Exact Kalshi Design System) --- */

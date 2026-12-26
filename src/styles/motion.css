@@ -2384,6 +2384,10 @@ body.theme-sushi {
   box-shadow: 0 4px 14px rgba(17, 17, 17, 0.06) !important;
 }
 
+.launcher-food.launcher-card:hover {
+  box-shadow: 5px 8px 0 #1b1714 !important;
+}
+
 .launcher-card:active {
   transform: scale(0.985) !important;
 }
