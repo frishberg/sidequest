@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Lock,
@@ -31,23 +31,373 @@ import { formatWager, makePlayer, PROPOSAL_IDEAS } from './seedData';
 import { ProbChart } from './ProbChart';
 import { TradeDrawer } from './TradeDrawer';
 import { MarketDetailView } from './MarketDetailView';
+import { firebaseAuth } from '../services/firebase';
+import {
+  advancePalshiRoom,
+  savePalshiEstimate,
+  savePalshiMarket,
+  savePalshiQuestion,
+  savePalshiVote,
+  startPalshiVoting,
+  subscribePalshiRoom,
+  submitPalshiSettlementVote,
+  submitPalshiTrade,
+  togglePalshiSettlementLock,
+  type PalshiRoomSnapshot,
+  serializePalshiRoomError,
+} from '../services/palshiRooms';
+import {
+  canAdvanceEstimate,
+  canAdvanceVote,
+  getWriteProgress,
+  replayPalshiTrades,
+} from './liveLogic';
+import { getAiProxyUrl } from '../services/geminiPlanner';
 
 interface PalshiAppProps {
   night: PalshiNight;
+  liveRoomCode?: string | null;
+  playerId?: string;
   immortalized?: boolean;
   onUpdateNight: (next: PalshiNight) => void;
   onBackHome: () => void;
   onToast: (msg: string) => void;
 }
 
+interface LivePalshiRoundProps {
+  code: string;
+  playerId: string;
+  snapshot: PalshiRoomSnapshot;
+  onToast: (msg: string) => void;
+}
+
+const LivePalshiRound: React.FC<LivePalshiRoundProps> = ({ code, playerId, snapshot, onToast }) => {
+  const { room, questions, votes, estimates, markets, players } = snapshot;
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [guess, setGuess] = useState('');
+  const [now, setNow] = useState(Date.now());
+  const [saving, setSaving] = useState(false);
+  const running = useRef(false);
+  const writeProgress = useMemo(
+    () => getWriteProgress({ players, questions, votes, estimates }),
+    [players, questions, votes, estimates]
+  );
+  const subjectId = room.subjectOrder[room.subjectIdx];
+  const subject = players.find((player) => player.id === subjectId);
+  const isSubject = playerId === subjectId;
+  const subjectQuestions = questions.filter((question) => question.aboutId === subjectId);
+  const winningQuestion = questions.find((question) => question.id === room.selectedQuestionId);
+  const myVote = votes.find((vote) => vote.subjectId === subjectId && vote.voterId === playerId);
+  const myEstimate = estimates.find(
+    (estimate) => estimate.subjectId === subjectId && estimate.voterId === playerId
+  );
+  const remainingSeconds = Math.max(0, Math.ceil((room.phaseEndsAt - now) / 1000));
+  const currentMarketExists = markets.some((market) => market.subjectId === subjectId);
+  const phaseDuration = room.phase === 'vote' && subjectQuestions.length === 1
+    ? 3000
+    : room.phase === 'market'
+      ? currentMarketExists ? 2500 : 10000
+      : 20000;
+  const progress = room.phaseEndsAt > 0
+    ? Math.max(0, Math.min(100, ((phaseDuration - Math.max(0, room.phaseEndsAt - now)) / phaseDuration) * 100))
+    : 100;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 250);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (room.stage === 'write' && writeProgress.complete && !running.current) {
+      running.current = true;
+      void startPalshiVoting(code, playerId)
+        .catch((error) => onToast(serializePalshiRoomError(error)))
+        .finally(() => { running.current = false; });
+    }
+  }, [code, onToast, playerId, room.stage, writeProgress.complete]);
+
+  useEffect(() => {
+    if (room.stage !== 'reveal' || running.current) return;
+    const timer = window.setInterval(() => {
+      if (running.current) return;
+      const currentTime = Date.now();
+      const hasMarket = markets.some((market) => market.subjectId === subjectId);
+      const shouldAdvance = room.phase === 'vote'
+        ? canAdvanceVote(players, subjectId, subjectQuestions, votes, room.phaseEndsAt, currentTime)
+        : room.phase === 'estimate'
+          ? canAdvanceEstimate(players, subjectId, estimates, room.phaseEndsAt, currentTime)
+          : hasMarket
+            ? currentTime >= room.phaseEndsAt
+            : !room.marketClaimedBy ||
+              currentTime >= (room.marketClaimedAt || 0) + 9000;
+      if (!shouldAdvance) return;
+      running.current = true;
+      void advancePalshiRoom(code, playerId, currentTime)
+        .then(async (claim) => {
+          if (!claim) return;
+          const fallbackTicker = `${claim.subjectName.replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() || 'PAL'}-Q`;
+          const fallback = { title: claim.question.slice(0, 80), ticker: fallbackTicker, yesProb: 0.5 };
+          let market = fallback;
+          const proxyUrl = getAiProxyUrl();
+          if (proxyUrl) {
+            const controller = new AbortController();
+            const timeout = window.setTimeout(() => controller.abort(), 8000);
+            try {
+              const response = await fetch(`${proxyUrl.replace(/\/+$/, '')}/market`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal: controller.signal,
+                body: JSON.stringify({
+                  name: claim.subjectName,
+                  question: claim.question,
+                  guesses: claim.guesses,
+                }),
+              });
+              if (!response.ok) throw new Error('Market generation failed');
+              const payload = await response.json();
+              market = {
+                title: String(payload.title || fallback.title).trim().slice(0, 80) || fallback.title,
+                ticker: String(payload.ticker || fallback.ticker).toUpperCase().replace(/[^A-Z0-9.-]/g, '').slice(0, 12) || fallback.ticker,
+                yesProb: Math.min(0.95, Math.max(0.05, Number(payload.yesProb) || 0.5)),
+              };
+            } catch {
+              market = fallback;
+            } finally {
+              window.clearTimeout(timeout);
+            }
+          }
+          await savePalshiMarket(code, {
+            subjectId: claim.subjectId,
+            questionId: room.selectedQuestionId || '',
+            sourceText: claim.question,
+            ...market,
+            createdAt: Date.now(),
+          });
+          onToast(`${market.ticker} is ready.`);
+        })
+        .catch((error) => onToast(serializePalshiRoomError(error)))
+        .finally(() => { running.current = false; });
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [
+    code,
+    estimates,
+    markets,
+    onToast,
+    playerId,
+    players,
+    room.phase,
+    room.phaseEndsAt,
+    room.marketClaimedAt,
+    room.marketClaimedBy,
+    room.selectedQuestionId,
+    room.stage,
+    subjectId,
+    subjectQuestions,
+    votes,
+  ]);
+
+  const submitQuestion = async (aboutId: string) => {
+    const text = (drafts[aboutId] || '').trim().slice(0, 120);
+    if (!text || saving) return;
+    setSaving(true);
+    try {
+      await savePalshiQuestion(code, { aboutId, byId: playerId, text });
+      onToast('Question saved.');
+    } catch (error) {
+      onToast(serializePalshiRoomError(error));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitEstimate = async () => {
+    const text = guess.trim().slice(0, 120);
+    if (!text || !subjectId || saving) return;
+    setSaving(true);
+    try {
+      await savePalshiEstimate(code, { subjectId, voterId: playerId, text });
+      onToast('Guess saved.');
+    } catch (error) {
+      onToast(serializePalshiRoomError(error));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const title = room.stage === 'write'
+    ? 'Write one question for each friend'
+    : room.phase === 'estimate'
+      ? 'What’s your guess?'
+      : 'Market reveal';
+
+  return (
+    <section className="live-palshi-round page-enter">
+      <div className="live-round-head">
+        <span className="k-eyebrow mono">{room.stage === 'write' ? 'ROUND 1 · WRITE' : 'ROUND 2 · REVEAL'}</span>
+        <h1>
+          {room.phase === 'vote' ? (
+            <>
+              Voting on <span className="live-name-ellipsis" title={subject?.name}>{subject?.name || 'your friend'}</span>’s question
+            </>
+          ) : title}
+        </h1>
+        {room.stage === 'write' ? (
+          <p>Questions stay secret from the person they’re about.</p>
+        ) : (
+          <div className="live-countdown" aria-label={`${remainingSeconds} seconds remaining`}>
+            <span>{remainingSeconds}s</span>
+            <div className="live-countdown-track">
+              <span style={{ width: `${progress}%` }} />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {room.stage === 'write' ? (
+        <>
+          <div className="live-question-list">
+            {players.filter((player) => player.id !== playerId).map((player) => {
+              const existing = questions.find((question) =>
+                question.aboutId === player.id && question.byId === playerId
+              );
+              const value = drafts[player.id] ?? existing?.text ?? '';
+              return (
+                <article className="k-box live-question-card" key={player.id}>
+                  <label htmlFor={`question-${player.id}`} className="live-person-name">
+                    Ask about <span title={player.name}>{player.name}</span>
+                  </label>
+                  <textarea
+                    id={`question-${player.id}`}
+                    maxLength={120}
+                    rows={2}
+                    value={value}
+                    placeholder={`What will ${player.name.split(/\s+/)[0]} do?`}
+                    onChange={(event) => setDrafts((current) => ({ ...current, [player.id]: event.target.value }))}
+                  />
+                  <div className="live-question-foot">
+                    <span>{value.length}/120</span>
+                    <button
+                      type="button"
+                      className="btn small kalshi"
+                      disabled={!value.trim() || saving}
+                      onClick={() => void submitQuestion(player.id)}
+                    >
+                      {existing ? 'Update' : 'Submit'}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <div className="live-round-footer">
+            <span className="mono">{writeProgress.submitted}/{writeProgress.total} done</span>
+            {room.hostId === playerId && writeProgress.canStartVoting && (
+              <button
+                type="button"
+                className="btn kalshi"
+                disabled={running.current}
+                onClick={() => {
+                  if (running.current) return;
+                  running.current = true;
+                  void startPalshiVoting(code, playerId)
+                    .catch((error) => onToast(serializePalshiRoomError(error)))
+                    .finally(() => { running.current = false; });
+                }}
+              >
+                Start voting
+              </button>
+            )}
+          </div>
+        </>
+      ) : room.phase === 'vote' ? (
+        isSubject ? (
+          <div className="k-box live-wait-card">They’re picking your question 🤫</div>
+        ) : (
+          <div className="live-question-list">
+            {subjectQuestions.map((question) => {
+              const tally = votes.filter((vote) =>
+                vote.subjectId === subjectId && vote.questionId === question.id
+              ).length;
+              return (
+                <button
+                  type="button"
+                  className={`k-box live-vote-card ${myVote?.questionId === question.id ? 'selected' : ''}`}
+                  key={question.id}
+                  onClick={() => subjectId && void savePalshiVote(code, {
+                    subjectId,
+                    voterId: playerId,
+                    questionId: question.id,
+                  }).catch((error) => onToast(serializePalshiRoomError(error)))}
+                >
+                  <span>{question.text}</span>
+                  <span className="live-vote-meter">
+                    <span style={{ width: `${votes.filter((vote) => vote.questionId === question.id).length / Math.max(1, players.length - 1) * 100}%` }} />
+                  </span>
+                  <strong>{tally}</strong>
+                </button>
+              );
+            })}
+          </div>
+        )
+      ) : room.phase === 'estimate' ? (
+        isSubject ? (
+          <div className="k-box live-wait-card">Your market is taking shape 🤫</div>
+        ) : (
+          <div className="k-box live-estimate-card">
+            <p>{winningQuestion?.text || 'Your friends picked a question.'}</p>
+            {myEstimate ? (
+              <div className="live-submitted-answer">Guess saved ✓</div>
+            ) : (
+              <form onSubmit={(event) => { event.preventDefault(); void submitEstimate(); }}>
+                <input
+                  value={guess}
+                  maxLength={120}
+                  onChange={(event) => setGuess(event.target.value)}
+                  placeholder="6 drinks, texts his ex…"
+                />
+                <button type="submit" className="btn kalshi" disabled={!guess.trim() || saving}>
+                  Submit guess
+                </button>
+              </form>
+            )}
+          </div>
+        )
+      ) : isSubject ? (
+        <div className="k-box live-wait-card">Your market is set 🤫</div>
+      ) : (
+        (() => {
+          const market = markets.find((item) => item.subjectId === subjectId);
+          return (
+            <div className="k-box live-market-reveal">
+              {market ? (
+                <>
+                  <span className="mono">{market.ticker}</span>
+                  <h2>{market.title}</h2>
+                  <strong>{Math.round(market.yesProb * 100)}% YES</strong>
+                </>
+              ) : (
+                <span>Setting up the market…</span>
+              )}
+            </div>
+          );
+        })()
+      )}
+    </section>
+  );
+};
+
 export const PalshiApp: React.FC<PalshiAppProps> = ({
-  night,
+  night: initialNight,
+  liveRoomCode = null,
+  playerId,
   immortalized = false,
   onUpdateNight,
   onBackHome,
   onToast,
 }) => {
-  const [viewerId, setViewerId] = useState<string>(night.players[0]?.id || '');
+  const [liveSnapshot, setLiveSnapshot] = useState<PalshiRoomSnapshot | null>(null);
+  const [viewerId, setViewerId] = useState<string>(playerId || initialNight.players[0]?.id || '');
   const [viewerMenuOpen, setViewerMenuOpen] = useState(false);
   const [floorTab, setFloorTab] = useState<'markets' | 'tape' | 'portfolio'>('markets');
   const [selectedMarketId, setSelectedMarketId] = useState<string | null>(null);
@@ -82,7 +432,46 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
   const [newWagerMode, setNewWagerMode] = useState<WagerModeId>('drinks');
   const [newRoster, setNewRoster] = useState('Aron, Ken, Brandon, Josh, Maya, Priya');
 
-  const viewer = night.players.find((p) => p.id === viewerId) || night.players[0];
+  useEffect(() => {
+    if (!liveRoomCode) {
+      setLiveSnapshot(null);
+      return;
+    }
+    return subscribePalshiRoom(
+      liveRoomCode,
+      setLiveSnapshot,
+      (error) => onToast(serializePalshiRoomError(error))
+    );
+  }, [liveRoomCode, onToast]);
+
+  useEffect(() => {
+    if (playerId) setViewerId(playerId);
+  }, [playerId]);
+
+  const night = useMemo(() => {
+    if (!liveSnapshot) return initialNight;
+    const replayed = replayPalshiTrades({
+      players: liveSnapshot.players,
+      markets: liveSnapshot.markets,
+      trades: liveSnapshot.trades,
+      settles: liveSnapshot.settles,
+      wagerMode: liveSnapshot.room.wagerMode,
+    });
+    return {
+      ...initialNight,
+      id: `room-${liveSnapshot.room.code}`,
+      title: liveSnapshot.room.nightTitle || 'Palshi Night',
+      wagerMode: liveSnapshot.room.wagerMode,
+      phase: replayed.phase,
+      players: replayed.players,
+      markets: replayed.markets,
+      trades: replayed.trades,
+      proposals: [],
+    };
+  }, [initialNight, liveSnapshot]);
+
+  const livePlayerId = playerId || firebaseAuth.currentUser?.uid || '';
+  const viewer = night.players.find((p) => p.id === (liveRoomCode ? livePlayerId : viewerId)) || night.players[0];
   const wagerMeta = WAGER_MODES[night.wagerMode];
   const quorum = requiredResolutionVotes(night.players.length);
 
@@ -259,6 +648,18 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
     const m = night.markets.find((x) => x.id === marketId);
     if (!m || night.phase !== 'live' || m.locked || m.resolvedOutcome || m.subjectPlayerId === viewer.id) return;
     if (stake <= 0 || stake > viewer.balance + 1e-6) return;
+    if (liveRoomCode) {
+      void submitPalshiTrade(liveRoomCode, {
+        marketId,
+        playerId: livePlayerId,
+        side,
+        amount: stake,
+        createdAt: Date.now(),
+      }).then(() => {
+        onToast(`${viewer.name} bet ${formatWager(stake, night.wagerMode)} on ${side}.`);
+      }).catch((error) => onToast(serializePalshiRoomError(error)));
+      return;
+    }
 
     const shares = sharesForStake(m.qYes, m.qNo, m.liquidityB, side, stake);
     const nextQYes = side === 'YES' ? m.qYes + shares : m.qYes;
@@ -334,6 +735,11 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
   const handleToggleLock = (marketId: string) => {
     const m = night.markets.find((x) => x.id === marketId);
     if (!m || m.resolvedOutcome || m.subjectPlayerId === viewer.id) return;
+    if (liveRoomCode) {
+      void togglePalshiSettlementLock(liveRoomCode, marketId)
+        .catch((error) => onToast(serializePalshiRoomError(error)));
+      return;
+    }
     const nextLocked = !m.locked;
     onUpdateNight({
       ...night,
@@ -349,6 +755,12 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
   const handleVoteResolve = (marketId: string, outcome: 'YES' | 'NO') => {
     const m = night.markets.find((x) => x.id === marketId);
     if (!m || m.resolvedOutcome || m.subjectPlayerId === viewer.id) return;
+    if (liveRoomCode) {
+      void submitPalshiSettlementVote(liveRoomCode, marketId, livePlayerId, outcome, quorum)
+        .then(() => onToast(`${m.ticker} locked · ${viewer.name} voted ${outcome}.`))
+        .catch((error) => onToast(serializePalshiRoomError(error)));
+      return;
+    }
 
     const nextVotes = { ...m.resolutionVotes, [viewer.id]: outcome };
     const yesVotes = Object.values(nextVotes).filter((v) => v === 'YES').length;
@@ -441,10 +853,17 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
               <span className="k-live-pill">
                 <span className="k-dot" />
                 <span>
-                  {night.phase === 'propose' && 'PHASE 1: PROPOSALS'}
-                  {night.phase === 'vote' && 'PHASE 2: VOTING'}
-                  {night.phase === 'live' && 'LIVE FLOOR'}
-                  {night.phase === 'closed' && 'REVEALED'}
+            {liveSnapshot?.room.stage === 'write'
+              ? 'WRITE QUESTIONS'
+              : liveSnapshot?.room.stage === 'reveal'
+                ? 'REVEAL ROUND'
+                : night.phase === 'propose'
+                  ? 'PHASE 1: PROPOSALS'
+                  : night.phase === 'vote'
+                    ? 'PHASE 2: VOTING'
+                    : night.phase === 'live'
+                      ? 'LIVE FLOOR'
+                      : 'REVEALED'}
                 </span>
               </span>
               <span className="k-wager-pill mono">{wagerMeta.label}</span>
@@ -473,16 +892,17 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                   className={`palshi-viewer-trigger ${viewerMenuOpen ? 'is-open' : ''}`}
                   onClick={() => setViewerMenuOpen((o) => !o)}
                   aria-expanded={viewerMenuOpen}
+                  disabled={Boolean(liveRoomCode)}
                 >
                   <span className="palshi-viewer-prefix">Viewing as</span>
                   <span className="avatar-dot" style={{ background: viewer.color }}>
                     {viewer.initials}
                   </span>
                   <strong>{viewer.name}</strong>
-                  <ChevronDown size={14} strokeWidth={2.4} />
+                  {!liveRoomCode && <ChevronDown size={14} strokeWidth={2.4} />}
                 </button>
 
-                {viewerMenuOpen && (
+                {viewerMenuOpen && !liveRoomCode && (
                   <div className="palshi-viewer-popover" role="menu">
                     {night.players.map((pl) => (
                       <button
@@ -530,6 +950,34 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
       </section>
 
       <main className="wrap palshi-main">
+        {liveRoomCode && !liveSnapshot ? (
+          <div className="k-box live-wait-card">Connecting to room {liveRoomCode}…</div>
+        ) : liveRoomCode && !liveSnapshot?.players.some((player) => player.id === livePlayerId) ? (
+          <div className="k-box live-wait-card">
+            {livePlayerId ? 'You are not a player in this room.' : 'Sign in to host or join a live room'}
+          </div>
+        ) : liveSnapshot?.room.stage === 'lobby' ? (
+          <section className="live-palshi-round page-enter">
+            <div className="live-round-head">
+              <span className="k-eyebrow mono">ROOM {liveSnapshot.room.code}</span>
+              <h1>Waiting for the host</h1>
+              <p>Everyone’s here? The host can start writing questions.</p>
+            </div>
+            <div className="live-lobby-players">
+              {liveSnapshot.players.map((player) => (
+                <span key={player.id} title={player.name}>{player.name}</span>
+              ))}
+            </div>
+          </section>
+        ) : liveSnapshot && liveSnapshot.room.stage !== 'play' ? (
+          <LivePalshiRound
+            code={liveSnapshot.room.code}
+            playerId={livePlayerId}
+            snapshot={liveSnapshot}
+            onToast={onToast}
+          />
+        ) : (
+          <>
         {/* PHASE 1: PROPOSAL ROUND */}
         {night.phase === 'propose' && (
           <section className="phase-section">
@@ -745,6 +1193,9 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
         {/* PHASE 3 & 4: LIVE EXCHANGE FLOOR & CLOSING BELL */}
         {(night.phase === 'live' || night.phase === 'closed') && (
           <>
+            {liveRoomCode && ownMarket && (
+              <div className="live-hidden-market">1 market about you is hidden 🤫</div>
+            )}
             {/* Floor Sub-tabs */}
             <div className="floor-tabs">
               <button
@@ -795,7 +1246,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
               return (
               <div key="panel-markets" className="markets-layout tab-panel-enter">
                 {/* Compact Single-Row Classified Vault Strip */}
-                {ownMarket && !isRevealed && (
+                {!liveRoomCode && ownMarket && !isRevealed && (
                   <div className="k-box classified-card classified-compact" data-testid="classified-vault">
                     <div className="classified-left">
                       <span className="classified-icon">
@@ -821,7 +1272,7 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                   </div>
                 )}
 
-                {ownMarket && isRevealed && (
+                {!liveRoomCode && ownMarket && isRevealed && (
                   <div className="k-box revealed-card">
                     <div className="revealed-head">
                       <span className="revealed-badge mono">
@@ -1007,13 +1458,16 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
               <div key="panel-tape" className="k-box tape-card tab-panel-enter">
                 <h3>Live Order Tape</h3>
                 <p className="tape-sub">
-                  Trades on your own secret market are masked until Closing Bell.
+                  {liveRoomCode
+                    ? 'Trades on your own secret market stay hidden from you.'
+                    : 'Trades on your own secret market are masked until Closing Bell.'}
                 </p>
                 <div className="tape-list">
                   {night.trades.map((tr) => {
                     const trader = night.players.find((p) => p.id === tr.playerId);
                     const mkt = night.markets.find((m) => m.id === tr.marketId);
-                    const isHidden = !isRevealed && mkt?.subjectPlayerId === viewer.id;
+                    const isHidden =
+                      mkt?.subjectPlayerId === viewer.id && (liveRoomCode || !isRevealed);
                     return (
                       <div key={tr.id} className="tape-row">
                         <div className="tape-left">
@@ -1089,6 +1543,8 @@ export const PalshiApp: React.FC<PalshiAppProps> = ({
                 </div>
               </div>
             )}
+          </>
+        )}
           </>
         )}
       </main>
