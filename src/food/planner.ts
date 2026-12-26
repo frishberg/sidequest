@@ -24,7 +24,7 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
         { key: 'crispiness', label: 'Crispiness', max: 10, step: 0.1, nudge: 0.1, hint: 'Undercarriage and zero flop' },
         { key: 'cheese', label: 'Cheese', max: 10, step: 0.1, nudge: 0.1, hint: 'Melt, pull, quality' },
         { key: 'thin', label: 'Thin', max: 8, step: 0.1, nudge: 0.1, hint: 'Ratio and foldability' },
-        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bite comes together' },
+        { key: 'overall', label: 'Overall', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bite comes together' },
       ],
     };
   }
@@ -37,7 +37,7 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
         { key: 'heat', label: 'Spice & Heat', max: 15, step: 0.1, nudge: 0.1, hint: 'Chili kick without masking flavor' },
         { key: 'wok', label: 'Wok Hei & Texture', max: 12, step: 0.1, nudge: 0.1, hint: 'Smoky char and noodle bounce' },
         { key: 'aromatics', label: 'Herbs & Aromatics', max: 12, step: 0.1, nudge: 0.1, hint: 'Thai basil, lime leaf, galangal' },
-        { key: 'overall', label: 'Harmony', max: 46, step: 0.5, nudge: 0.5, hint: 'How the whole dish comes together' },
+        { key: 'overall', label: 'Overall', max: 46, step: 0.5, nudge: 0.5, hint: 'How the whole dish comes together' },
       ],
     };
   }
@@ -50,7 +50,7 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
         { key: 'noodles', label: 'Noodle Chew', max: 14, step: 0.1, nudge: 0.1, hint: 'Snap, spring, broth cling' },
         { key: 'toppings', label: 'Protein & Egg', max: 12, step: 0.1, nudge: 0.1, hint: 'Chashu tenderness and jammy yolk' },
         { key: 'aroma', label: 'Tare & Aroma Oil', max: 10, step: 0.1, nudge: 0.1, hint: 'First-sip fragrance and seasoning' },
-        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bowl comes together' },
+        { key: 'overall', label: 'Overall', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bowl comes together' },
       ],
     };
   }
@@ -63,7 +63,7 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
         { key: 'filling', label: 'Meat & Sear', max: 15, step: 0.1, nudge: 0.1, hint: 'Juiciness, crispy edges, seasoning' },
         { key: 'salsa', label: 'Salsa & Heat', max: 12, step: 0.1, nudge: 0.1, hint: 'Brightness, smoke, kick' },
         { key: 'ratio', label: 'Bite Ratio', max: 10, step: 0.1, nudge: 0.1, hint: 'Structural integrity to the last bite' },
-        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole taco comes together' },
+        { key: 'overall', label: 'Overall', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole taco comes together' },
       ],
     };
   }
@@ -76,7 +76,7 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
         { key: 'chew', label: 'Crumb & Chew', max: 15, step: 0.1, nudge: 0.1, hint: 'Dense, malty interior pull' },
         { key: 'schmear', label: 'Schmear / Filling', max: 12, step: 0.1, nudge: 0.1, hint: 'Freshness, generous ratio' },
         { key: 'warmth', label: 'Freshness', max: 10, step: 0.1, nudge: 0.1, hint: 'Straight-out-of-the-oven factor' },
-        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bite comes together' },
+        { key: 'overall', label: 'Overall', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bite comes together' },
       ],
     };
   }
@@ -89,7 +89,7 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
         { key: 'flavor', label: 'Flavor Clarity', max: 15, step: 0.1, nudge: 0.1, hint: 'True ingredients, not just sugar' },
         { key: 'sweetness', label: 'Sweetness Balance', max: 12, step: 0.1, nudge: 0.1, hint: 'Rich without being cloying' },
         { key: 'vessel', label: 'Cone / Mix-ins', max: 10, step: 0.1, nudge: 0.1, hint: 'Crunch, contrast, finish' },
-        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole scoop comes together' },
+        { key: 'overall', label: 'Overall', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole scoop comes together' },
       ],
     };
   }
@@ -102,7 +102,7 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
         { key: 'bun', label: 'Bun', max: 12, step: 0.1, nudge: 0.1, hint: 'Toasted potato roll squish' },
         { key: 'cheese', label: 'Cheese & Sauce', max: 14, step: 0.1, nudge: 0.1, hint: 'Melt and tangy-savory drip' },
         { key: 'fries', label: 'Side / Fries', max: 10, step: 0.1, nudge: 0.1, hint: 'Crispness and salt' },
-        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole burger comes together' },
+        { key: 'overall', label: 'Overall', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole burger comes together' },
       ],
     };
   }
@@ -115,7 +115,7 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
         { key: 'notes', label: 'Tasting Notes', max: 15, step: 0.1, nudge: 0.1, hint: 'Clarity, sweetness, acidity' },
         { key: 'milk', label: 'Microfoam / Temp', max: 12, step: 0.1, nudge: 0.1, hint: 'Silky texture and drinkable heat' },
         { key: 'vibe', label: 'Cafe Vibe', max: 10, step: 0.1, nudge: 0.1, hint: 'Seating, playlist, baristas' },
-        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole cup comes together' },
+        { key: 'overall', label: 'Overall', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole cup comes together' },
       ],
     };
   }
@@ -127,7 +127,7 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
       { key: 'texture', label: 'Texture & Execution', max: 15, step: 0.1, nudge: 0.1, hint: 'Cook, contrast, craft' },
       { key: 'signature', label: 'Signature Factor', max: 12, step: 0.1, nudge: 0.1, hint: 'Memorable dish identity' },
       { key: 'vibe', label: 'Vibe & Pace', max: 10, step: 0.1, nudge: 0.1, hint: 'Energy, hospitality, value' },
-      { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bite comes together' },
+      { key: 'overall', label: 'Overall', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bite comes together' },
     ],
   };
 }
