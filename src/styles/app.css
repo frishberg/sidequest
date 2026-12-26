@@ -1,3 +1,262 @@
+.golf-lb-row.is-selectable {
+  width: 100%;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 120ms ease-out;
+}
+
+.golf-lb-row.is-selectable:active {
+  transform: scale(.99);
+}
+
+.golf-lb-row.is-active:not(.leader) {
+  background: #f4f6ef;
+}
+
+.golf-player-cell,
+.golf-player-cell strong {
+  min-width: 0;
+}
+
+.golf-player-cell strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.golf-your-hole-card {
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+  padding: 16px;
+}
+
+.golf-hole-dots {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 0;
+  overflow-x: auto;
+  padding: 6px 5px;
+  scrollbar-width: none;
+}
+
+.golf-hole-dots::-webkit-scrollbar {
+  display: none;
+}
+
+.golf-hole-dots.is-scrollable {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.golf-hole-dot {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 22px;
+  max-width: 30px;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #cbd4c6;
+  border-radius: 50%;
+  background: #f5f7f3;
+  color: #34513c;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.golf-hole-dots.is-scrollable .golf-hole-dot {
+  flex: 0 0 30px;
+}
+
+.golf-hole-dot.is-scored {
+  border-color: #185a37;
+  background: #185a37;
+  color: #fff;
+}
+
+.golf-hole-dot.is-current {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #d7ae43;
+}
+
+.golf-your-hole-heading {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  text-align: center;
+}
+
+.golf-hole-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #e9f0e8;
+  color: #185a37;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.golf-your-hole-heading > strong,
+.golf-your-hole-heading > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.golf-your-hole-heading > strong {
+  font-size: 18px;
+}
+
+.golf-your-hole-heading > span:last-child {
+  color: #68736a;
+  font-size: 13px;
+}
+
+.golf-score-control {
+  display: grid;
+  grid-template-columns: 44px 132px 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  width: 100%;
+}
+
+.golf-score-adjust {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid #185a37;
+  border-radius: 50%;
+  background: #185a37;
+  color: #fff;
+  cursor: pointer;
+}
+
+.golf-score-adjust:disabled,
+.golf-penalty-control button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.golf-score-ball {
+  display: flex;
+  width: 132px;
+  height: 132px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e3e7df;
+  border-radius: 50%;
+  background-color: #fff;
+  background-image: radial-gradient(circle, rgba(36, 56, 38, .12) 1px, transparent 1.7px);
+  background-size: 14px 14px;
+  box-shadow: 0 12px 24px rgba(21, 39, 25, .16), inset 0 2px 4px rgba(255, 255, 255, .9);
+  color: #173e25;
+}
+
+.golf-score-ball strong {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.golf-score-ball span {
+  margin-top: 4px;
+  color: #69776b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.golf-score-result {
+  padding: 7px 13px;
+  border: 1px solid #e7d28e;
+  border-radius: 999px;
+  background: #fff8df;
+  color: #654d0d;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.golf-penalty-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #5d665e;
+  font-size: 12px;
+}
+
+.golf-penalty-control button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid #d6ddd4;
+  border-radius: 50%;
+  background: #fff;
+  color: #185a37;
+}
+
+.golf-penalty-control strong {
+  min-width: 20px;
+  text-align: center;
+  color: #173e25;
+}
+
+.golf-sink-it {
+  width: min(100%, 250px);
+  justify-content: center;
+}
+
+.golf-round-complete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 80px;
+  color: #185a37;
+  font-weight: 800;
+  text-align: center;
+}
+
+.golf-return-player {
+  border: 0;
+  background: transparent;
+  color: #185a37;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.golf-score-waiting {
+  color: #68736a;
+  text-align: center;
+}
+
+.score-cell {
+  cursor: default;
+}
+
+.score-cell:hover {
+  transform: none;
+  border-color: var(--line);
+}
 /* =========================================================
    SIDEQUEST LAYOUT & SHARED SHELL
    ========================================================= */
@@ -134,10 +393,13 @@
   padding: 10px 18px;
   border-radius: 999px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-  white-space: nowrap;
   max-width: calc(100vw - 32px);
+  text-align: center;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-height: calc(2.7em + 20px);
   overflow: hidden;
-  text-overflow: ellipsis;
   animation: fadeUp 0.22s var(--ease);
 }
 
@@ -2665,7 +2927,13 @@
 }
 
 .golf-main {
+  display: flex;
+  flex-direction: column;
   padding-top: 28px;
+}
+
+.golf-your-hole-section {
+  order: -1;
 }
 
 .golf-section {

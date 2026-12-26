@@ -1,3 +1,66 @@
+@keyframes golfBallBounce {
+  0%, 100% { transform: scale(1); }
+  42% { transform: scale(.94, 1.06) translateY(-2px); }
+}
+
+@keyframes golfBallRollOff {
+  to { opacity: 0; transform: translate(145px, 10px) rotate(380deg) scale(.55); }
+}
+
+@keyframes golfBallFadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes golfResultPop {
+  0% { opacity: .65; transform: scale(.94); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.golf-score-ball.is-bouncing {
+  animation: golfBallBounce 220ms ease-out;
+}
+
+.golf-score-ball.is-sinking {
+  animation: golfBallRollOff 330ms cubic-bezier(.55, .02, .85, .45) forwards;
+}
+
+.golf-score-result.is-popping {
+  animation: golfResultPop 180ms ease-out;
+}
+
+:where(button, .btn) {
+  transition:
+    transform 120ms ease-out,
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
+}
+
+:where(button, .btn):active:not(:disabled) {
+  transform: scale(.97);
+}
+
+@keyframes sqConfirmFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sqConfirmFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sqConfirmScaleIn {
+  from { opacity: 0; transform: scale(.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sqConfirmScaleOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(.96); }
+}
+
 /* =========================================================================
    SIDEQUEST MOTION SYSTEM — FLUID PAGE TRANSITIONS & TACTILE MICRO-INTERACTIONS
    Note: Never leave transform on shell containers (so position:fixed modals
@@ -22,26 +85,6 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes sqModalSpring {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes sqBackdropFade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }
 
@@ -117,33 +160,6 @@
   animation-delay: 195ms;
 }
 
-/* 3. Modal & Backdrop Springs (Open + Exit) */
-@keyframes sqBackdropOut {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes sqModalExit {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(22px) scale(0.96);
-  }
-}
-
-@keyframes sqBottomSheetExit {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(100%);
-  }
-}
 
 @keyframes sqToastOut {
   from {
@@ -179,29 +195,37 @@
 }
 
 .modal-backdrop {
-  animation: sqBackdropFade 0.18s ease-out backwards;
+  animation: sqConfirmFadeIn 160ms ease-out both;
 }
 
 .modal-backdrop.is-closing {
   pointer-events: none;
-  animation: sqBackdropOut 0.19s ease-in forwards;
+  animation: sqConfirmFadeOut 140ms ease-in both;
 }
 
-.modal-sheet {
-  animation: sqModalSpring 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+.modal-backdrop > .modal-sheet {
+  animation: sqConfirmScaleIn 180ms ease-out both;
 }
 
 .modal-backdrop.is-closing .modal-sheet {
-  animation: sqModalExit 0.19s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: sqConfirmScaleOut 140ms ease-in both;
+}
+
+.sheet-backdrop {
+  animation: sqConfirmFadeIn 160ms ease-out both;
 }
 
 .sheet-backdrop.is-closing {
   pointer-events: none;
-  animation: sqBackdropOut 0.19s ease-in forwards;
+  animation: sqConfirmFadeOut 140ms ease-in both;
+}
+
+.sheet-backdrop > .account-sheet {
+  animation: sqConfirmScaleIn 180ms ease-out both;
 }
 
 .sheet-backdrop.is-closing .account-sheet {
-  animation: sqBottomSheetExit 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: sqConfirmScaleOut 140ms ease-in both;
 }
 
 /* 4. Toast Notification Pop + Exit */
@@ -259,58 +283,6 @@
 .ai-route-warning .btn {
   flex-shrink: 0;
   white-space: nowrap;
-}
-
-/* 5. Tactile Press Feedback on EVERY Interactive Control */
-.btn,
-.back-pill,
-.dock-item,
-.viewer-pill,
-.floor-tab,
-.trade-pill-btn,
-.side-btn,
-.mode-tab,
-.stake-pill,
-.res-mini-btn,
-.mode-choice-btn,
-.score-cell,
-.tweaker-chip,
-.pick-chip,
-.meh-btn,
-.meh-mini-btn,
-.icon-close-btn,
-.launcher-card {
-  transition:
-    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.16s ease,
-    border-color 0.16s ease,
-    box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.15s ease,
-    opacity 0.15s ease;
-}
-
-.btn:active:not(:disabled),
-.back-pill:active,
-.dock-item:active,
-.viewer-pill:active,
-.floor-tab:active,
-.trade-pill-btn:active,
-.side-btn:active,
-.mode-tab:active,
-.stake-pill:active:not(:disabled),
-.res-mini-btn:active,
-.mode-choice-btn:active,
-.score-cell:active,
-.tweaker-chip:active,
-.pick-chip:active,
-.meh-btn:active,
-.meh-mini-btn:active,
-.icon-close-btn:active {
-  transform: scale(0.95) !important;
-}
-
-.launcher-card:active {
-  transform: scale(0.985) !important;
 }
 
 /* Subtle arrow slide on launcher card hover */
@@ -2317,16 +2289,11 @@ body.theme-sushi {
   white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
 .home-join-pill:hover {
   background: #000000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
-}
-
-.home-join-pill:active {
-  transform: scale(0.95);
 }
 
 .home-main {
@@ -4462,4 +4429,39 @@ body.theme-sushi {
   width: 26px;
   height: 26px;
   font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .golf-score-ball.is-bouncing,
+  .golf-score-result.is-popping {
+    animation: none !important;
+  }
+
+  .golf-score-ball.is-sinking {
+    animation: golfBallFadeOut 1ms linear forwards !important;
+  }
+
+  .modal-backdrop,
+  .sheet-backdrop {
+    animation: sqConfirmFadeIn 1ms linear both !important;
+  }
+
+  .modal-backdrop.is-closing,
+  .sheet-backdrop.is-closing {
+    animation: sqConfirmFadeOut 1ms linear both !important;
+  }
+
+  .modal-backdrop > .modal-sheet,
+  .sheet-backdrop > .account-sheet {
+    animation: sqConfirmFadeIn 1ms linear both !important;
+  }
+
+  .modal-backdrop.is-closing .modal-sheet,
+  .sheet-backdrop.is-closing .account-sheet {
+    animation: sqConfirmFadeOut 1ms linear both !important;
+  }
+
+  :where(button, .btn):active:not(:disabled) {
+    transform: none !important;
+  }
 }

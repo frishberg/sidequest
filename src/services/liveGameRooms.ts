@@ -124,7 +124,7 @@ export async function joinLiveGameRoom(
   return runTransaction(firebaseDb, async (transaction) => {
     const ref = roomRef(code);
     const snapshot = await transaction.get(ref);
-    if (!snapshot.exists()) throw new Error('Room not found. Check the code and try again.');
+    if (!snapshot.exists()) throw new Error('No room with that code');
     const room = snapshot.data() as LiveGameRoom;
     if (!['food', 'golf', 'sushi'].includes(room.game)) {
       throw new Error('That room is not available to join.');

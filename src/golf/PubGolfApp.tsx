@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Flag,
@@ -7,14 +7,13 @@ import {
   Trophy,
   MapPin,
   Minus,
-  Check,
   X,
   Edit3,
   Users,
   Sparkles,
 } from 'lucide-react';
 import { ACTIVITY_MODES } from './types';
-import type { ActivityMode, GolfHole, PubGolfCourse } from './types';
+import type { ActivityMode, PubGolfCourse } from './types';
 import { parForDrink } from './par';
 import { TransitLeg } from '../components/TransitLeg';
 import { CrawlRouteMap } from '../components/RouteMap';
@@ -37,6 +36,9 @@ interface PubGolfAppProps {
   onBackHome: () => void;
   onToast: (msg: string) => void;
   liveMode?: boolean;
+  livePlayerId?: string;
+  liveIsHost?: boolean;
+  liveGuestIds?: string[];
   livePlayerCount?: number;
   readOnly?: boolean;
 }
@@ -47,20 +49,20 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
   onBackHome,
   onToast,
   liveMode = false,
+  livePlayerId,
+  liveIsHost = false,
+  liveGuestIds = [],
   livePlayerCount = 0,
   readOnly = false,
 }) => {
-  const [scoreTarget, setScoreTarget] = useState<{
-    holeId: string;
-    playerId: string;
-  } | null>(null);
-  const { closing: scoreClosing, requestClose: closeScoreModal } = useClosingTransition(
-    () => setScoreTarget(null),
-    190,
-    Boolean(scoreTarget)
-  );
+  const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
+  const [selectedHoleId, setSelectedHoleId] = useState<string | null>(null);
+  const holeDotRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [draftStrokes, setDraftStrokes] = useState(3);
   const [draftPenalty, setDraftPenalty] = useState(0);
+  const [ballBouncing, setBallBouncing] = useState(false);
+  const [ballSinking, setBallSinking] = useState(false);
+  const [resultPopping, setResultPopping] = useState(false);
   const [armedAction, setArmedAction] = useState<string | null>(null);
 
   const runWithConfirm = (key: string, label: string, fn: () => void) => {
@@ -77,6 +79,11 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
   };
 
   const [setupOpen, setSetupOpen] = useState(false);
+  const { closing: setupClosing, requestClose: closeSetup } = useClosingTransition(
+    () => setSetupOpen(false),
+    140,
+    setupOpen
+  );
   const [newArea, setNewArea] = useState('Williamsburg & Greenpoint');
   const [newHoleCount, setNewHoleCount] = useState(9);
   const [newPlayers, setNewPlayers] = useState('Aron, Josh, Ken, Maya');
@@ -114,23 +121,78 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
       });
   }, [course]);
 
-  const openScoreModal = (hole: GolfHole, playerId: string) => {
-    const existing = hole.scores[playerId];
-    setDraftStrokes(existing ? existing.strokes : hole.par);
-    setDraftPenalty(existing ? existing.penalty : 0);
-    setScoreTarget({ holeId: hole.id, playerId });
-  };
+  const activePlayerId = liveMode
+    ? liveIsHost && selectedPlayerId && liveGuestIds.includes(selectedPlayerId)
+      ? selectedPlayerId
+      : livePlayerId || ''
+    : selectedPlayerId && course.players.some((player) => player.id === selectedPlayerId)
+      ? selectedPlayerId
+      : course.players[0]?.id || '';
+  const activePlayer = course.players.find((player) => player.id === activePlayerId) || null;
+  const canScorePlayer = (playerId: string) =>
+    !readOnly &&
+    (!liveMode ||
+      (playerId === livePlayerId && Boolean(livePlayerId)) ||
+      (liveIsHost && liveGuestIds.includes(playerId)));
+  const firstUnscoredHole = activePlayer
+    ? course.holes.find((hole) => !hole.scores[activePlayer.id]) || null
+    : null;
+  const activeHole = selectedHoleId
+    ? course.holes.find((hole) => hole.id === selectedHoleId) || firstUnscoredHole
+    : firstUnscoredHole;
+  const activeScore = activeHole && activePlayer ? activeHole.scores[activePlayer.id] : undefined;
+  const resultLabel = activeHole
+    ? (() => {
+        const diff = draftStrokes + draftPenalty - activeHole.par;
+        if (draftStrokes + draftPenalty === 1) return 'Hole in one!';
+        if (diff <= -2) return 'Eagle';
+        if (diff === -1) return 'Birdie';
+        if (diff === 0) return 'Par';
+        if (diff === 1) return 'Bogey';
+        if (diff === 2) return 'Double bogey';
+        return `+${diff}`;
+      })()
+    : '';
+  const roundComplete = Boolean(activePlayer && !firstUnscoredHole && !selectedHoleId);
+  const roundStrokes = activePlayer
+    ? course.holes.reduce((sum, hole) => {
+        const score = hole.scores[activePlayer.id];
+        return sum + (score?.strokes || 0) + (score?.penalty || 0);
+      }, 0)
+    : 0;
+  const roundPar = course.holes.reduce((sum, hole) => sum + hole.par, 0);
 
-  const handleSaveScore = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!scoreTarget) return;
+  useEffect(() => {
+    if (!activeHole) return;
+    setDraftStrokes(activeScore?.strokes ?? activeHole.par);
+    setDraftPenalty(activeScore?.penalty ?? 0);
+  }, [activeHole?.id, activeHole?.par, activeScore?.strokes, activeScore?.penalty, activePlayerId]);
+
+  useEffect(() => {
+    if (course.holes.length <= 10 || !activeHole) return;
+    holeDotRefs.current[activeHole.id]?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
+  }, [activeHole?.id, course.holes.length]);
+
+  useEffect(() => {
+    if (draftStrokes < 1) return;
+    setResultPopping(true);
+    const timer = window.setTimeout(() => setResultPopping(false), 180);
+    return () => window.clearTimeout(timer);
+  }, [draftStrokes, draftPenalty]);
+
+  const handleSinkIt = () => {
+    if (!activeHole || !activePlayer || !canScorePlayer(activePlayer.id)) return;
     const nextHoles = course.holes.map((h) =>
-      h.id === scoreTarget.holeId
+      h.id === activeHole.id
         ? {
             ...h,
             scores: {
               ...h.scores,
-              [scoreTarget.playerId]: {
+              [activePlayer.id]: {
                 strokes: draftStrokes,
                 penalty: draftPenalty,
               },
@@ -138,14 +200,13 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
           }
         : h
     );
-    const hole = course.holes.find((h) => h.id === scoreTarget.holeId);
-    const player = course.players.find((p) => p.id === scoreTarget.playerId);
-    const total = draftStrokes + draftPenalty;
     onUpdateCourse({ ...course, holes: nextHoles });
-    closeScoreModal();
-    if (hole && player) {
-      onToast(`${player.name} carded ${total} (${scoreTerm(total, hole.par)}) on Hole #${hole.number}`);
-    }
+    setBallSinking(true);
+    const nextHole = nextHoles.find((hole) => !hole.scores[activePlayer.id]);
+    window.setTimeout(() => {
+      setBallSinking(false);
+      setSelectedHoleId(nextHole?.id || null);
+    }, 330);
   };
 
   const handleRerollConstant = () => {
@@ -196,17 +257,10 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
       });
       onUpdateCourse(created);
       setPlanning(false);
-      setSetupOpen(false);
+      closeSetup();
       onToast(`AI planned ${created.title} (${created.holes.length} bars)!`);
     }, 320);
   };
-
-  const activeScoreHole = scoreTarget
-    ? course.holes.find((h) => h.id === scoreTarget.holeId) || null
-    : null;
-  const activeScorePlayer = scoreTarget
-    ? course.players.find((p) => p.id === scoreTarget.playerId) || null
-    : null;
 
   return (
     <div className="golf-shell fade-in">
@@ -300,11 +354,14 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
               <span>Stk</span>
               <span>+/−</span>
             </div>
-            {leaderboard.map((row, idx) => (
-              <div
-                key={row.player.id}
-                className={`golf-lb-row ${idx === 0 && row.holesPlayed > 0 ? 'leader' : ''}`}
-              >
+            {leaderboard.map((row, idx) => {
+              const canSelect = !readOnly && (
+                !liveMode || (liveIsHost && liveGuestIds.includes(row.player.id))
+              );
+              const selected = row.player.id === activePlayerId;
+              const rowClass = `golf-lb-row ${idx === 0 && row.holesPlayed > 0 ? 'leader' : ''} ${selected ? 'is-active' : ''} ${canSelect ? 'is-selectable' : ''}`;
+              const contents = (
+                <>
                 <span className="mono golf-pos">
                   {idx === 0 && row.holesPlayed > 0 ? <Trophy size={15} /> : idx + 1}
                 </span>
@@ -329,10 +386,162 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                 >
                   {row.holesPlayed > 0 ? formatToPar(row.toPar) : 'E'}
                 </span>
-              </div>
-            ))}
+                </>
+              );
+              return canSelect ? (
+                <button
+                  key={row.player.id}
+                  type="button"
+                  className={rowClass}
+                  aria-pressed={selected}
+                  onClick={() => {
+                    setSelectedPlayerId(row.player.id);
+                    setSelectedHoleId(null);
+                  }}
+                >
+                  {contents}
+                </button>
+              ) : (
+                <div key={row.player.id} className={rowClass}>{contents}</div>
+              );
+            })}
           </div>
         </section>
+
+        {!readOnly && (
+          <section className="golf-section golf-your-hole-section">
+            <div className="sec-head">
+              <div>
+                <h2>Your hole</h2>
+              </div>
+              {liveMode && liveIsHost && activePlayerId !== livePlayerId && (
+                <button
+                  type="button"
+                  className="golf-return-player"
+                  onClick={() => {
+                    setSelectedPlayerId(null);
+                    setSelectedHoleId(null);
+                  }}
+                >
+                  Your card
+                </button>
+              )}
+            </div>
+
+            {activePlayer ? (
+              <div className="box golf-your-hole-card">
+                <div
+                  className={`golf-hole-dots ${course.holes.length > 10 ? 'is-scrollable' : ''}`}
+                  aria-label="Choose a hole"
+                >
+                  {course.holes.map((hole) => (
+                    <button
+                      key={hole.id}
+                      ref={(node) => {
+                        holeDotRefs.current[hole.id] = node;
+                      }}
+                      type="button"
+                      className={`golf-hole-dot ${hole.scores[activePlayer.id] ? 'is-scored' : ''} ${activeHole?.id === hole.id ? 'is-current' : ''}`}
+                      aria-label={`Hole ${hole.number}${hole.scores[activePlayer.id] ? ', scored' : ''}`}
+                      aria-pressed={activeHole?.id === hole.id}
+                      onClick={() => setSelectedHoleId(hole.id)}
+                    >
+                      {hole.number}
+                    </button>
+                  ))}
+                </div>
+
+                {activeHole ? (
+                  <>
+                    <div className="golf-your-hole-heading">
+                      <span className="golf-hole-chip mono">
+                        <Flag size={12} /> Hole {activeHole.number} · Par {activeHole.par}
+                      </span>
+                      <strong title={activeHole.barName}>{activeHole.barName}</strong>
+                      <span>{activeHole.drink}</span>
+                    </div>
+
+                    <div className="golf-score-control">
+                      <button
+                        type="button"
+                        className="golf-score-adjust"
+                        aria-label="Subtract one sip"
+                        disabled={!canScorePlayer(activePlayer.id) || draftStrokes <= 1 || ballSinking}
+                        onClick={() => {
+                          setDraftStrokes((score) => Math.max(1, score - 1));
+                          setBallBouncing(true);
+                          window.setTimeout(() => setBallBouncing(false), 220);
+                        }}
+                      >
+                        <Minus size={20} />
+                      </button>
+                      <div className={`golf-score-ball ${ballBouncing ? 'is-bouncing' : ''} ${ballSinking ? 'is-sinking' : ''}`}>
+                        <strong className="mono">{draftStrokes + draftPenalty}</strong>
+                        <span>SIPS</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="golf-score-adjust"
+                        aria-label="Add one sip"
+                        disabled={!canScorePlayer(activePlayer.id) || draftStrokes >= 12 || ballSinking}
+                        onClick={() => {
+                          setDraftStrokes((score) => Math.min(12, score + 1));
+                          setBallBouncing(true);
+                          window.setTimeout(() => setBallBouncing(false), 220);
+                        }}
+                      >
+                        <Plus size={20} />
+                      </button>
+                    </div>
+
+                    <span className={`golf-score-result ${resultPopping ? 'is-popping' : ''}`} aria-live="polite">
+                      {resultLabel}
+                    </span>
+
+                    <div className="golf-penalty-control">
+                      <span>Penalty</span>
+                      <button
+                        type="button"
+                        aria-label="Remove penalty"
+                        disabled={!canScorePlayer(activePlayer.id) || draftPenalty <= 0}
+                        onClick={() => setDraftPenalty((penalty) => Math.max(0, penalty - 1))}
+                      >
+                        <Minus size={13} />
+                      </button>
+                      <strong className="mono">+{draftPenalty}</strong>
+                      <button
+                        type="button"
+                        aria-label="Add penalty"
+                        disabled={!canScorePlayer(activePlayer.id) || draftPenalty >= 3}
+                        onClick={() => setDraftPenalty((penalty) => Math.min(3, penalty + 1))}
+                      >
+                        <Plus size={13} />
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="btn golf-btn golf-sink-it"
+                      disabled={!canScorePlayer(activePlayer.id) || ballSinking}
+                      onClick={handleSinkIt}
+                    >
+                      Sink it
+                    </button>
+                  </>
+                ) : roundComplete ? (
+                  <div className="golf-round-complete">
+                    <Trophy size={20} />
+                    <strong>Round complete · {roundStrokes} ({formatToPar(roundStrokes - roundPar)})</strong>
+                  </div>
+                ) : (
+                  <p className="golf-round-complete">No hole selected.</p>
+                )}
+              </div>
+            ) : (
+              <div className="box golf-your-hole-card golf-score-waiting">Waiting for your player slot.</div>
+            )}
+          </section>
+        )}
 
         {/* Hole-by-Hole Scorecard */}
         <section className="golf-section">
@@ -429,9 +638,8 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
               };
             })}
             onStopAction={readOnly ? undefined : (holeId) => {
-              const hole = course.holes.find((h) => h.id === holeId);
-              const firstPlayer = course.players[0];
-              if (hole && firstPlayer) openScoreModal(hole, firstPlayer.id);
+              setSelectedHoleId(holeId);
+              document.querySelector('.golf-your-hole-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }}
           />
 
@@ -502,29 +710,26 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                     const total = sc ? sc.strokes + sc.penalty : null;
                     const diff = total !== null ? total - hole.par : null;
                     return (
-                      <button
+                      <div
                         key={pl.id}
-                        type="button"
                         className={`score-cell ${
                           diff === null
                             ? 'empty'
                             : diff < 0
                               ? 'birdie'
                               : diff === 0
-                                ? 'par'
-                                : 'bogey'
+                              ? 'par'
+                              : 'bogey'
                         }`}
-                        disabled={readOnly}
-                        onClick={() => openScoreModal(hole, pl.id)}
                       >
                         <span className="score-cell-name">{pl.name}</span>
                         <strong className="mono">
-                          {total !== null ? total : 'Tap'}
+                          {total !== null ? total : '—'}
                         </strong>
                         {total !== null && (
                           <span className="score-cell-term">{scoreTerm(total, hole.par)}</span>
                         )}
-                      </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -539,99 +744,16 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
         </section>
       </main>
 
-      {/* Score Stepper Modal */}
-      {!readOnly && scoreTarget && activeScoreHole && activeScorePlayer && (
-        <div
-          className={`modal-backdrop ${scoreClosing ? 'is-closing' : ''}`}
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeScoreModal();
-          }}
-        >
-          <div className="box modal-sheet fade-up">
-            <div className="sheet-header">
-              <div>
-                <span className="sheet-kicker">
-                  HOLE #{activeScoreHole.number} · PAR {activeScoreHole.par}
-                </span>
-                <h3>
-                  {activeScorePlayer.name} at {activeScoreHole.barName}
-                </h3>
-                <p className="sheet-sub">{activeScoreHole.drink}</p>
-              </div>
-              <button
-                type="button"
-                className="icon-close-btn"
-                onClick={closeScoreModal}
-                aria-label="Close"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveScore} className="planner-form">
-              <div className="stroke-stepper-box">
-                <span className="eyebrow">SIPS / STROKES</span>
-                <div className="stroke-controls">
-                  <button
-                    type="button"
-                    className="btn ghost"
-                    onClick={() => setDraftStrokes((s) => Math.max(1, s - 1))}
-                  >
-                    <Minus size={18} />
-                  </button>
-                  <div className="stroke-readout">
-                    <strong className="mono">{draftStrokes + draftPenalty}</strong>
-                    <span>{scoreTerm(draftStrokes + draftPenalty, activeScoreHole.par)}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn ghost"
-                    onClick={() => setDraftStrokes((s) => Math.min(12, s + 1))}
-                  >
-                    <Plus size={18} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="field-group">
-                <label>Penalty strokes (rule break, spill, hazard)</label>
-                <div className="chip-row">
-                  {[0, 1, 2, 3].map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      className={`pick-chip mono ${draftPenalty === p ? 'active' : ''}`}
-                      onClick={() => setDraftPenalty(p)}
-                    >
-                      {p === 0 ? 'No Penalty' : `+${p} Penalty`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="sheet-actions">
-                <button
-                  type="button"
-                  className="btn ghost"
-                  onClick={closeScoreModal}
-                >
-                  Cancel
-                </button>
-                <button type="submit" className="btn golf-btn">
-                  <Check size={16} />
-                  <span>Save Score ({draftStrokes + draftPenalty})</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* AI Area Course Planner Modal */}
       {!readOnly && setupOpen && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true">
+        <div
+          className={`modal-backdrop ${setupClosing ? 'is-closing' : ''}`}
+          role="dialog"
+          aria-modal="true"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeSetup();
+          }}
+        >
           <div className="box modal-sheet fade-up">
             <div className="sheet-header">
               <div>
@@ -645,7 +767,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
               <button
                 type="button"
                 className="icon-close-btn"
-                onClick={() => setSetupOpen(false)}
+                onClick={closeSetup}
                 aria-label="Close"
               >
                 <X size={18} />
@@ -740,7 +862,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                 <button
                   type="button"
                   className="btn ghost"
-                  onClick={() => setSetupOpen(false)}
+                  onClick={closeSetup}
                 >
                   Cancel
                 </button>

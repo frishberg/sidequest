@@ -56,7 +56,7 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
   const stepSize = wagerMode === 'points' ? 5 : wagerMode === 'drinks' ? 0.5 : 1;
 
   const [side, setSide] = useState<'YES' | 'NO'>(initialSide);
-  const { closing, requestClose } = useClosingTransition(onClose, 190, isOpen);
+  const { closing, requestClose } = useClosingTransition(onClose, 140, isOpen);
   const [stake, setStake] = useState<number>(mode.quickStakes[1] || 2);
   const [bump, setBump] = useState(0);
 

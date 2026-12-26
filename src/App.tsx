@@ -292,6 +292,9 @@ export function App() {
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const [authGateAllowSinglePhone, setAuthGateAllowSinglePhone] = useState(false);
   const pendingAuthResumeRef = useRef<((verified: boolean) => void) | null>(null);
+  const pendingActionUidRef = useRef<string | null>(null);
+  const resumeActionVersionRef = useRef(0);
+  const resumeAttemptedRef = useRef<string | null>(null);
 
   const mergedHistory = [...cloudHistory, ...history].reduce<HistoryEntry[]>((entries, entry) => {
     const key = entry.roomCode ? `room:${entry.roomCode}` : `entry:${entry.id}`;
@@ -430,6 +433,9 @@ export function App() {
   const finishAuthGate = (verified: boolean) => {
     const resume = pendingAuthResumeRef.current;
     pendingAuthResumeRef.current = null;
+    if (verified && resume && firebaseAuth.currentUser) {
+      pendingActionUidRef.current = firebaseAuth.currentUser.uid;
+    }
     setAuthGateOpen(false);
     resume?.(verified);
   };
@@ -438,6 +444,10 @@ export function App() {
     resume: (verified: boolean) => void,
     allowSinglePhone: boolean
   ) => {
+    resumeActionVersionRef.current += 1;
+    setLiveRoomCode(null);
+    setLiveRoom(null);
+    setInitialLiveRoom(null);
     pendingAuthResumeRef.current = resume;
     setAuthGateAllowSinglePhone(allowSinglePhone);
     if (!authReady) return;
@@ -472,18 +482,33 @@ export function App() {
   }, [firebaseUid]);
 
   useEffect(() => {
-    if (!liveRoomCode || !firebaseUid) return;
+    if (!liveRoomCode || !firebaseUid || pendingAuthResumeRef.current) return;
+    const actionVersion = resumeActionVersionRef.current;
     return subscribeLiveGameRoom(
       liveRoomCode,
-      ({ room, children }) => applyLiveRoomSnapshot(room, children),
+      ({ room, children }) => {
+        if (actionVersion === resumeActionVersionRef.current && !pendingAuthResumeRef.current) {
+          applyLiveRoomSnapshot(room, children);
+        }
+      },
       (error) => showToast(liveRoomErrorMessage(error))
     );
   }, [liveRoomCode, firebaseUid]);
 
-  const resumeAttemptedRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!firebaseUid || showOnboarding || resumeAttemptedRef.current === firebaseUid) return;
+    if (
+      !firebaseUid ||
+      showOnboarding ||
+      pendingAuthResumeRef.current ||
+      resumeAttemptedRef.current === firebaseUid
+    ) return;
+    if (pendingActionUidRef.current === firebaseUid) {
+      pendingActionUidRef.current = null;
+      resumeAttemptedRef.current = firebaseUid;
+      return;
+    }
     resumeAttemptedRef.current = firebaseUid;
+    const actionVersion = resumeActionVersionRef.current;
     let cancelled = false;
     let storedCode: string | null = null;
     try {
@@ -494,7 +519,7 @@ export function App() {
     void (storedCode ? Promise.resolve(storedCode) : getUserActiveRoomCode(firebaseUid))
       .then((code) => code ? getLiveGameRoom(code) : null)
       .then((room) => {
-        if (cancelled) return;
+        if (cancelled || actionVersion !== resumeActionVersionRef.current) return;
         if (!room || room.status === 'ended' || !room.memberIds.includes(firebaseUid)) {
           void clearPersistedActiveRoom(firebaseUid).catch(() => {});
           setLiveRoomCode(null);
@@ -506,7 +531,9 @@ export function App() {
         setLobbyInitialMode('join');
         setTab('home');
       }).catch((error) => {
-      if (!cancelled) showToast(liveRoomErrorMessage(error));
+      if (!cancelled && actionVersion === resumeActionVersionRef.current) {
+        showToast(liveRoomErrorMessage(error));
+      }
       });
     return () => {
       cancelled = true;
@@ -748,7 +775,6 @@ export function App() {
       });
       setLobbyGame(null);
       setTab('food');
-      showToast(`Room ${cfg.roomCode} live · ${created.title}`);
       return;
     }
 
@@ -777,7 +803,6 @@ export function App() {
       });
       setLobbyGame(null);
       setTab('palshi');
-      showToast(`Room ${cfg.roomCode} live · PALSHI Floor Open`);
       return;
     }
 
@@ -829,7 +854,6 @@ export function App() {
       });
       setLobbyGame(null);
       setTab('golf');
-      showToast(`Room ${cfg.roomCode} live · ${created.title}`);
       return;
     }
 
@@ -869,7 +893,6 @@ export function App() {
       });
       setLobbyGame(null);
       setTab('sushi');
-      showToast(`Room ${cfg.roomCode} live · Roll Call Started`);
     }
   };
 
@@ -886,7 +909,29 @@ export function App() {
       showToast('This Pub Golf round is immortalized. Unimmortalize it in Game History to edit.');
       return;
     }
-    const normalizedNext = normalizeGolfCourse(next);
+    const normalizedCourse = normalizeGolfCourse(next);
+    const normalizedNext = liveRoom?.game === 'golf'
+      ? {
+          ...normalizedCourse,
+          holes: normalizedCourse.holes.map((hole) => {
+            const previousScores = golfCourse.holes.find((item) => item.id === hole.id)?.scores || {};
+            const scores = { ...hole.scores };
+            const scorePlayerIds = new Set([...Object.keys(previousScores), ...Object.keys(scores)]);
+            scorePlayerIds.forEach((playerId) => {
+              const previous = previousScores[playerId];
+              const nextScore = scores[playerId];
+              if (JSON.stringify(previous) === JSON.stringify(nextScore)) return;
+              const target = liveRoom.players.find((player) => player.id === playerId);
+              const mayWrite = playerId === firebaseUid ||
+                (liveRoom.hostId === firebaseUid && Boolean(target?.isGuest));
+              if (mayWrite) return;
+              if (previous) scores[playerId] = previous;
+              else delete scores[playerId];
+            });
+            return { ...hole, scores };
+          }),
+        }
+      : normalizedCourse;
     setGolfCourse(normalizedNext);
     if (liveRoom?.game === 'golf' && liveRoomCode) {
       const shared = {
@@ -1298,6 +1343,9 @@ export function App() {
           onBackHome={handleBackToRoot}
           onToast={showToast}
           liveMode={liveRoom?.game === 'golf'}
+          livePlayerId={firebaseUid || undefined}
+          liveIsHost={Boolean(liveRoom && liveRoom.hostId === firebaseUid)}
+          liveGuestIds={liveRoom?.players.filter((player) => player.isGuest).map((player) => player.id) || []}
           livePlayerCount={liveRoom?.players.length}
           readOnly={liveRoom?.status === 'ended' && liveRoom.game === 'golf'}
         />

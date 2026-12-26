@@ -696,7 +696,6 @@ body.theme-golf {
 
 .btn.golf-btn:hover:not(:disabled) {
   background: #1d3c6b;
-  transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(19, 41, 75, 0.22);
 }
 
@@ -1027,7 +1026,6 @@ body.theme-gems {
 
 .btn.gems-btn:hover:not(:disabled) {
   background: #e5ff80;
-  transform: translateY(-1px);
   box-shadow: 0 0 24px rgba(217, 255, 77, 0.36);
 }
 

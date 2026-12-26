@@ -41,7 +41,7 @@ export const RateModal: React.FC<RateModalProps> = ({
   const [actualDish, setActualDish] = useState('');
   const [notes, setNotes] = useState('');
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(undefined);
-  const { closing, requestClose } = useClosingTransition(onClose, 190, isOpen);
+  const { closing, requestClose } = useClosingTransition(onClose, 140, isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -257,7 +257,7 @@ export const RateModal: React.FC<RateModalProps> = ({
           </div>
 
           <div className="sheet-actions">
-            <button type="button" className="btn ghost" onClick={onClose}>
+            <button type="button" className="btn ghost" onClick={requestClose}>
               Cancel
             </button>
             <button type="submit" className="btn">
