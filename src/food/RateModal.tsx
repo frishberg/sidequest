@@ -3,6 +3,18 @@ import { X, Minus, Plus, Camera, Check } from 'lucide-react';
 import { useClosingTransition } from '../hooks/useClosingTransition';
 import type { CrawlStop, FoodCrawl, StopRating } from './types';
 import { computeRatingScore } from './planner';
+import { loadUser } from '../services/userIdentity';
+
+function resolveReviewerId(crawl: FoodCrawl, fallbackId: string | null): string {
+  const user = loadUser();
+  if (user?.firstName) {
+    const match = crawl.crew.find(
+      (m) => m.name.trim().toLowerCase() === user.firstName.trim().toLowerCase()
+    );
+    if (match) return match.id;
+  }
+  return fallbackId || crawl.crew[0]?.id || '';
+}
 
 interface RateModalProps {
   isOpen: boolean;
@@ -22,8 +34,8 @@ export const RateModal: React.FC<RateModalProps> = ({
   onSaveRating,
 }) => {
   const [stopId, setStopId] = useState<string>(initialStopId || crawl.stops[0]?.id || '');
-  const [reviewerId, setReviewerId] = useState<string>(
-    initialReviewerId || crawl.crew[0]?.id || ''
+  const [reviewerId, setReviewerId] = useState<string>(() =>
+    resolveReviewerId(crawl, initialReviewerId)
   );
   const [scores, setScores] = useState<Record<string, number>>({});
   const [actualDish, setActualDish] = useState('');
@@ -34,7 +46,7 @@ export const RateModal: React.FC<RateModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     const sId = initialStopId || crawl.stops[0]?.id || '';
-    const rId = initialReviewerId || crawl.crew[0]?.id || '';
+    const rId = resolveReviewerId(crawl, initialReviewerId);
     setStopId(sId);
     setReviewerId(rId);
   }, [isOpen, initialStopId, initialReviewerId, crawl]);
@@ -130,23 +142,6 @@ export const RateModal: React.FC<RateModalProps> = ({
         <form onSubmit={handleSubmit} className="rate-form">
           <div className="rate-scroll-body">
           <div className="rate-pickers">
-            <div className="field-group">
-              <label>Who&apos;s rating?</label>
-              <div className="reviewer-pills">
-                {crawl.crew.map((member) => (
-                  <button
-                    key={member.id}
-                    type="button"
-                    className={`reviewer-pill ${reviewerId === member.id ? 'active' : ''}`}
-                    onClick={() => setReviewerId(member.id)}
-                  >
-                    <span className="swatch" style={{ background: member.color }} />
-                    {member.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             <div className="field-group">
               <label htmlFor="stop-select">Stop</label>
               <select
