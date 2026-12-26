@@ -80,10 +80,15 @@ export function getAiProxyUrl(): string {
   const envUrl = (import.meta.env.VITE_AI_PROXY_URL as string | undefined)?.trim();
   if (envUrl) return envUrl;
   try {
-    return (localStorage.getItem(PROXY_URL_STORAGE) || '').trim();
+    const stored = (localStorage.getItem(PROXY_URL_STORAGE) || '').trim();
+    if (stored) return stored;
   } catch {
-    return '';
+    // ignore
   }
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('aronfrishberg.com')) {
+    return '/api/sidequest-ai';
+  }
+  return '';
 }
 
 export function setAiProxyUrl(url: string): void {
