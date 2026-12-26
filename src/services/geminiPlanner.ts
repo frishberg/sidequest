@@ -1,6 +1,6 @@
 import type { FoodCrawl } from '../food/types';
 import type { PubGolfCourse } from '../golf/types';
-import { consumeAiQuota, getRateLimitStatus, loadUser } from './userIdentity';
+import { AI_LIMIT_ENABLED, consumeAiQuota, getRateLimitStatus, loadUser } from './userIdentity';
 
 const GEMINI_KEY_STORAGE = 'sidequest_gemini_api_key';
 const PROXY_URL_STORAGE = 'sidequest_ai_proxy_url';
@@ -152,7 +152,7 @@ export async function generateRouteWithGemini(params: {
   const user = loadUser();
   const userId = user?.userId || 'guest';
   const quota = getRateLimitStatus(userId);
-  if (quota.remaining <= 0) {
+  if (AI_LIMIT_ENABLED && quota.remaining <= 0) {
     throw new Error(`Daily AI limit reached (${quota.limit}/${quota.limit}). Resets tomorrow.`);
   }
 

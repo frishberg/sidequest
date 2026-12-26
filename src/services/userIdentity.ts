@@ -16,6 +16,7 @@ export interface RateLimitStatus {
 const USER_STORAGE_KEY = 'sidequest_user_v1';
 const QUOTA_STORAGE_KEY = 'sidequest_ai_quota_v1';
 export const DAILY_AI_PLAN_LIMIT = 10;
+export const AI_LIMIT_ENABLED = false; // TODO: revert to true after testing
 
 export function formatPhoneDisplay(raw: string): string {
   const digits = raw.replace(/\D/g, '').slice(0, 10);
@@ -98,7 +99,7 @@ export function getRateLimitStatus(userId = 'guest'): RateLimitStatus {
     return {
       used,
       limit: DAILY_AI_PLAN_LIMIT,
-      remaining: Math.max(0, DAILY_AI_PLAN_LIMIT - used),
+      remaining: AI_LIMIT_ENABLED ? Math.max(0, DAILY_AI_PLAN_LIMIT - used) : 9999,
       dateKey,
     };
   } catch {
