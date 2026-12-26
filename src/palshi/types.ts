@@ -14,7 +14,7 @@ export interface WagerMode {
 export const WAGER_MODES: Record<WagerModeId, WagerMode> = {
   drinks: {
     id: 'drinks',
-    label: 'Drinks / Beers',
+    label: 'Drinks',
     unitSingular: 'drink',
     unitPlural: 'drinks',
     symbol: 'drinks',
@@ -24,7 +24,7 @@ export const WAGER_MODES: Record<WagerModeId, WagerMode> = {
   },
   points: {
     id: 'points',
-    label: 'Bragging Points',
+    label: 'Points',
     unitSingular: 'pt',
     unitPlural: 'pts',
     symbol: 'pts',
@@ -34,7 +34,7 @@ export const WAGER_MODES: Record<WagerModeId, WagerMode> = {
   },
   dares: {
     id: 'dares',
-    label: 'Favor Tokens',
+    label: 'Favors',
     unitSingular: 'token',
     unitPlural: 'tokens',
     symbol: 'tkns',
@@ -44,7 +44,7 @@ export const WAGER_MODES: Record<WagerModeId, WagerMode> = {
   },
   cash: {
     id: 'cash',
-    label: 'Friendly Stakes ($)',
+    label: 'Cash',
     unitSingular: 'dollar',
     unitPlural: 'dollars',
     symbol: '$',

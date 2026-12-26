@@ -688,7 +688,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                             onClick={() => setWagerMode(id)}
                           >
                             <strong>{m.label}</strong>
-                            <span className="mono">{m.startingBankroll} {m.unitPlural}</span>
                           </button>
                         );
                       })}

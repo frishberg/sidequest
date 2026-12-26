@@ -640,10 +640,10 @@
   gap: 10px;
 }
 
-@media (max-width: 520px) {
-  .big-choice-grid-2 {
-    grid-template-columns: 1fr;
-  }
+.lobby-theme-palshi .big-tile-choice {
+  text-align: center;
+  justify-items: center;
+  padding: 13px 14px;
 }
 
 .big-tile-choice {
