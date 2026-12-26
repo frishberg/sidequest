@@ -36,6 +36,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
 }) => {
   const [plannerOpen, setPlannerOpen] = useState(false);
   const [tweakHistory, setTweakHistory] = useState<AiChatTurn[]>([]);
+  const [standingsView, setStandingsView] = useState<string>('all');
   const [rateTarget, setRateTarget] = useState<{
     stopId: string | null;
     reviewerId: string | null;
@@ -64,6 +65,42 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
 
     return { ratedList, visitedStops, leader, avgScore, nextStop };
   }, [crawl]);
+
+  const activeReviewer =
+    standingsView === 'all'
+      ? null
+      : crawl.crew.find((m) => m.id === standingsView) || null;
+
+  const displayedStandings = useMemo(() => {
+    if (!activeReviewer) {
+      return stats.ratedList.map((item, idx) => ({
+        stop: item.stop,
+        displayScore: item.avg,
+        groupAvg: item.avg,
+        groupRank: idx + 1,
+        personalRating: null as StopRating | null,
+      }));
+    }
+    const groupRankById = new Map<string, { rank: number; avg: number }>();
+    stats.ratedList.forEach((item, idx) => {
+      groupRankById.set(item.stop.id, { rank: idx + 1, avg: item.avg });
+    });
+    return crawl.stops
+      .map((stop) => {
+        const personal = stop.ratings[activeReviewer.id];
+        if (!personal) return null;
+        const grp = groupRankById.get(stop.id);
+        return {
+          stop,
+          displayScore: personal.score10,
+          groupAvg: grp?.avg ?? personal.score10,
+          groupRank: grp?.rank ?? 1,
+          personalRating: personal,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null)
+      .sort((a, b) => b.displayScore - a.displayScore);
+  }, [activeReviewer, crawl.stops, stats.ratedList]);
 
   return (
     <div className="food-shell fade-in">
@@ -185,19 +222,35 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
               <span className="eyebrow">LIVE LEADERBOARD</span>
               <h2>The Standings</h2>
             </div>
-            <div className="sync-chip">
-              <span className="sync-dot" />
-              <span>Live</span>
+            <div className="lb-filter-wrap">
+              <select
+                aria-label="Filter standings by reviewer"
+                className="lb-view-select"
+                value={activeReviewer ? activeReviewer.id : 'all'}
+                onChange={(e) => setStandingsView(e.target.value)}
+              >
+                <option value="all">Everyone (Avg)</option>
+                {crawl.crew.map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.name}&apos;s Ranks
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
-          {stats.ratedList.length === 0 ? (
+          {displayedStandings.length === 0 ? (
             <div className="box lb-empty">
               <div>
-                <h3>First plate incoming.</h3>
+                <h3>
+                  {activeReviewer
+                    ? `${activeReviewer.name} hasn't scored yet.`
+                    : 'First plate incoming.'}
+                </h3>
                 <p>
-                  No stops scored yet. Tap Stop #1 below to log your crew&apos;s first rating and
-                  kick off the standings.
+                  {activeReviewer
+                    ? `Log ${activeReviewer.name}'s first rating to see their personal rankings.`
+                    : "No stops scored yet. Tap Stop #1 below to log your crew's first rating and kick off the standings."}
                 </p>
               </div>
               <button
@@ -206,23 +259,23 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                 onClick={() =>
                   setRateTarget({
                     stopId: crawl.stops[0]?.id || null,
-                    reviewerId: crawl.crew[0]?.id || null,
+                    reviewerId: activeReviewer?.id || crawl.crew[0]?.id || null,
                   })
                 }
               >
-                Rate Stop #1
+                {activeReviewer ? `Rate as ${activeReviewer.name}` : 'Rate Stop #1'}
               </button>
             </div>
           ) : (
             <div className="lb-list">
-              {stats.ratedList.map((item, idx) => (
+              {displayedStandings.map((item, idx) => (
                 <div
                   key={item.stop.id}
                   className={`box lb-row ${idx === 0 ? 'rank-1' : ''}`}
                   onClick={() =>
                     setRateTarget({
                       stopId: item.stop.id,
-                      reviewerId: crawl.crew[0]?.id || null,
+                      reviewerId: activeReviewer?.id || crawl.crew[0]?.id || null,
                     })
                   }
                 >
@@ -232,22 +285,29 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                   <div className="lb-info">
                     <div className="lb-name">{item.stop.name}</div>
                     <div className="lb-sub">
-                      {item.stop.order} · {item.stop.neighborhood}
+                      {item.personalRating?.actualDish || item.stop.order} · {item.stop.neighborhood}
                     </div>
                   </div>
                   <div className="lb-splits">
-                    {crawl.crew.map((member) => {
-                      const r = item.stop.ratings[member.id];
-                      if (!r) return null;
-                      return (
-                        <span key={member.id} className="split-pill">
-                          <span className="swatch" style={{ background: member.color }} />
-                          {member.name} {r.score10.toFixed(1)}
-                        </span>
-                      );
-                    })}
+                    {activeReviewer ? (
+                      <span className="split-pill">
+                        <span className="swatch" style={{ background: activeReviewer.color }} />
+                        Group avg {item.groupAvg.toFixed(1)} · #{item.groupRank} overall
+                      </span>
+                    ) : (
+                      crawl.crew.map((member) => {
+                        const r = item.stop.ratings[member.id];
+                        if (!r) return null;
+                        return (
+                          <span key={member.id} className="split-pill">
+                            <span className="swatch" style={{ background: member.color }} />
+                            {member.name} {r.score10.toFixed(1)}
+                          </span>
+                        );
+                      })
+                    )}
                   </div>
-                  <div className="lb-total mono">{item.avg.toFixed(1)}</div>
+                  <div className="lb-total mono">{item.displayScore.toFixed(1)}</div>
                 </div>
               ))}
             </div>
