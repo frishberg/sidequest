@@ -473,10 +473,12 @@ body.theme-palshi {
 }
 
 .trade-glance-cell {
+  min-width: 0;
+  overflow: hidden;
   background: rgba(0, 0, 0, 0.03);
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 10px;
-  padding: 12px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -496,12 +498,13 @@ body.theme-palshi {
 }
 
 .trade-glance-cell strong {
-  font-size: 18px;
+  font-size: clamp(14px, 4vw, 17px);
   line-height: 1.2;
   color: #0b2419;
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
 }
 
 .trade-glance-cell small {
