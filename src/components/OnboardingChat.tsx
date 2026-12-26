@@ -235,7 +235,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     await delay(1400);
     await showTypingThen(1000);
     addMessage(`you're in, ${saved.firstName.toLowerCase()}.`, 'bot');
-    await delay(1400);
+    await delay(2400);
     if (!cancelledRef.current) {
       onComplete(saved);
     }
