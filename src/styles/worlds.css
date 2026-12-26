@@ -1530,12 +1530,15 @@ body.theme-sushi {
   font-weight: 800;
   letter-spacing: -0.04em;
   color: #161917;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'zero' 0;
   animation: sushiPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sushi-big-readout span {
   font-size: 13px;
   color: #6b5f53;
+  white-space: nowrap;
 }
 
 @keyframes sushiPop {
@@ -1634,10 +1637,10 @@ body.theme-sushi {
 }
 
 .sushi-player-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   width: 100%;
   box-sizing: border-box;
@@ -1673,17 +1676,16 @@ body.theme-sushi {
 }
 
 .sushi-player-left {
-  display: flex;
+  display: grid;
+  grid-template-columns: 18px 26px minmax(0, 1fr);
   align-items: center;
-  gap: 7px;
-  flex: 1 1 auto;
+  column-gap: 7px;
   min-width: 0;
   overflow: hidden;
 }
 
 .sushi-player-left > div {
   min-width: 0;
-  flex: 1 1 auto;
   overflow: hidden;
 }
 
@@ -1727,6 +1729,7 @@ body.theme-sushi {
   flex-shrink: 0;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'zero' 0;
 }
 
 /* --- FULLSCREEN ULTRA-SIMPLE +/- TABLE COUNTER --- */
@@ -1745,41 +1748,8 @@ body.theme-sushi {
 .sushi-fs-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
-}
-
-.sushi-fs-players {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-}
-
-.sushi-fs-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  border: 1.5px solid #d5c7b2;
-  background: #fffcf7;
-  color: #5b5147;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.sushi-fs-pill.active {
-  background: #161917;
-  color: #faf7f0;
-  border-color: #161917;
-}
-
-.sushi-fs-pill:disabled {
-  cursor: default;
 }
 
 .sushi-fs-exit {
@@ -1820,6 +1790,8 @@ body.theme-sushi {
   font-weight: 800;
   letter-spacing: -0.05em;
   color: #161917;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'zero' 0;
   animation: sushiPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1827,6 +1799,7 @@ body.theme-sushi {
   font-size: 16px;
   font-weight: 700;
   color: #6b5f53;
+  white-space: nowrap;
 }
 
 .sushi-fs-controls {

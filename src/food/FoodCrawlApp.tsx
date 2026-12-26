@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  Star,
   MapPin,
   Clock,
+  Star,
   Trophy,
 } from 'lucide-react';
 import type { FoodCrawl, StopRating } from './types';
@@ -26,7 +26,8 @@ interface FoodCrawlAppProps {
   onToast: (msg: string) => void;
   liveMode?: boolean;
   livePlayerId?: string;
-  livePlayerIsGuest?: boolean;
+  livePlayerIsHost?: boolean;
+  liveGuestIds?: string[];
   livePlayerCount?: number;
   readOnly?: boolean;
 }
@@ -41,7 +42,8 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
   onToast,
   liveMode = false,
   livePlayerId,
-  livePlayerIsGuest = false,
+  livePlayerIsHost = false,
+  liveGuestIds = [],
   livePlayerCount = 0,
   readOnly = false,
 }) => {
@@ -54,7 +56,12 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
   } | null>(null);
 
   const crawl = crawls.find((c) => c.id === activeCrawlId) || crawls[0];
-  const canRate = !readOnly && (!liveMode || Boolean(livePlayerId && !livePlayerIsGuest));
+  const canRate = !readOnly && (!liveMode || Boolean(livePlayerId));
+  const allowedReviewerIds = liveMode
+    ? livePlayerIsHost
+      ? [livePlayerId, ...liveGuestIds].filter((id): id is string => Boolean(id))
+      : livePlayerId ? [livePlayerId] : []
+    : crawl.crew.map((member) => member.id);
   const openRating = (stopId: string | null, reviewerId?: string | null) => {
     if (!canRate) return;
     setRateTarget({
@@ -140,16 +147,6 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
           </div>
 
           {liveMode && <span className="live-room-pill">Live · {livePlayerCount}</span>}
-          {canRate ? (
-            <button
-              type="button"
-              className="game-nav-action"
-              onClick={() => openRating(stats.nextStop?.id || crawl.stops[0]?.id || null)}
-            >
-              <Star size={13} strokeWidth={2.5} />
-              <span>Rate</span>
-            </button>
-          ) : <span className="game-nav-action-placeholder" />}
         </div>
       </header>
 
@@ -178,7 +175,6 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                 <span className="crew-chip-name">{member.name}</span>
               </span>
             ))}
-            <span className="criteria-count mono">{crawl.criteria.length} custom criteria</span>
           </div>
 
           {canRate && <div className="hero-ctas">
@@ -194,12 +190,6 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
 
           {/* Summary Stat Strip */}
           <div className="stats-strip">
-            <div className="box stat-card">
-              <span className="stat-label">Stops Rated</span>
-              <strong className="stat-val mono">
-                {stats.visitedStops} / {crawl.stops.length}
-              </strong>
-            </div>
             <div className="box stat-card stat-leader">
               <span className="stat-label">Current #1</span>
               <strong className="stat-val">
@@ -254,24 +244,13 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
           {displayedStandings.length === 0 ? (
             <div className="box lb-empty">
               <div>
-                <h3>
-                  {activeReviewer
-                    ? `${activeReviewer.name} hasn't scored yet.`
-                    : 'First plate incoming.'}
-                </h3>
+                <h3>No scores yet</h3>
                 <p>
                   {activeReviewer
-                    ? `Log ${activeReviewer.name}'s first rating to see their personal rankings.`
-                    : "No stops scored yet. Tap Stop #1 below to log your crew's first rating and kick off the standings."}
+                    ? `${activeReviewer.name}'s rankings will appear here after their first rating.`
+                    : 'Rate a stop to start the leaderboard.'}
                 </p>
               </div>
-              {canRate && <button
-                type="button"
-                className="btn small"
-                onClick={() => openRating(crawl.stops[0]?.id || null, activeReviewer?.id)}
-              >
-                {activeReviewer ? `Rate as ${activeReviewer.name}` : 'Rate Stop #1'}
-              </button>}
             </div>
           ) : (
             <div className="lb-list">
@@ -279,7 +258,6 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                 <div
                   key={item.stop.id}
                   className={`box lb-row ${idx === 0 ? 'rank-1' : ''}`}
-                  onClick={canRate ? () => openRating(item.stop.id, activeReviewer?.id) : undefined}
                 >
                   <div className="lb-rank mono">
                     {idx === 0 ? <Trophy size={16} /> : `#${idx + 1}`}
@@ -400,7 +378,6 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
           <CrawlRouteMap
             theme="food"
             city={crawl.city}
-            actionLabel={canRate ? 'Rate Stop' : undefined}
             stops={crawl.stops.map((s) => {
               const vals = Object.values(s.ratings);
               const avg = vals.length ? vals.reduce((sum, r) => sum + r.score10, 0) / vals.length : null;
@@ -417,7 +394,6 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                 lng: s.lng,
               };
             })}
-            onStopAction={canRate ? (stopId) => openRating(stopId, activeReviewer?.id) : undefined}
           />
 
           <div className="stops-timeline">
@@ -469,7 +445,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                           className="btn small"
                           onClick={() => openRating(stop.id)}
                         >
-                          {ratingVals.length > 0 ? 'Update Score' : 'Rate Stop'}
+                          Rate Stop
                         </button>
                       </div>}
                     </div>
@@ -483,46 +459,11 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                     <div className="ratings-grid">
                       {crawl.crew.map((member) => {
                         const r = stop.ratings[member.id];
-                        if (!r) {
-                          return (
-                            <div key={member.id} className="rev-card waiting">
-                              <span>
-                                <strong>{member.name}</strong> hasn&apos;t scored yet
-                              </span>
-                              {canRate && <button
-                                type="button"
-                                className="btn small ghost"
-                                onClick={() => openRating(stop.id, member.id)}
-                              >
-                                Rate
-                              </button>}
-                            </div>
-                          );
-                        }
                         return (
-                          <div key={member.id} className="rev-card">
-                            <div className="rev-head">
-                              <span className="rev-name">
-                                <span className="swatch" style={{ background: member.color }} />
-                                {member.name}
-                              </span>
-                              <span className="mono rev-score">
-                                {r.score10.toFixed(1)}
-                                <small>
-                                  ({r.raw.toFixed(1)}/{r.maxPossible})
-                                </small>
-                              </span>
-                            </div>
-                            {r.actualDish && (
-                              <p className="rev-actual-dish">
-                                <span>Got:</span> {r.actualDish}
-                              </p>
-                            )}
-                            {r.notes && <p className="rev-note">&ldquo;{r.notes}&rdquo;</p>}
-                            {r.photoDataUrl && (
-                              <img src={r.photoDataUrl} alt={stop.name} className="rev-photo" />
-                            )}
-                          </div>
+                          <span key={member.id} className="rating-status-chip">
+                            <span className="swatch" style={{ background: member.color }} />
+                            {member.name} {r ? r.score10.toFixed(1) : '…'}
+                          </span>
                         );
                       })}
                     </div>
@@ -552,6 +493,8 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
         crawl={crawl}
         initialStopId={rateTarget?.stopId ?? null}
         initialReviewerId={rateTarget?.reviewerId ?? null}
+        allowedReviewerIds={allowedReviewerIds}
+        showReviewerSelect={!liveMode || (livePlayerIsHost && liveGuestIds.length > 0)}
         onClose={() => setRateTarget(null)}
         onSaveRating={(stopId, rating) => {
           onSaveRating(crawl.id, stopId, rating);

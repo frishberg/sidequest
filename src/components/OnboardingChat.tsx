@@ -14,6 +14,7 @@ import {
   sendPhoneSmsCode,
 } from '../services/firebase';
 import type { ConfirmationResult } from 'firebase/auth';
+import { useClosingTransition } from '../hooks/useClosingTransition';
 
 interface ChatMsg {
   id: number;
@@ -55,6 +56,11 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({
   allowSinglePhone = true,
   onCancel,
 }) => {
+  const { closing, requestClose } = useClosingTransition(
+    () => onCancel?.(),
+    140,
+    verifyOnly && Boolean(onCancel)
+  );
   const initialPhoneValue = initialPhone
     ? initialPhone.includes('(') ? initialPhone : formatPhoneDisplay(initialPhone)
     : '';
@@ -419,7 +425,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({
 
   /* 2. GATSBY-FAITHFUL TEXTING SHEET (TOP-DOWN THREAD, HAIRLINE COMPOSER) */
   return (
-    <div className={`onb-screen ${verifyOnly ? 'is-auth-gate' : ''}`}>
+    <div className={`onb-screen ${verifyOnly ? 'is-auth-gate' : ''} ${closing ? 'is-closing' : ''}`}>
       {showSmsBanner && stepRef.current === 2 && (
         <button
           type="button"
@@ -442,7 +448,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({
       <header className="onb-header onb-header-centered">
         <span className="onb-wordmark-centered">sidequest</span>
         {verifyOnly && onCancel && (
-          <button type="button" className="onb-close-btn" onClick={onCancel} aria-label="Close">
+          <button type="button" className="onb-close-btn" onClick={requestClose} aria-label="Close">
             <X size={20} strokeWidth={1.8} />
           </button>
         )}

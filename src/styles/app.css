@@ -393,14 +393,37 @@
   padding: 10px 18px;
   border-radius: 999px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  width: max-content;
   max-width: calc(100vw - 32px);
+  box-sizing: border-box;
   text-align: center;
   line-height: 1.35;
   white-space: normal;
   overflow-wrap: anywhere;
-  max-height: calc(2.7em + 20px);
+  display: block;
   overflow: hidden;
+  text-overflow: clip;
+  max-height: calc(1.35em * 2);
   animation: fadeUp 0.22s var(--ease);
+}
+
+.join-code-input::placeholder {
+  color: #aaa49b;
+  opacity: 1;
+}
+
+.history-live-chip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 7px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e4f4e9;
+  color: #247444;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
 
 .toast-kalshi {
@@ -936,6 +959,10 @@
 }
 
 .food-lede {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   font-size: 17px;
   color: var(--muted);
   margin: 0 0 16px;
@@ -967,12 +994,6 @@
   font-weight: 700;
 }
 
-.criteria-count {
-  font-size: 12px;
-  color: var(--muted);
-  margin-left: 4px;
-}
-
 .swatch {
   width: 9px;
   height: 9px;
@@ -990,7 +1011,7 @@
 
 .stats-strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -1271,9 +1292,31 @@
 }
 
 .ratings-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+}
+
+.rating-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 5px 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rating-status-chip .swatch {
+  flex-shrink: 0;
 }
 
 .rev-card {
@@ -2250,6 +2293,31 @@
   flex-shrink: 0;
 }
 
+.rate-sheet .sheet-header > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.rate-stop-title {
+  margin: 0 0 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.rate-sheet .sheet-kicker {
+  display: block;
+  border: 0;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .rate-sheet .rate-form {
   display: flex;
   flex-direction: column;
@@ -2323,6 +2391,11 @@
   font-size: 22px;
   font-weight: 800;
   line-height: 1;
+}
+
+.rate-sheet .sheet-actions .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sheet-score-raw {

@@ -14,7 +14,7 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import type { HistoryEntry } from '../utils/historyStore';
+import { formatHistoryDate, type HistoryEntry } from '../utils/historyStore';
 import type { FoodCrawl } from '../food/types';
 import type { PubGolfCourse } from '../golf/types';
 import type { GemCrawl } from '../gems/types';
@@ -278,9 +278,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                             )}
                           </div>
                           <span className="history-meta mono">
-                            {entry.dateLabel} · {entry.summaryStat}
+                            {formatHistoryDate(entry.updatedAt)} · {entry.summaryStat}
                             {!isHost && entry.hostName ? ` · Host: ${entry.hostName}` : ''}
                           </span>
+                          {(entry.status === 'lobby' || entry.status === 'active') && (
+                            <span className="history-live-chip">Live</span>
+                          )}
                         </div>
                       </button>
 

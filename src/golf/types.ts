@@ -16,20 +16,20 @@ export const ACTIVITY_MODES: Record<ActivityMode, ActivityModeMeta> = {
   },
   constant_random: {
     id: 'constant_random',
-    label: 'Constant Random',
-    shortLabel: 'Constant Random',
+    label: 'Same rule all night',
+    shortLabel: 'Same rule all night',
     description: 'One house rule at every bar.',
   },
   totally_random: {
     id: 'totally_random',
-    label: 'Totally Random',
-    shortLabel: 'Totally Random',
+    label: 'New rule each bar',
+    shortLabel: 'New rule each bar',
     description: 'Fresh random rule per bar.',
   },
   preset: {
     id: 'preset',
-    label: 'Pre-set',
-    shortLabel: 'Pre-set',
+    label: 'Write my own',
+    shortLabel: 'Write my own',
     description: 'Type your own rule per bar.',
   },
 };

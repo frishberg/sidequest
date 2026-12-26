@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { SushiSession, SushiUnit } from './types';
 import { makeSushiPlayer } from './types';
+import { useClosingTransition } from '../hooks/useClosingTransition';
 
 interface SushiAppProps {
   session: SushiSession;
@@ -48,6 +49,16 @@ export const SushiApp: React.FC<SushiAppProps> = ({
   const [fullscreen, setFullscreen] = useState(false);
   const [bumpKey, setBumpKey] = useState(0);
   const [setupOpen, setSetupOpen] = useState(false);
+  const { closing: fullscreenClosing, requestClose: closeFullscreen } = useClosingTransition(
+    () => setFullscreen(false),
+    140,
+    fullscreen
+  );
+  const { closing: setupClosing, requestClose: closeSetup } = useClosingTransition(
+    () => setSetupOpen(false),
+    140,
+    setupOpen
+  );
   const [confirmReset, setConfirmReset] = useState(false);
 
   const [draftRestaurant, setDraftRestaurant] = useState(session.restaurant);
@@ -137,7 +148,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
       players,
     });
     setActivePlayerId(players[0].id);
-    setSetupOpen(false);
+    closeSetup();
     onToast(`Updated table at ${draftRestaurant.trim() || 'AYCE Sushi'}`);
   };
 
@@ -154,28 +165,16 @@ export const SushiApp: React.FC<SushiAppProps> = ({
         : `$${session.pricePerPerson} AYCE`;
 
     return (
-      <div className="sushi-fullscreen fade-in" role="region" aria-label="Fullscreen sushi counter">
+      <div
+        className={`sushi-fullscreen ${fullscreenClosing ? 'is-closing' : ''}`}
+        role="region"
+        aria-label="Fullscreen sushi counter"
+      >
         <div className="sushi-fs-top">
-        <div className="sushi-fs-players">
-            {session.players
-              .filter((p) => p.id === activePlayer.id || canSelectPlayer(p.id))
-              .map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={`sushi-fs-pill ${p.id === activePlayer.id ? 'active' : ''}`}
-                onClick={() => canSelectPlayer(p.id) && setActivePlayerId(p.id)}
-                disabled={p.id === activePlayer.id || !canSelectPlayer(p.id)}
-              >
-                <span>{p.name}</span>
-                <strong className="mono">{p.count}</strong>
-              </button>
-            ))}
-          </div>
           <button
             type="button"
             className="sushi-fs-exit"
-            onClick={() => setFullscreen(false)}
+            onClick={closeFullscreen}
             aria-label="Exit fullscreen counter"
           >
             <Minimize2 size={16} />
@@ -290,12 +289,11 @@ export const SushiApp: React.FC<SushiAppProps> = ({
                   {activePlayer.count}
                 </strong>
                 <span className="mono">
-                  {unitLabel}
                   {activePlayer.count > 0
-                    ? ` · $${(session.pricePerPerson / activePlayer.count).toFixed(2)}/${
+                    ? `$${(session.pricePerPerson / activePlayer.count).toFixed(2)}/${
                         session.unit === 'pieces' ? 'pc' : 'pl'
                       }`
-                    : ''}
+                    : unitLabel}
                 </span>
               </div>
 
@@ -382,7 +380,15 @@ export const SushiApp: React.FC<SushiAppProps> = ({
       </main>
 
       {!readOnly && setupOpen && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sushi-setup-title">
+        <div
+          className={`modal-backdrop ${setupClosing ? 'is-closing' : ''}`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sushi-setup-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeSetup();
+          }}
+        >
           <div className="modal-sheet sushi-modal fade-up">
             <div className="sheet-header">
               <div>
@@ -392,7 +398,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
               <button
                 type="button"
                 className="icon-close-btn"
-                onClick={() => setSetupOpen(false)}
+                onClick={closeSetup}
                 aria-label="Close"
               >
                 <X size={18} />
@@ -472,7 +478,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
                 <button
                   type="button"
                   className="btn ghost"
-                  onClick={() => setSetupOpen(false)}
+                  onClick={closeSetup}
                 >
                   Cancel
                 </button>

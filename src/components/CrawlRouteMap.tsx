@@ -19,6 +19,7 @@ import {
   medianPoint,
   outlierIds,
 } from '../services/routeGeometry';
+import { useClosingTransition } from '../hooks/useClosingTransition';
 
 export interface RouteMapStop {
   id: string;
@@ -197,6 +198,11 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
   const [locating, setLocating] = useState(false);
   const [routeMeta, setRouteMeta] = useState<{ miles: number; mins: number } | null>(null);
   const [resolving, setResolving] = useState(false);
+  const { closing: expansionClosing, requestClose: closeExpanded } = useClosingTransition(
+    () => setExpanded(false),
+    140,
+    expanded
+  );
 
   useEffect(() => {
     if (!stops.length) {
@@ -486,7 +492,7 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
   if (!stops.length) return null;
 
   return (
-    <div className={`sq-route-map-shell sq-route-map-${theme} ${compact ? 'is-compact' : ''} ${expanded ? 'is-expanded' : ''}`}>
+    <div className={`sq-route-map-shell sq-route-map-${theme} ${compact ? 'is-compact' : ''} ${expanded ? 'is-expanded' : ''} ${expansionClosing ? 'is-closing' : ''}`}>
       <div className="sq-route-map-topbar">
         <div className="sq-route-map-meta">
           <span className="sq-route-map-dot" />
@@ -526,7 +532,7 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
             className="sq-map-ctrl-btn"
             aria-label={expanded ? 'Collapse map' : 'Expand map'}
             title={expanded ? 'Collapse' : 'Expand'}
-            onClick={() => setExpanded((v) => !v)}
+            onClick={() => expanded ? closeExpanded() : setExpanded(true)}
           >
             {expanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
@@ -536,12 +542,6 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
       <div className="sq-route-map-stage">
         <div ref={mapElRef} className="sq-route-map-canvas" />
       </div>
-      {orderedPoints.length < stops.length && (
-        <div className="sq-route-map-unmapped">
-          {stops.length - orderedPoints.length} {stops.length - orderedPoints.length === 1 ? 'stop' : 'stops'} not mapped
-        </div>
-      )}
-
       {selectedStop && (
         <div className="sq-route-map-card">
           <div className="sq-route-map-card-top">

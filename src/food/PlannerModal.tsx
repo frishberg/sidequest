@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Sparkles, X, MapPin, Users, Utensils } from 'lucide-react';
+import { useClosingTransition } from '../hooks/useClosingTransition';
 import type { FoodCrawl } from './types';
 import { generateAiFoodCrawl } from './planner';
 
@@ -18,6 +19,7 @@ export const PlannerModal: React.FC<PlannerModalProps> = ({ isOpen, onClose, onC
   const [stopCountInput, setStopCountInput] = useState<string>('');
   const [crewInput, setCrewInput] = useState('Aron, Josh, Maya');
   const [isPlanning, setIsPlanning] = useState(false);
+  const { closing, requestClose } = useClosingTransition(onClose, 140, isOpen);
 
   if (!isOpen) return null;
 
@@ -41,12 +43,20 @@ export const PlannerModal: React.FC<PlannerModalProps> = ({ isOpen, onClose, onC
       });
       setIsPlanning(false);
       onCreated(crawl);
-      onClose();
+      requestClose();
     }, 650);
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="planner-title">
+    <div
+      className={`modal-backdrop ${closing ? 'is-closing' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="planner-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) requestClose();
+      }}
+    >
       <div className="box modal-sheet planner-sheet fade-up">
         <div className="sheet-header">
           <div>
@@ -55,7 +65,7 @@ export const PlannerModal: React.FC<PlannerModalProps> = ({ isOpen, onClose, onC
             </span>
             <h3 id="planner-title">Plan a Food Day</h3>
           </div>
-          <button type="button" className="icon-close-btn" onClick={onClose} aria-label="Close">
+          <button type="button" className="icon-close-btn" onClick={requestClose} aria-label="Close">
             <X size={18} />
           </button>
         </div>
@@ -152,7 +162,7 @@ export const PlannerModal: React.FC<PlannerModalProps> = ({ isOpen, onClose, onC
           </div>
 
           <div className="sheet-actions">
-            <button type="button" className="btn ghost" onClick={onClose}>
+            <button type="button" className="btn ghost" onClick={requestClose}>
               Cancel
             </button>
             <button type="submit" className="btn" disabled={isPlanning}>

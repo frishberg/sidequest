@@ -14,7 +14,6 @@ import {
   Plus,
   RefreshCw,
   Sparkles,
-  Users,
   Utensils,
   X,
 } from 'lucide-react';
@@ -107,7 +106,6 @@ const GAME_META: Record<
   Exclude<LobbyGameId, 'palshi'>,
   {
     name: string;
-    eyebrow: string;
     accentClass: string;
     icon: React.ReactNode;
     ctaLabel: string;
@@ -115,21 +113,18 @@ const GAME_META: Record<
 > = {
   food: {
     name: 'Two Bites',
-    eyebrow: 'SETUP · FOOD DAY',
     accentClass: 'lobby-theme-food',
     icon: <Utensils size={22} strokeWidth={2.4} />,
     ctaLabel: 'Start Two Bites',
   },
   golf: {
     name: 'Pub Golf',
-    eyebrow: 'SETUP · BAR SCORECARD',
     accentClass: 'lobby-theme-golf',
     icon: <Flag size={22} strokeWidth={2.4} />,
     ctaLabel: 'Tee Off',
   },
   sushi: {
     name: 'Roll Call',
-    eyebrow: 'SETUP · AYCE SUSHI',
     accentClass: 'lobby-theme-sushi',
     icon: <Fish size={22} strokeWidth={2.4} />,
     ctaLabel: 'Start Counting',
@@ -233,7 +228,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [criteriaCuisineLoaded, setCriteriaCuisineLoaded] = useState<string>('');
   const [criteriaLoading, setCriteriaLoading] = useState(false);
   const [newCritLabel, setNewCritLabel] = useState('');
-  const [newCritHint, setNewCritHint] = useState('');
   const criteriaReqRef = useRef(0);
 
   // Shared Lobby Roster
@@ -247,6 +241,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     setPlayers((current) => current.length ? current : currentUserName ? [currentUserName] : []);
   }, [authReady, authUserId, currentUserName]);
   const [newPlayer, setNewPlayer] = useState('');
+  const newPlayerInputRef = useRef<HTMLInputElement>(null);
 
   // Food Crawl Setup
   const [cuisine, setCuisine] = useState('Pizza');
@@ -314,12 +309,12 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const summaryPills = useMemo(() => {
     if (game === 'food') {
       const count = plannedFood ? plannedFood.stops.length : stopCount;
-      return [cuisine, city, `${count} stops locked`];
+      return [cuisine, city, `${count} stops`];
     }
     if (game === 'palshi') return [WAGER_MODES[wagerMode].label, nightTitle];
     if (game === 'golf') {
       const count = plannedGolf ? plannedGolf.holes.length : holeCount;
-      return [golfArea, `${count} holes locked`, ACTIVITY_MODES[activityMode].shortLabel];
+      return [golfArea, `${count} holes`, ACTIVITY_MODES[activityMode].shortLabel];
     }
     return [restaurant, `$${sushiPrice} AYCE`, sushiUnit === 'pieces' ? 'Pieces' : 'Plates'];
   }, [game, cuisine, city, stopCount, plannedFood, wagerMode, nightTitle, golfArea, holeCount, activityMode, plannedGolf, restaurant, sushiPrice, sushiUnit]);
@@ -336,7 +331,10 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const handleAddPlayer = (e: React.FormEvent) => {
     e.preventDefault();
     const clean = newPlayer.trim().slice(0, 25);
-    if (!clean) return;
+    if (!clean) {
+      newPlayerInputRef.current?.focus();
+      return;
+    }
     if ((liveRoom?.players || []).some((player) => player.name.toLowerCase() === clean.toLowerCase()) ||
         (!liveRoom && players.some((player) => player.toLowerCase() === clean.toLowerCase()))) {
       setNewPlayer('');
@@ -357,8 +355,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   };
 
   const handleRemovePlayer = (name: string) => {
-    const minPlayers = game === 'sushi' ? 1 : 2;
-    if (players.length <= minPlayers) return;
+    if (players.length <= 1) return;
     setPlayers((prev) => prev.filter((p) => p !== name));
   };
 
@@ -539,7 +536,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       max: 8,
       step: 0.1,
       nudge: 0.1,
-      hint: newCritHint.trim().slice(0, 60) || 'Taste & execution',
+      hint: 'Taste & execution',
     };
     setFoodCriteria((prev) => {
       const overallIdx = prev.findIndex((c) => c.key === 'overall');
@@ -547,7 +544,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       return [...prev.slice(0, overallIdx), added, ...prev.slice(overallIdx)];
     });
     setNewCritLabel('');
-    setNewCritHint('');
   };
 
   const buildFreshPlan = async (force = false) => {
@@ -860,7 +856,9 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             className="lobby-back-circle"
             aria-label={
               step === 'lobby'
-                ? hasRoutePlanner && entryMode === 'host'
+                ? initialRoom
+                  ? 'Back to Home'
+                  : hasRoutePlanner && entryMode === 'host'
                   ? 'Back to Edit Route'
                   : 'Back to Settings'
                 : step === 'plan'
@@ -873,6 +871,10 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             }
             onClick={() => {
               if (step === 'lobby') {
+                if (initialRoom) {
+                  onBackHome();
+                  return;
+                }
                 setStep(hasRoutePlanner && entryMode === 'host' ? 'plan' : 'setup');
               } else if (step === 'plan') {
                 setStep(game === 'food' ? 'criteria' : 'setup');
@@ -914,7 +916,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         {step === 'setup' ? (
           <section key={`step-${entryMode}`} className="lobby-stage tab-panel-enter">
             <div className="lobby-head">
-              <span className="lobby-eyebrow mono">{isStandaloneJoin ? 'SIDEQUEST · ROOM CODE' : meta.eyebrow}</span>
               <h1>
                 {isStandaloneJoin
                   ? 'Join a Game'
@@ -954,7 +955,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 <div className="lobby-card">
                   <div className="setup-stack">
                     <div className="setup-group">
-                      <label htmlFor="join-code-input">4–5 Character Room Code</label>
                       <input
                         id="join-code-input"
                         type="text"
@@ -966,6 +966,10 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         }
                         placeholder="WXYZ2"
                         autoComplete="off"
+                        autoFocus
+                        spellCheck={false}
+                        autoCorrect="off"
+                        autoCapitalize="characters"
                         required
                       />
                     </div>
@@ -1241,7 +1245,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                   <div className="lobby-roster-title">
                     <Sparkles size={16} />
                     <strong>{totalPts} pts</strong>
-                    <span className="criteria-scale-note mono">→ 10.0 scale</span>
                   </div>
                   <button
                     type="button"
@@ -1264,7 +1267,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                   <div className="criteria-editor-list">
                     {foodCriteria.map((c) => {
                       const isOverall = c.key === 'overall';
-                      const pct = Math.round((c.max / totalPts) * 100);
                       return (
                         <div
                           key={c.key}
@@ -1273,7 +1275,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                           <div className="criteria-editor-info">
                             <div className="criteria-editor-title-line">
                               <strong>{c.label}</strong>
-                              <span className="criteria-pct-pill mono">{pct}%</span>
                               {isOverall && <span className="criteria-lock-pill mono">Always on</span>}
                             </div>
                             <span className="criteria-editor-hint">{c.hint}</span>
@@ -1330,7 +1331,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         addCustomCriterion();
                       }
                     }}
-                    placeholder="Add category (e.g. Char, Heat, Portion)..."
+                    placeholder="Add a category"
                     maxLength={28}
                   />
                   <button
@@ -1361,25 +1362,9 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             </section>
           );
         })() : step === 'plan' ? (() => {
-          const resolveBorough = (neighborhoods: string[], fallbackCity: string) => {
-            const joined = neighborhoods.join(' ').toLowerCase();
-            if (/williamsburg|bushwick|greenpoint|brooklyn|park slope|dumbo|cobble|carroll|bed-stuy|fort greene|red hook|crown heights|boerum/.test(joined)) return 'Brooklyn';
-            if (/astoria|flushing|long island city|lic|jackson heights|sunnyside|queens/.test(joined)) return 'Queens';
-            if (/bronx|arthur ave|mott haven/.test(joined)) return 'The Bronx';
-            if (/staten/.test(joined)) return 'Staten Island';
-            if (/village|soho|noho|les|lower east|east village|chelsea|midtown|tribeca|chinatown|nolita|upper east|upper west|harlem|flatiron|gramercy|hell|meatpacking|fidi|bowery|murray hill|manhattan/.test(joined)) return 'Manhattan';
-            return fallbackCity || 'Manhattan';
-          };
-          const planBorough =
-            game === 'food'
-              ? resolveBorough(
-                  (plannedFood?.stops || []).map((s) => s.neighborhood),
-                  plannedFood?.city || city
-                )
-              : resolveBorough(
-                  (plannedGolf?.holes || []).map((h) => h.neighborhood),
-                  plannedGolf?.city || 'NYC'
-                );
+          const planAreaLabel = game === 'food'
+            ? city.trim() || plannedFood?.city || 'NYC'
+            : golfArea.trim() || plannedGolf?.city || 'West Village to LES';
           const planCount =
             game === 'food'
               ? `${plannedFood?.stops.length || 0} stops`
@@ -1388,7 +1373,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
           return (
           <section key="step-plan" className="lobby-stage tab-panel-enter">
             <div className="lobby-head">
-              <span className="lobby-eyebrow mono">{planBorough.toUpperCase()} · {planCount.toUpperCase()}</span>
+              <span className="lobby-eyebrow mono">{planAreaLabel.toUpperCase()} · {planCount.toUpperCase()}</span>
               <h1>{game === 'food' ? plannedFood?.title || 'Your Two Bites Route' : plannedGolf?.title || 'Your Pub Golf Route'}</h1>
             </div>
 
@@ -1423,7 +1408,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               <div className="lobby-roster-head">
                 <div className="lobby-roster-title">
                   <MapPin size={16} />
-                  <strong>{planBorough} Route</strong>
+                  <strong>{planAreaLabel} Route</strong>
                 </div>
                 <button
                   type="button"
@@ -1579,7 +1564,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 <span className="lobby-eyebrow mono">ONE PHONE · LOCAL GAME</span>
               ) : (
                 <>
-                  <span className="lobby-eyebrow mono">JOIN AT SIDEQUEST · ROOM CODE</span>
+                  <span className="lobby-eyebrow mono">Room code</span>
                   <button
                     type="button"
                     className="room-code-tiles"
@@ -1614,13 +1599,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
 
             <div className="lobby-card">
               <div className="lobby-roster-head">
-                <h2>
-                  <Users size={18} /> Crew Ready ({lobbyPlayers.length})
-                </h2>
-                <span className="mono waiting-dot">
-                  <span className="dot" />
-                  {liveRoom && !isLiveHost ? 'Waiting for host' : 'Lobby Open'}
-                </span>
+                <h2>Crew · {lobbyPlayers.length}</h2>
               </div>
 
               <div className="lobby-player-grid">
@@ -1657,7 +1636,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                           <X size={13} />
                         </button>
                         )
-                        : players.length > 2 && (
+                        : players.length > 1 && (
                         <button
                           type="button"
                           className="lobby-remove-player"
@@ -1675,6 +1654,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               {canManageRoster && (
                 <form onSubmit={handleAddPlayer} className="lobby-add-form">
                   <input
+                    ref={newPlayerInputRef}
                     type="text"
                     className="text-input setup-big-input"
                     value={newPlayer}
@@ -1694,7 +1674,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               type="button"
               className="btn big full-width lobby-primary-cta"
               onClick={handleLaunch}
-              disabled={Boolean(liveRoom && (!isLiveHost || liveRoom.players.length < 2))}
+              disabled={Boolean(liveRoom && !isLiveHost)}
             >
               <Play size={18} />
               <span>

@@ -147,10 +147,24 @@ a {
   line-height: 1.1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
 }
 
 .btn:hover:not(:disabled) {
+  transform: translate(-1.5px, -1.5px);
   box-shadow: 5px 5px 0 var(--ink);
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+  transition-duration: 90ms;
+  transition-timing-function: ease-out;
 }
 
 .btn:disabled {

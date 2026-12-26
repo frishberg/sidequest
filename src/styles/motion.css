@@ -28,7 +28,7 @@
   animation: golfResultPop 180ms ease-out;
 }
 
-:where(button, .btn) {
+:where(button):not(.btn) {
   transition:
     transform 120ms ease-out,
     background-color 160ms ease,
@@ -37,7 +37,7 @@
     opacity 160ms ease;
 }
 
-:where(button, .btn):active:not(:disabled) {
+:where(button):not(.btn):active:not(:disabled) {
   transform: scale(.97);
 }
 
@@ -59,6 +59,16 @@
 @keyframes sqConfirmScaleOut {
   from { opacity: 1; transform: scale(1); }
   to { opacity: 0; transform: scale(.96); }
+}
+
+@keyframes sqBottomSheetIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sqBottomSheetOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(24px); }
 }
 
 /* =========================================================================
@@ -211,6 +221,15 @@
   animation: sqConfirmScaleOut 140ms ease-in both;
 }
 
+.sushi-fullscreen {
+  animation: sqConfirmScaleIn 180ms ease-out both;
+}
+
+.sushi-fullscreen.is-closing {
+  pointer-events: none;
+  animation: sqConfirmScaleOut 140ms ease-in both;
+}
+
 .sheet-backdrop {
   animation: sqConfirmFadeIn 160ms ease-out both;
 }
@@ -221,11 +240,11 @@
 }
 
 .sheet-backdrop > .account-sheet {
-  animation: sqConfirmScaleIn 180ms ease-out both;
+  animation: sqBottomSheetIn 220ms ease-out both;
 }
 
 .sheet-backdrop.is-closing .account-sheet {
-  animation: sqConfirmScaleOut 140ms ease-in both;
+  animation: sqBottomSheetOut 140ms ease-in both;
 }
 
 /* 4. Toast Notification Pop + Exit */
@@ -1465,17 +1484,6 @@
 .sushi-fs-top {
   width: 100% !important;
   min-width: 0 !important;
-}
-
-.sushi-fs-players {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  overflow-x: auto !important;
-  scrollbar-width: none;
-}
-
-.sushi-fs-players::-webkit-scrollbar {
-  display: none;
 }
 
 .sushi-fs-number {
@@ -3680,12 +3688,6 @@ body.theme-sushi {
 /* =========================================================================
    AI CUISINE SCORING RUBRIC EDITOR (Two Bites Step 2)
    ========================================================================= */
-.criteria-scale-note {
-  font-size: 11px;
-  font-weight: 700;
-  color: #6c6154;
-}
-
 .criteria-editor-list,
 .criteria-loading-list {
   display: grid;
@@ -3748,15 +3750,6 @@ body.theme-sushi {
   font-weight: 800;
   color: #1b1714;
   line-height: 1.2;
-}
-
-.criteria-pct-pill {
-  font-size: 11px;
-  font-weight: 700;
-  color: #6c6154;
-  background: rgba(27, 23, 20, 0.06);
-  padding: 1px 6px;
-  border-radius: 999px;
 }
 
 .criteria-lock-pill {
@@ -3900,11 +3893,6 @@ body.theme-sushi {
   align-items: flex-start;
   gap: 14px;
   padding: 18px;
-}
-
-.food-shell .lb-empty .btn {
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 
 .food-shell .lb-row {
@@ -4095,6 +4083,11 @@ body.theme-sushi {
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  animation: sqConfirmScaleIn 180ms ease-out both;
+}
+
+.sq-route-map-shell.is-expanded.is-closing {
+  animation: sqConfirmScaleOut 140ms ease-in both;
 }
 
 .sq-route-map-golf {
@@ -4461,7 +4454,36 @@ body.theme-sushi {
     animation: sqConfirmFadeOut 1ms linear both !important;
   }
 
-  :where(button, .btn):active:not(:disabled) {
+  .sq-route-map-shell.is-expanded {
+    animation: sqConfirmFadeIn 1ms linear both !important;
+  }
+
+  .sq-route-map-shell.is-expanded.is-closing {
+    animation: sqConfirmFadeOut 1ms linear both !important;
+  }
+
+  .sushi-fullscreen {
+    animation: sqConfirmFadeIn 1ms linear both !important;
+  }
+
+  .sushi-fullscreen.is-closing {
+    animation: sqConfirmFadeOut 1ms linear both !important;
+  }
+
+  .onb-screen.is-auth-gate {
+    animation: sqConfirmFadeIn 1ms linear both !important;
+  }
+
+  .onb-screen.is-auth-gate.is-closing {
+    animation: sqConfirmFadeOut 1ms linear both !important;
+  }
+
+  :where(button):not(.btn):active:not(:disabled) {
+    transform: none !important;
+  }
+
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled) {
     transform: none !important;
   }
 }

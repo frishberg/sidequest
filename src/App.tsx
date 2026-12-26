@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Home, History, KeyRound, Lock, Unlock } from 'lucide-react';
+import { Home, History, Lock, Unlock } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
-import { loadHistory, saveHistory } from './utils/historyStore';
+import { formatHistoryDate, loadHistory, saveHistory } from './utils/historyStore';
 import type { HistoryEntry } from './utils/historyStore';
 import { GameLobbyFlow } from './components/GameLobbyFlow';
 import type { GameLaunchConfig, LobbyGameId } from './components/GameLobbyFlow';
@@ -172,7 +172,8 @@ function liveRoomHistoryEntry(room: LiveGameRoom, playerId: string): HistoryEntr
     game: room.game,
     title,
     subtitle,
-    dateLabel: new Date(updatedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }),
+    dateLabel: formatHistoryDate(updatedAt),
+    status: room.status,
     summaryStat,
     immortalized: room.status === 'ended',
     isHost: room.hostId === playerId,
@@ -245,7 +246,7 @@ export function App() {
         game: 'food',
         title: loadCrawls()[0].title,
         subtitle: loadCrawls()[0].city,
-        dateLabel: 'Tonight',
+        dateLabel: 'Today',
         summaryStat: `${loadCrawls()[0].stops.length} stops`,
         immortalized: false,
         isHost: true,
@@ -256,7 +257,7 @@ export function App() {
         game: 'golf',
         title: loadGolf().title,
         subtitle: loadGolf().city,
-        dateLabel: 'Tonight',
+        dateLabel: 'Today',
         summaryStat: `${loadGolf().holes.length} holes`,
         immortalized: false,
         isHost: false,
@@ -267,7 +268,7 @@ export function App() {
         game: 'sushi',
         title: loadSushi().restaurant,
         subtitle: loadSushi().neighborhood,
-        dateLabel: 'Tonight',
+        dateLabel: 'Today',
         summaryStat: `$${loadSushi().pricePerPerson} AYCE`,
         immortalized: false,
         isHost: true,
@@ -541,7 +542,7 @@ export function App() {
   }, [firebaseUid, showOnboarding]);
 
   const isGameImmortalized = (game: LobbyGameId): boolean => {
-    if (liveRoom?.game === game && liveRoom.status === 'ended') return true;
+    if (liveRoom?.game === game) return liveRoom.status === 'ended';
     const id =
       game === 'food'
         ? activeCrawl.id
@@ -691,14 +692,22 @@ export function App() {
         showToast('Sign in to rate this stop.');
         return;
       }
+      const reviewer = liveRoom.players.find((item) => item.id === rating.reviewerId);
+      if (
+        rating.reviewerId !== playerId &&
+        !(liveRoom.hostId === playerId && reviewer?.isGuest)
+      ) {
+        showToast('You can only rate for yourself or a guest.');
+        return;
+      }
       try {
         const photo = await resizeRatingPhoto(rating.photoDataUrl);
         await saveLiveRoomRating(
           liveRoomCode,
           stopId,
           { ...rating, photoDataUrl: photo.photoDataUrl },
-          playerId,
-          loadUser()?.firstName || player.name
+          rating.reviewerId,
+          reviewer?.name || loadUser()?.firstName || player.name
         );
         showToast(photo.tooLarge ? 'Photo too large' : `Saved ${rating.score10.toFixed(1)} / 10!`);
       } catch (error) {
@@ -988,12 +997,17 @@ export function App() {
     }
   };
 
-  const currentImmortalEntry =
-    activeTab === 'food' || activeTab === 'palshi' || activeTab === 'golf' || activeTab === 'sushi'
+  const displayedLiveRoom = liveRoom?.game === activeTab ? liveRoom : null;
+  const currentImmortalEntry = displayedLiveRoom
+    ? displayedLiveRoom.status === 'ended'
+      ? mergedHistory.find((entry) => entry.roomCode === displayedLiveRoom.code) ||
+        liveRoomHistoryEntry(displayedLiveRoom, firebaseUid || '')
+      : null
+    : activeTab === 'food' || activeTab === 'palshi' || activeTab === 'golf' || activeTab === 'sushi'
       ? mergedHistory.find(
-          (h) =>
-            h.immortalized &&
-            (h.id ===
+          (entry) =>
+            entry.immortalized &&
+            entry.id ===
               (activeTab === 'food'
                 ? activeCrawl.id
                 : activeTab === 'palshi'
@@ -1001,7 +1015,7 @@ export function App() {
                   : activeTab === 'golf'
                     ? golfCourse.id
                     : sushiSession.id)
-        )) || null
+        ) || null
       : null;
 
   const isHomeScreen = !showOnboarding && !activeLobbyGame && activeTab === 'home';
@@ -1320,7 +1334,8 @@ export function App() {
           onToast={showToast}
           liveMode={liveRoom?.game === 'food'}
           livePlayerId={firebaseUid || undefined}
-          livePlayerIsGuest={Boolean(liveRoom?.players.find((player) => player.id === firebaseUid)?.isGuest)}
+          livePlayerIsHost={Boolean(liveRoom && liveRoom.hostId === firebaseUid)}
+          liveGuestIds={liveRoom?.players.filter((player) => player.isGuest).map((player) => player.id) || []}
           livePlayerCount={liveRoom?.players.length}
           readOnly={liveRoom?.status === 'ended' && liveRoom.game === 'food'}
         />
@@ -1379,7 +1394,7 @@ export function App() {
       </div>
 
       {/* Liquid Water-Droplet Morphing Dock:
-          3-item glass pill on Home (Home · History · Join) -> compresses into a
+          2-item glass pill on Home (Home · History) -> compresses into a
           tiny floating water-droplet Home orb inside any game, and blooms back out on return. */}
       <nav
         className={`liquid-dock ${isHomeScreen ? 'is-pill' : 'is-droplet'} ${
@@ -1422,15 +1437,6 @@ export function App() {
               title="Game History"
             >
               <History size={19} strokeWidth={2.3} />
-            </button>
-            <button
-              type="button"
-              className="ld-btn"
-              onClick={handleDockJoin}
-              aria-label="Join with Code"
-              title="Join with Code"
-            >
-              <KeyRound size={18} strokeWidth={2.3} />
             </button>
           </div>
         )}

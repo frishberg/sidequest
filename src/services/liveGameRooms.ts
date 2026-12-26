@@ -256,7 +256,6 @@ export async function startLiveGameRoom(code: string, playerId: string): Promise
     if (room.hostId !== playerId) throw new Error('Only the host can start this game.');
     if (room.status === 'ended') throw new Error('That game has ended.');
     if (room.status === 'active') return;
-    if (room.players.length < 2) throw new Error('Add one more player before starting.');
     transaction.update(ref, {
       status: 'active',
       config: cleanFirestoreData({ ...room.config, players: room.players.map((player) => player.name) }),
@@ -400,5 +399,6 @@ export function liveRoomErrorMessage(error: unknown): string {
   if (firebaseError?.code === 'permission-denied') {
     return 'Could not sync this room. Check your sign-in and connection.';
   }
-  return firebaseError?.message || 'Could not connect to this live room. Check your connection and try again.';
+  const message = firebaseError?.message || 'Could not connect to this live room. Check your connection and try again.';
+  return /room not found/i.test(message) ? 'No room with that code' : message;
 }

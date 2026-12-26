@@ -140,6 +140,8 @@ interface SpotTemplate {
   vibeNote: string;
   transitText: string;
   transitLine?: string;
+  lat?: number;
+  lng?: number;
 }
 
 const CURATED_DB: Record<string, SpotTemplate[]> = {
@@ -151,14 +153,18 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Hot Boi & Sicilian Square',
       vibeNote: 'House-milled grain dough, retro wood-paneled diner vibe, crisp undercarriage.',
       transitText: '8 min walk west',
+      lat: 40.71522,
+      lng: -73.99102,
     },
     {
-      name: 'Fini Pizza',
-      neighborhood: 'Williamsburg',
-      address: '305 Bedford Ave',
-      order: 'White Slice with Lemon & Shallot',
-      vibeNote: 'Ultra-thin, snappy fold, bright Calabrian chili oil on the counter.',
-      transitText: '9 min walk north',
+      name: 'Una Pizza Napoletana',
+      neighborhood: 'Lower East Side',
+      address: '175 Orchard St',
+      order: 'Margherita Pizza',
+      vibeNote: 'A careful, naturally leavened Neapolitan pie from a neighborhood institution.',
+      transitText: '8 min walk north',
+      lat: 40.72248,
+      lng: -73.99012,
     },
     {
       name: 'Ceres Pizza',
@@ -166,7 +172,19 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       address: '164 Mott St',
       order: 'Classic Cheese & Vodka Pie',
       vibeNote: 'Fine-dining pedigree turned razor-thin NYC slice obsession.',
-      transitText: '6 min walk south',
+      transitText: '4 min walk north',
+      lat: 40.72092,
+      lng: -73.99529,
+    },
+    {
+      name: 'Lombardi’s',
+      neighborhood: 'Nolita',
+      address: '32 Spring St',
+      order: 'Classic Margherita Pie',
+      vibeNote: 'Coal-oven char and a classic New York slice-house finish.',
+      transitText: '2 min walk north',
+      lat: 40.72166,
+      lng: -73.99552,
     },
     {
       name: 'Rubirosa',
@@ -174,31 +192,39 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       address: '235 Mulberry St',
       order: 'Tie-Dye Vodka & Pesto Pie',
       vibeNote: 'Paper-thin Staten Island style crust with swirling tomato, vodka, and pesto.',
-      transitText: '7 min walk west',
+      transitText: '4 min walk south',
+      lat: 40.72263,
+      lng: -73.99558,
     },
     {
-      name: 'Luigi’s Pizza',
-      neighborhood: 'South Slope',
-      address: '686 5th Ave',
-      order: 'Fresh Mozzarella & Classic Regular',
-      vibeNote: 'Old-school Brooklyn family shop with zero hype and pure balance.',
-      transitText: '11 min walk',
+      name: 'Prince Street Pizza',
+      neighborhood: 'Nolita',
+      address: '27 Prince St',
+      order: 'Spicy Spring Square',
+      vibeNote: 'Crisp Sicilian squares with a signature spicy pepperoni finish.',
+      transitText: '2 min walk north',
+      lat: 40.72319,
+      lng: -73.99452,
     },
     {
-      name: 'Paulie Gee’s Slice Shop',
-      neighborhood: 'Greenpoint',
-      address: '110 Franklin St',
-      order: 'Hellboy Squared (Hot Honey & Cup-and-Char)',
-      vibeNote: 'Crisp sesame-bottom squares and nostalgic 70s pizzeria booths.',
-      transitText: '8 min walk',
+      name: '2 Bros Pizza',
+      neighborhood: 'East Village',
+      address: '32 St Marks Pl',
+      order: 'Classic Cheese Slice',
+      vibeNote: 'A quick neighborhood slice with a crisp, foldable crust.',
+      transitText: '8 min walk northeast',
+      lat: 40.72847,
+      lng: -73.98934,
     },
     {
-      name: 'Chrissy’s Pizza',
-      neighborhood: 'Greenpoint',
-      address: '175 Nassau Ave',
-      order: 'Classic Cheese Whole Pie',
-      vibeNote: 'Cult-favorite blistered crust and sweet bright tomato sauce.',
-      transitText: '10 min walk',
+      name: 'Joe’s Pizza',
+      neighborhood: 'East Village',
+      address: '150 E 14th St',
+      order: 'Classic Cheese Slice',
+      vibeNote: 'A classic New York slice with a well-browned, crisp base.',
+      transitText: '7 min walk north',
+      lat: 40.73391,
+      lng: -73.98951,
     },
   ],
   'nyc:thai': [
@@ -489,7 +515,13 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
 
 function normalizeCityKey(city: string): string {
   const c = city.toLowerCase().trim();
-  if (c.includes('new york') || c === 'nyc' || c.includes('manhattan') || c.includes('brooklyn')) return 'nyc';
+  if (
+    c.includes('new york') ||
+    c === 'nyc' ||
+    c.includes('manhattan') ||
+    c.includes('brooklyn') ||
+    /\b(les|nolita|lower east side|east village|west village|noho|soho|tribeca)\b/.test(c)
+  ) return 'nyc';
   if (c.includes('chicago') || c === 'chi') return 'chicago';
   if (c.includes('los angeles') || c === 'la') return 'la';
   return c.replace(/[^a-z0-9]/g, '');
@@ -634,6 +666,8 @@ export function generateAiFoodCrawl(params: {
       address: t.address,
       order: t.order,
       vibeNote: t.vibeNote,
+      lat: t.lat,
+      lng: t.lng,
       transitToNext:
         idx < templates.length - 1
           ? [

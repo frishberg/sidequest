@@ -446,6 +446,11 @@
   inset: 0;
   z-index: 1000;
   height: 100dvh;
+  animation: sqConfirmScaleIn 180ms ease-out both;
+}
+
+.onb-screen.is-auth-gate.is-closing {
+  animation: sqConfirmScaleOut 140ms ease-in both;
 }
 
 @media (max-width: 640px) {
@@ -614,6 +619,7 @@
   line-height: 21px;
   font-weight: 500;
   letter-spacing: -0.005em;
+  text-wrap: pretty;
   border-radius: 18px;
 }
 
@@ -1063,5 +1069,15 @@
 @keyframes sqSpin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onb-screen.is-auth-gate {
+    animation: sqConfirmFadeIn 1ms linear both !important;
+  }
+
+  .onb-screen.is-auth-gate.is-closing {
+    animation: sqConfirmFadeOut 1ms linear both !important;
   }
 }

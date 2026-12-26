@@ -9,11 +9,27 @@ export interface HistoryEntry {
   subtitle: string;
   dateLabel: string;
   roomCode?: string;
+  status?: 'lobby' | 'active' | 'ended';
   summaryStat: string;
   immortalized: boolean;
   isHost?: boolean;
   hostName?: string;
   updatedAt?: number;
+}
+
+export function formatHistoryDate(updatedAt?: number): string {
+  if (!updatedAt) return 'Today';
+  const date = new Date(updatedAt);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const sameDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+  if (sameDay(date, today)) return 'Today';
+  if (sameDay(date, yesterday)) return 'Yesterday';
+  return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
 
 export function loadHistory(seed: HistoryEntry[]): HistoryEntry[] {

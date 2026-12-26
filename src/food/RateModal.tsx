@@ -21,6 +21,8 @@ interface RateModalProps {
   crawl: FoodCrawl;
   initialStopId: string | null;
   initialReviewerId: string | null;
+  allowedReviewerIds: string[];
+  showReviewerSelect: boolean;
   onClose: () => void;
   onSaveRating: (stopId: string, rating: StopRating) => void;
 }
@@ -30,6 +32,8 @@ export const RateModal: React.FC<RateModalProps> = ({
   crawl,
   initialStopId,
   initialReviewerId,
+  allowedReviewerIds,
+  showReviewerSelect,
   onClose,
   onSaveRating,
 }) => {
@@ -94,7 +98,7 @@ export const RateModal: React.FC<RateModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeStop || !reviewerId) return;
+    if (!activeStop || !reviewerId || !allowedReviewerIds.includes(reviewerId)) return;
     onSaveRating(activeStop.id, {
       reviewerId,
       scores,
@@ -122,17 +126,13 @@ export const RateModal: React.FC<RateModalProps> = ({
       <div className="box modal-sheet rate-sheet fade-up">
         <div className="sheet-header">
           <div>
+            <h3 id="rate-title" className="rate-stop-title">{activeStop?.name || 'Rate a Stop'}</h3>
             <span className="sheet-kicker">
-              STOP #{activeStop?.number ?? 1} · {activeStop?.neighborhood}
+              Stop {activeStop?.number ?? 1} · {activeStop?.neighborhood}
             </span>
-            <h3 id="rate-title">{activeStop?.name || 'Rate a Stop'}</h3>
-            {activeStop && <p className="sheet-sub">Rec: {activeStop.order}</p>}
           </div>
           <div className="sheet-score-badge">
             <span className="mono sheet-score-big">{score10.toFixed(1)}</span>
-            <span className="mono sheet-score-raw">
-              {raw.toFixed(1)}/{maxPossible}
-            </span>
           </div>
           <button type="button" className="icon-close-btn" onClick={requestClose} aria-label="Close">
             <X size={18} />
@@ -142,21 +142,23 @@ export const RateModal: React.FC<RateModalProps> = ({
         <form onSubmit={handleSubmit} className="rate-form">
           <div className="rate-scroll-body">
           <div className="rate-pickers">
-            <div className="field-group">
-              <label htmlFor="stop-select">Stop</label>
-              <select
-                id="stop-select"
-                className="text-input"
-                value={stopId}
-                onChange={(e) => setStopId(e.target.value)}
-              >
-                {crawl.stops.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    #{s.number} {s.name} ({s.neighborhood})
-                  </option>
-                ))}
-              </select>
-            </div>
+            {showReviewerSelect && (
+              <div className="field-group">
+                <label htmlFor="rate-reviewer-select">Rate for</label>
+                <select
+                  id="rate-reviewer-select"
+                  className="text-input"
+                  value={reviewerId}
+                  onChange={(e) => setReviewerId(e.target.value)}
+                >
+                  {crawl.crew
+                    .filter((member) => allowedReviewerIds.includes(member.id))
+                    .map((member) => (
+                      <option key={member.id} value={member.id}>{member.name}</option>
+                    ))}
+                </select>
+              </div>
+            )}
             <div className="field-group">
               <label htmlFor="rate-actual-dish">What did you actually get?</label>
               <input
@@ -262,7 +264,7 @@ export const RateModal: React.FC<RateModalProps> = ({
             </button>
             <button type="submit" className="btn">
               <Check size={16} />
-              <span>Save {score10.toFixed(1)} / 10</span>
+              <span>Save {score10.toFixed(1)}</span>
             </button>
           </div>
         </form>
