@@ -212,16 +212,6 @@ export const SushiApp: React.FC<SushiAppProps> = ({
           </div>
           {liveMode && <span className="live-room-pill">Live · {livePlayerCount}</span>}
 
-          <button
-            type="button"
-            className="game-back-circle"
-            aria-label="Fullscreen counter"
-            title="Fullscreen counter"
-            onClick={() => setFullscreen(true)}
-            disabled={readOnly}
-          >
-            <Maximize2 size={15} strokeWidth={2.4} />
-          </button>
         </div>
       </header>
 
@@ -245,6 +235,16 @@ export const SushiApp: React.FC<SushiAppProps> = ({
                 <span className="sushi-mini-label mono">NOW COUNTING</span>
                 <h2>{activePlayer.name}</h2>
               </div>
+              <button
+                type="button"
+                className="game-back-circle"
+                aria-label="Fullscreen counter"
+                title="Fullscreen counter"
+                onClick={() => setFullscreen(true)}
+                disabled={readOnly}
+              >
+                <Maximize2 size={15} strokeWidth={2.4} />
+              </button>
             </div>
 
             <div className="sushi-counter-row">

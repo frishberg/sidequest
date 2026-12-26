@@ -479,9 +479,7 @@ export function App() {
             ? golfCourse.id
             : sushiSession.id;
     const byId = history.find((h) => h.id === id);
-    if (byId) return byId.immortalized;
-    const latest = history.find((h) => h.game === game);
-    return latest?.immortalized ?? false;
+    return byId?.immortalized ?? false;
   };
 
   const handleToggleImmortalize = (entryId: string) => {
@@ -907,9 +905,8 @@ export function App() {
                   ? palshiNight.id
                   : activeTab === 'golf'
                     ? golfCourse.id
-                    : sushiSession.id) ||
-              h.game === activeTab)
-        ) || null
+                    : sushiSession.id)
+        )) || null
       : null;
 
   const isHomeScreen = !showOnboarding && !activeLobbyGame && activeTab === 'home';

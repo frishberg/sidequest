@@ -852,7 +852,14 @@
 
 .room-code-tiles {
   display: flex;
-  gap: 9px;
+  justify-content: center;
+  gap: clamp(4px, 2.4vw, 9px);
+  width: 100%;
+  max-width: 356px;
+  min-width: 0;
+  justify-self: stretch;
+  margin: 0 auto;
+  box-sizing: border-box;
   background: transparent;
   border: none;
   padding: 0;
@@ -875,15 +882,16 @@
 }
 
 .code-tile {
-  width: 62px;
-  height: 72px;
+  flex: 0 1 62px;
+  min-width: 0;
+  height: clamp(56px, 19vw, 72px);
   border-radius: 15px;
   background: #ffffff;
   border: 2px solid #1b1714;
   box-shadow: 0 4px 0 #1b1714;
   display: grid;
   place-items: center;
-  font-size: 32px;
+  font-size: clamp(26px, 8vw, 32px);
   font-weight: 800;
   color: #1b1714;
   animation: codeTilePop 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -1508,10 +1516,10 @@
 
 .join-code-input {
   height: 76px !important;
-  font-size: 38px !important;
+  font-size: clamp(28px, 10vw, 38px) !important;
   font-weight: 800 !important;
   text-align: center;
-  letter-spacing: 0.28em;
+  letter-spacing: clamp(0.08em, 2.6vw, 0.28em);
   text-transform: uppercase;
   border-radius: 16px !important;
   padding-left: 0.28em !important;
