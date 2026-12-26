@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import type { FoodCrawl, StopRating } from './types';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
+import { hasLiveAiConfigured, tweakRouteWithGemini } from '../services/geminiPlanner';
 import { TransitLeg } from '../components/TransitLeg';
 import { tweakFoodCrawl } from './planner';
 import { PlannerModal } from './PlannerModal';
@@ -272,7 +273,47 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
               'Add one more stop',
               'Cut last stop',
             ]}
-            onSubmitPrompt={(prompt) => {
+            onSubmitPrompt={async (prompt) => {
+              if (hasLiveAiConfigured()) {
+                try {
+                  const aiRes = await tweakRouteWithGemini({
+                    game: 'food',
+                    category: crawl.cuisine || 'Food',
+                    area: crawl.city || 'NYC',
+                    currentStops: crawl.stops.map((s) => ({
+                      name: s.name,
+                      neighborhood: s.neighborhood,
+                      order: s.order,
+                    })),
+                    instruction: prompt,
+                  });
+                  if (aiRes && aiRes.stops?.length) {
+                    const nextStops = aiRes.stops.map((s, idx) => {
+                      const prev = crawl.stops.find((p) => p.name.toLowerCase() === s.name.toLowerCase());
+                      return {
+                        id: prev?.id || `stop_${Date.now()}_${idx}`,
+                        number: idx + 1,
+                        time: prev?.time || `${5 + Math.floor(idx * 0.7)}:${idx % 2 === 0 ? '00' : '30'} PM`,
+                        name: s.name,
+                        neighborhood: s.neighborhood || crawl.city,
+                        address: prev?.address || '',
+                        order: s.order,
+                        vibeNote: prev?.vibeNote || '',
+                        transitToNext:
+                          idx < aiRes.stops.length - 1
+                            ? [{ mode: 'walk' as const, text: `${Math.max(2, s.walkToNextMins || 6)} min walk` }]
+                            : [],
+                        ratings: prev?.ratings || {},
+                      };
+                    });
+                    onUpdateCrawl({ ...crawl, stops: nextStops });
+                    onToast('Updated crawl route!');
+                    return aiRes.reply || 'Updated route.';
+                  }
+                } catch {
+                  // fallback below
+                }
+              }
               const res = tweakFoodCrawl(crawl, prompt);
               onUpdateCrawl(res.updated);
               onToast('Updated crawl route!');

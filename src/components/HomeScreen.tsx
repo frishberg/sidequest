@@ -22,7 +22,6 @@ import type { PubGolfCourse } from '../golf/types';
 import type { GemCrawl } from '../gems/types';
 import type { SushiSession } from '../sushi/types';
 import type { SidequestUser } from '../services/userIdentity';
-import { hasLiveAiConfigured } from '../services/geminiPlanner';
 
 interface HomeScreenProps {
   view: 'home' | 'history';
@@ -127,13 +126,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 type="button"
                 className="home-account-pill"
                 onClick={onOpenAccount}
-                aria-label="Account and Gemini API settings"
+                aria-label="Account"
                 data-testid="open-account-sheet"
               >
                 <span className="home-account-initial">
                   {(user?.firstName || 'G').slice(0, 1).toUpperCase()}
                 </span>
-                {hasLiveAiConfigured() && <span className="home-ai-dot" aria-hidden="true" />}
               </button>
             )}
           </div>

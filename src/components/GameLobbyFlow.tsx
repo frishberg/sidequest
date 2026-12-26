@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -35,7 +35,7 @@ import {
   aiResponseToPubGolf,
   generateRouteWithGemini,
   hasLiveAiConfigured,
-  type AiRouteBackup,
+  tweakRouteWithGemini,
 } from '../services/geminiPlanner';
 
 export type LobbyGameId = 'food' | 'palshi' | 'golf' | 'sushi';
@@ -148,10 +148,10 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   // Saved AI-planned routes (for Food Crawl & Pub Golf)
   const [plannedFood, setPlannedFood] = useState<FoodCrawl | null>(null);
   const [plannedGolf, setPlannedGolf] = useState<PubGolfCourse | null>(null);
-  const [aiBackups, setAiBackups] = useState<AiRouteBackup[]>([]);
   const [aiLoading, setAiLoading] = useState(false);
   const [routeBump, setRouteBump] = useState(0);
   const [confirmReplan, setConfirmReplan] = useState(false);
+  const planReqRef = useRef(0);
 
   // Shared Lobby Roster
   const [players, setPlayers] = useState<string[]>(() => {
@@ -273,8 +273,12 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   };
 
   const buildFreshPlan = async (bypassCache = false) => {
+    const reqId = ++planReqRef.current;
+    if (game === 'food') setPlannedFood(null);
+    else if (game === 'golf') setPlannedGolf(null);
+
     const runFallback = () => {
-      setAiBackups([]);
+      if (reqId !== planReqRef.current) return;
       if (game === 'food') {
         const draft = generateAiFoodCrawl({
           cuisine: cuisine.trim() || 'Pizza',
@@ -310,11 +314,11 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         count: game === 'food' ? stopCount : holeCount,
         bypassCache,
       });
+      if (reqId !== planReqRef.current) return;
       if (!res || !res.stops?.length) {
         runFallback();
         return;
       }
-      setAiBackups(res.backups || []);
       if (game === 'food') {
         setPlannedFood(aiResponseToFoodCrawl(res, cuisine.trim() || 'Pizza', city.trim() || 'NYC', players));
       } else {
@@ -322,13 +326,16 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       }
       setRouteBump((n) => n + 1);
     } catch (err) {
+      if (reqId !== planReqRef.current) return;
       const msg = err instanceof Error ? err.message : '';
       if (/daily ai limit/i.test(msg)) {
         onToast(msg);
       }
       runFallback();
     } finally {
-      setAiLoading(false);
+      if (reqId === planReqRef.current) {
+        setAiLoading(false);
+      }
     }
   };
 
@@ -365,33 +372,78 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     }
   };
 
-  const handleTweakPlannedRoute = (prompt: string): string => {
-    // Instant $0 backup swap when user asks to swap a numbered stop/hole
-    const swapMatch = prompt.toLowerCase().match(/swap\s+(?:stop|hole)?\s*(\d+)/);
-    if (swapMatch && aiBackups.length > 0) {
-      const idx = Number(swapMatch[1]) - 1;
-      const [nextBackup, ...restBackups] = aiBackups;
-      if (game === 'food' && plannedFood && idx >= 0 && idx < plannedFood.stops.length) {
-        const prevName = plannedFood.stops[idx].name;
-        const nextStops = plannedFood.stops.map((s, i) =>
-          i === idx ? { ...s, name: nextBackup.name, neighborhood: nextBackup.neighborhood, order: nextBackup.order } : s
-        );
-        setPlannedFood({ ...plannedFood, stops: nextStops });
-        setAiBackups(restBackups);
-        setRouteBump((n) => n + 1);
-        return `Swapped ${prevName} for ${nextBackup.name}.`;
-      }
-      if (game === 'golf' && plannedGolf && idx >= 0 && idx < plannedGolf.holes.length) {
-        const prevName = plannedGolf.holes[idx].barName;
-        const nextHoles = plannedGolf.holes.map((h, i) =>
-          i === idx ? { ...h, barName: nextBackup.name, neighborhood: nextBackup.neighborhood, drink: nextBackup.order } : h
-        );
-        setPlannedGolf({ ...plannedGolf, holes: nextHoles });
-        setAiBackups(restBackups);
-        setRouteBump((n) => n + 1);
-        return `Swapped ${prevName} for ${nextBackup.name}.`;
+  const handleTweakPlannedRoute = async (prompt: string): Promise<string> => {
+    // Use live Gemini AI for ALL route tweaks (Add a stop, Closer walk, Swap stop, custom prompts)
+    if (hasLiveAiConfigured() && (game === 'food' || game === 'golf')) {
+      try {
+        const currentStops =
+          game === 'food' && plannedFood
+            ? plannedFood.stops.map((s) => ({
+                name: s.name,
+                neighborhood: s.neighborhood,
+                order: s.order,
+              }))
+            : game === 'golf' && plannedGolf
+            ? plannedGolf.holes.map((h) => ({
+                name: h.barName,
+                neighborhood: h.neighborhood,
+                order: h.drink,
+                par: h.par,
+              }))
+            : [];
+
+        if (currentStops.length > 0) {
+          const aiRes = await tweakRouteWithGemini({
+            game,
+            category: game === 'food' ? cuisine.trim() || 'Pizza' : 'Bars & Pubs',
+            area: game === 'food' ? city.trim() || 'NYC' : golfArea.trim() || 'West Village to LES',
+            currentStops,
+            instruction: prompt,
+          });
+          if (aiRes && aiRes.stops?.length) {
+            if (game === 'food' && plannedFood) {
+              const nextStops = aiRes.stops.map((s, idx) => ({
+                id: `stop_${Date.now()}_${idx}`,
+                number: idx + 1,
+                time: `${5 + Math.floor(idx * 0.7)}:${idx % 2 === 0 ? '00' : '30'} PM`,
+                name: s.name,
+                neighborhood: s.neighborhood || plannedFood.city,
+                address: '',
+                order: s.order,
+                vibeNote: '',
+                transitToNext:
+                  idx < aiRes.stops.length - 1
+                    ? [{ mode: 'walk' as const, text: `${Math.max(2, s.walkToNextMins || 6)} min walk` }]
+                    : [],
+                ratings: {},
+              }));
+              setPlannedFood({ ...plannedFood, stops: nextStops });
+              setRouteBump((n) => n + 1);
+              return aiRes.reply || 'Route updated.';
+            }
+            if (game === 'golf' && plannedGolf) {
+              const nextHoles = aiRes.stops.map((s, idx) => ({
+                id: `hole_${Date.now()}_${idx}`,
+                number: idx + 1,
+                barName: s.name,
+                neighborhood: s.neighborhood || plannedGolf.city,
+                drink: s.order,
+                par: s.par && s.par >= 2 && s.par <= 4 ? s.par : idx % 3 === 0 ? 4 : 3,
+                randomActivity: plannedGolf.holes[idx]?.randomActivity || 'Cheers the whole table before the first sip.',
+                presetActivity: '',
+                scores: {},
+              }));
+              setPlannedGolf({ ...plannedGolf, holes: nextHoles });
+              setRouteBump((n) => n + 1);
+              return aiRes.reply || 'Course updated.';
+            }
+          }
+        }
+      } catch {
+        // Gracefully fall through to local tweak only if AI proxy is unreachable
       }
     }
+
     if (game === 'food' && plannedFood) {
       const { updated, reply } = tweakFoodCrawl(plannedFood, prompt);
       setPlannedFood(updated);

@@ -157,8 +157,8 @@ export async function generateRouteWithGemini(params: {
 
   const userPrompt =
     params.game === 'food'
-      ? `Game: Two Bites (Food Crawl). Category: ${params.category}. Area: ${params.area}. Stops: ${params.count}.`
-      : `Game: Pub Golf (Bar Crawl). Category: Bars, Dives & Cocktail Spots. Area: ${params.area}. Stops: ${params.count}. Include realistic par (2, 3, or 4) for each stop.`;
+      ? `Game: Two Bites (Food Crawl). Category: ${params.category}. Area: ${params.area}. EXACT stops required: ${params.count}. Return EXACTLY ${params.count} stops.`
+      : `Game: Pub Golf (Bar Crawl). Category: Bars, Dives & Cocktail Spots. Area: ${params.area}. EXACT stops required: ${params.count}. Return EXACTLY ${params.count} stops. Include realistic par (2, 3, or 4) for each stop.`;
 
   if (proxyUrl) {
     const res = await fetch(`${proxyUrl}/plan`, {
@@ -210,6 +210,68 @@ export async function generateRouteWithGemini(params: {
   consumeAiQuota(userId);
   writeCache(cacheKey, result);
   return result;
+}
+
+export interface AiTweakResponse {
+  reply: string;
+  stops: AiRouteStop[];
+  backups?: AiRouteBackup[];
+}
+
+export async function tweakRouteWithGemini(params: {
+  game: 'food' | 'golf';
+  category: string;
+  area: string;
+  currentStops: Array<{ name: string; neighborhood: string; order: string; par?: number }>;
+  instruction: string;
+}): Promise<AiTweakResponse | null> {
+  const proxyUrl = getAiProxyUrl();
+  const apiKey = getGeminiApiKey();
+  if (!proxyUrl && !apiKey) return null;
+
+  const user = loadUser();
+  const userId = user?.userId || 'guest';
+
+  if (proxyUrl) {
+    const res = await fetch(`${proxyUrl}/tweak`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Sidequest-User': userId,
+        ...(user?.phoneE164 ? { 'X-Sidequest-Phone': user.phoneE164 } : {}),
+      },
+      body: JSON.stringify({ ...params, action: 'tweak' }),
+    });
+    if (!res.ok) throw new Error(`Proxy error (${res.status})`);
+    const data = (await res.json()) as AiTweakResponse;
+    if (!data?.stops?.length) return null;
+    return data;
+  }
+
+  const stopsList = params.currentStops
+    .map((s, i) => `${i + 1}. ${s.name} (${s.neighborhood}) - ${s.order}`)
+    .join('\n');
+  const prompt = `Edit this ${params.game === 'golf' ? 'Pub Golf bar crawl' : 'Two Bites food crawl'} (${params.category} in ${params.area}):\n${stopsList}\n\nRequest: "${params.instruction}"\nReturn ONLY JSON: {"reply":"1 sentence summary","stops":[{"number":1,"name":"","neighborhood":"","order":"","walkToNextMins":6,"par":3}]}`;
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${DEFAULT_GEMINI_MODEL}:generateContent?key=${apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.35,
+          responseMimeType: 'application/json',
+          thinkingConfig: { thinkingBudget: 0 },
+        },
+      }),
+    }
+  );
+  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+  const payload = await res.json();
+  const txt = payload?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '';
+  const parsed = JSON.parse(txt) as AiTweakResponse;
+  return parsed?.stops?.length ? parsed : null;
 }
 
 export async function testGeminiConnection(): Promise<{ ok: boolean; model: string; ms: number; message: string }> {

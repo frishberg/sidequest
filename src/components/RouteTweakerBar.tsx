@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { RefreshCw, Sparkles, X } from 'lucide-react';
 
 interface RouteTweakerBarProps {
   placeholder: string;
   suggestions: string[];
   accent?: 'warm' | 'golf' | 'gems';
   defaultOpen?: boolean;
-  onSubmitPrompt: (prompt: string) => string;
+  onSubmitPrompt: (prompt: string) => string | Promise<string>;
 }
 
 export const RouteTweakerBar: React.FC<RouteTweakerBarProps> = ({
@@ -18,19 +18,27 @@ export const RouteTweakerBar: React.FC<RouteTweakerBarProps> = ({
 }) => {
   const [open, setOpen] = useState(defaultOpen);
   const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
   const [lastReply, setLastReply] = useState<{ prompt: string; reply: string } | null>(null);
 
-  const runPrompt = (text: string) => {
+  const runPrompt = async (text: string) => {
     const clean = text.trim();
-    if (!clean) return;
-    const reply = onSubmitPrompt(clean);
-    setLastReply({ prompt: clean, reply });
+    if (!clean || busy) return;
+    setBusy(true);
     setInput('');
+    try {
+      const reply = await onSubmitPrompt(clean);
+      setLastReply({ prompt: clean, reply });
+    } catch {
+      setLastReply({ prompt: clean, reply: 'Could not update route right now. Try again.' });
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    runPrompt(input);
+    void runPrompt(input);
   };
 
   if (!open) {
@@ -73,12 +81,13 @@ export const RouteTweakerBar: React.FC<RouteTweakerBarProps> = ({
           className="text-input tweaker-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={placeholder}
+          placeholder={busy ? 'Updating route with AI...' : placeholder}
+          disabled={busy}
           aria-label="Tweak route with AI"
         />
-        <button type="submit" className="btn small tweaker-send">
-          <Sparkles size={13} />
-          <span>Tweak</span>
+        <button type="submit" className="btn small tweaker-send" disabled={busy || !input.trim()}>
+          {busy ? <RefreshCw size={13} className="spin" /> : <Sparkles size={13} />}
+          <span>{busy ? 'Editing' : 'Tweak'}</span>
         </button>
       </form>
 
@@ -88,7 +97,8 @@ export const RouteTweakerBar: React.FC<RouteTweakerBarProps> = ({
             key={s}
             type="button"
             className="tweaker-chip"
-            onClick={() => runPrompt(s)}
+            disabled={busy}
+            onClick={() => void runPrompt(s)}
           >
             {s}
           </button>

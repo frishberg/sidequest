@@ -26,6 +26,7 @@ import {
   scoreTerm,
 } from './seedData';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
+import { hasLiveAiConfigured, tweakRouteWithGemini } from '../services/geminiPlanner';
 
 interface PubGolfAppProps {
   course: PubGolfCourse;
@@ -333,7 +334,44 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
               'More divey bar',
               'Add one more hole',
             ]}
-            onSubmitPrompt={(prompt) => {
+            onSubmitPrompt={async (prompt) => {
+              if (hasLiveAiConfigured()) {
+                try {
+                  const aiRes = await tweakRouteWithGemini({
+                    game: 'golf',
+                    category: 'Bars & Pubs',
+                    area: course.city || 'NYC',
+                    currentStops: course.holes.map((h) => ({
+                      name: h.barName,
+                      neighborhood: h.neighborhood,
+                      order: h.drink,
+                      par: h.par,
+                    })),
+                    instruction: prompt,
+                  });
+                  if (aiRes && aiRes.stops?.length) {
+                    const nextHoles = aiRes.stops.map((s, idx) => {
+                      const prev = course.holes.find((p) => p.barName.toLowerCase() === s.name.toLowerCase());
+                      return {
+                        id: prev?.id || `hole_${Date.now()}_${idx}`,
+                        number: idx + 1,
+                        barName: s.name,
+                        neighborhood: s.neighborhood || course.city,
+                        drink: s.order,
+                        par: s.par && s.par >= 2 && s.par <= 4 ? s.par : prev?.par || (idx % 3 === 0 ? 4 : 3),
+                        randomActivity: prev?.randomActivity || 'Cheers the whole table before the first sip.',
+                        presetActivity: prev?.presetActivity || '',
+                        scores: prev?.scores || {},
+                      };
+                    });
+                    onUpdateCourse({ ...course, holes: nextHoles });
+                    onToast('Updated Pub Golf course!');
+                    return aiRes.reply || 'Updated course.';
+                  }
+                } catch {
+                  // fallback below
+                }
+              }
               const res = tweakGolfCourse(course, prompt);
               onUpdateCourse(res.updated);
               onToast('Updated Pub Golf course!');
