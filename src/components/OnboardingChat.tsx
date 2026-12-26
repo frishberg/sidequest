@@ -1,167 +1,298 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Check, MessageSquare } from 'lucide-react';
+import { ArrowRight, MessageSquare, X } from 'lucide-react';
 import { ManhattanSubwayMap } from './ManhattanSubwayMap';
 import {
   formatPhoneDisplay,
-  isValidPhone,
   saveUser,
   type SidequestUser,
 } from '../services/userIdentity';
 
 interface ChatMsg {
-  id: string;
-  sender: 'app' | 'user';
+  id: number;
+  sender: 'bot' | 'user';
   text: string;
 }
 
-type Step = 'knock' | 'name' | 'phone' | 'code' | 'done';
+type InputKind = 'name' | 'phone' | 'code';
+
+interface InputConfig {
+  kind: InputKind;
+  placeholder: string;
+  maxLength: number;
+  inputMode: 'text' | 'tel' | 'numeric';
+  autoComplete: string;
+}
 
 interface OnboardingChatProps {
   onComplete: (user: SidequestUser) => void;
   onSkipGuest?: () => void;
 }
 
+const TYPING_MS = 1600;
+const MSG_DELAY = 250;
+
+const sanitizeName = (raw: string) => raw.replace(/[^a-zA-Z\s'-]/g, '').slice(0, 40);
+
 export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSkipGuest }) => {
-  const [step, setStep] = useState<Step>('knock');
+  const [phase, setPhase] = useState<'splash' | 'chat'>('splash');
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [typing, setTyping] = useState(false);
+  const [inputVisible, setInputVisible] = useState(false);
+  const [inputConfig, setInputConfig] = useState<InputConfig>({
+    kind: 'name',
+    placeholder: 'Aron',
+    maxLength: 40,
+    inputMode: 'text',
+    autoComplete: 'given-name',
+  });
   const [inputValue, setInputValue] = useState('');
-  const [firstName, setFirstName] = useState('');
-  const [phoneRaw, setPhoneRaw] = useState('');
+  const [busy, setBusy] = useState(false);
   const [smsCode] = useState(() => String(Math.floor(100000 + Math.random() * 900000)));
   const [showSmsBanner, setShowSmsBanner] = useState(false);
-  const [createdUser, setCreatedUser] = useState<SidequestUser | null>(null);
-  const [errorHint, setErrorHint] = useState('');
 
+  const stepRef = useRef(0);
+  const userDataRef = useRef({ firstName: '', phone: '' });
+  const msgCounterRef = useRef(0);
+  const busyRef = useRef(false);
+  const cancelledRef = useRef(false);
   const threadEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    threadEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, typing, step]);
+    return () => {
+      cancelledRef.current = true;
+    };
+  }, []);
 
-  useEffect(() => {
-    if (step !== 'knock' && step !== 'done' && !typing) {
+  const delay = (ms: number) =>
+    new Promise<void>((resolve) => {
+      window.setTimeout(resolve, ms);
+    });
+
+  const scrollToBottom = () => {
+    window.setTimeout(() => threadEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 40);
+    window.setTimeout(() => threadEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 220);
+  };
+
+  const addMessage = (text: string, sender: 'bot' | 'user') => {
+    if (cancelledRef.current) return;
+    const id = ++msgCounterRef.current;
+    setMessages((prev) => [...prev, { id, sender, text }]);
+    scrollToBottom();
+  };
+
+  const showTypingThen = async (ms = TYPING_MS) => {
+    if (cancelledRef.current) return;
+    setTyping(true);
+    scrollToBottom();
+    await delay(ms);
+    if (cancelledRef.current) return;
+    setTyping(false);
+  };
+
+  const showInput = (config: InputConfig) => {
+    if (cancelledRef.current) return;
+    setInputValue('');
+    setInputConfig(config);
+    setInputVisible(true);
+    window.setTimeout(() => {
       inputRef.current?.focus();
+      scrollToBottom();
+    }, 150);
+  };
+
+  const dismissInput = () => {
+    setInputVisible(false);
+    inputRef.current?.blur();
+  };
+
+  const runStep = async (step: number) => {
+    stepRef.current = step;
+    if (cancelledRef.current) return;
+
+    if (step === 0) {
+      await delay(500);
+      await showTypingThen(TYPING_MS);
+      addMessage("what's your first name?", 'bot');
+      await delay(MSG_DELAY);
+      showInput({
+        kind: 'name',
+        placeholder: 'Aron',
+        maxLength: 40,
+        inputMode: 'text',
+        autoComplete: 'given-name',
+      });
+      return;
     }
-  }, [step, typing]);
+
+    if (step === 1) {
+      await showTypingThen(TYPING_MS);
+      addMessage("beautiful. what's your number?", 'bot');
+      await delay(MSG_DELAY);
+      showInput({
+        kind: 'phone',
+        placeholder: '(555) 000-0000',
+        maxLength: 14,
+        inputMode: 'tel',
+        autoComplete: 'tel',
+      });
+      return;
+    }
+
+    if (step === 2) {
+      await showTypingThen(1400);
+      addMessage('we just texted you a code, type it in', 'bot');
+      await delay(MSG_DELAY);
+      showInput({
+        kind: 'code',
+        placeholder: '6-digit code',
+        maxLength: 6,
+        inputMode: 'numeric',
+        autoComplete: 'one-time-code',
+      });
+      window.setTimeout(() => {
+        if (!cancelledRef.current && stepRef.current === 2) {
+          setShowSmsBanner(true);
+        }
+      }, 900);
+    }
+  };
 
   const startChat = () => {
-    if (step !== 'knock') return;
-    setStep('name');
-    setTyping(true);
-    window.setTimeout(() => {
-      setMessages([{ id: 'm1', sender: 'app', text: 'hey.' }]);
-    }, 620);
-    window.setTimeout(() => {
-      setMessages((prev) => [
-        ...prev,
-        { id: 'm2', sender: 'app', text: "what's your first name?" },
-      ]);
-      setTyping(false);
-    }, 1780);
+    if (phase !== 'splash') return;
+    setPhase('chat');
+    void runStep(0);
   };
 
-  const queueReplies = (lines: string[], nextStep: Step, after?: () => void) => {
-    // Natural human pause: read the user's message (~420ms), then type each reply based on length
-    window.setTimeout(() => {
-      setTyping(true);
-      let elapsed = 0;
-      lines.forEach((line, idx) => {
-        const typeMs = Math.min(1350, Math.max(760, 480 + line.length * 26));
-        elapsed += typeMs;
-        const pauseBetween = idx > 0 ? 340 : 0;
-        elapsed += pauseBetween;
-        window.setTimeout(() => {
-          setMessages((prev) => [...prev, { id: `m_${Date.now()}_${idx}`, sender: 'app', text: line }]);
-          if (idx === lines.length - 1) {
-            setTyping(false);
-            setStep(nextStep);
-            after?.();
-          }
-        }, elapsed);
-      });
-    }, 420);
-  };
-
-  const finishVerification = (codeUsed: string) => {
+  const completeVerification = async () => {
+    stepRef.current = 3;
     setShowSmsBanner(false);
-    setMessages((prev) => [...prev, { id: `u_code_${Date.now()}`, sender: 'user', text: codeUsed }]);
-    setInputValue('');
-    const user = saveUser(firstName, phoneRaw);
-    setCreatedUser(user);
-    window.setTimeout(() => {
-      setStep('done');
-    }, 340);
+    dismissInput();
+    const saved = saveUser(userDataRef.current.firstName, userDataRef.current.phone);
+    await delay(400);
+    await showTypingThen(1400);
+    addMessage(`you're in, ${saved.firstName.toLowerCase()}.`, 'bot');
+    await delay(1400);
+    if (!cancelledRef.current) {
+      onComplete(saved);
+    }
   };
 
-  const handleSubmit = (e?: React.FormEvent) => {
+  const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    setErrorHint('');
-    if (typing) return;
+    if (busyRef.current) return;
+    const val = inputValue.trim();
+    if (!val) return;
 
-    if (step === 'name') {
-      const clean = inputValue.trim().split(/\s+/)[0];
-      if (!clean || clean.length < 2) {
-        setErrorHint('first name please');
+    busyRef.current = true;
+    setBusy(true);
+    setInputValue('');
+
+    const step = stepRef.current;
+
+    if (step === 0) {
+      addMessage(val, 'user');
+      const clean = val.split(/\s+/)[0];
+      if (clean.length < 2) {
+        await delay(300);
+        await showTypingThen(1200);
+        addMessage('give us a real name', 'bot');
+        await delay(MSG_DELAY);
+        showInput({
+          kind: 'name',
+          placeholder: 'Aron',
+          maxLength: 40,
+          inputMode: 'text',
+          autoComplete: 'given-name',
+        });
+        busyRef.current = false;
+        setBusy(false);
         return;
       }
-      setFirstName(clean);
-      setMessages((prev) => [...prev, { id: `u_name_${Date.now()}`, sender: 'user', text: clean }]);
-      setInputValue('');
-      queueReplies(
-        [`hey, ${clean.toLowerCase()}.`, 'drop your number?'],
-        'phone'
-      );
+      userDataRef.current.firstName = clean;
+      await delay(500);
+      await runStep(1);
+      busyRef.current = false;
+      setBusy(false);
       return;
     }
 
-    if (step === 'phone') {
-      if (!isValidPhone(inputValue)) {
-        setErrorHint('enter a 10-digit number');
+    if (step === 1) {
+      addMessage(val, 'user');
+      const digits = val.replace(/\D/g, '');
+      if (digits.length !== 10) {
+        await delay(300);
+        await showTypingThen(1200);
+        addMessage("that doesn't look right, try again", 'bot');
+        await delay(MSG_DELAY);
+        showInput({
+          kind: 'phone',
+          placeholder: '(555) 000-0000',
+          maxLength: 14,
+          inputMode: 'tel',
+          autoComplete: 'tel',
+        });
+        busyRef.current = false;
+        setBusy(false);
         return;
       }
-      const formatted = formatPhoneDisplay(inputValue);
-      setPhoneRaw(inputValue);
-      setMessages((prev) => [...prev, { id: `u_phone_${Date.now()}`, sender: 'user', text: formatted }]);
-      setInputValue('');
-      queueReplies(
-        [`texted a code to ${formatted}.`],
-        'code',
-        () => {
-          window.setTimeout(() => setShowSmsBanner(true), 1150);
-        }
-      );
+      userDataRef.current.phone = val;
+      await delay(500);
+      await runStep(2);
+      busyRef.current = false;
+      setBusy(false);
       return;
     }
 
-    if (step === 'code') {
-      const code = inputValue.trim();
-      if (!code) {
-        setErrorHint('enter any code to continue');
-        return;
-      }
-      finishVerification(code);
+    if (step === 2) {
+      addMessage('••••••', 'user');
+      await completeVerification();
+      busyRef.current = false;
+      setBusy(false);
     }
   };
 
-  const handleInputChange = (val: string) => {
-    setErrorHint('');
-    if (step === 'phone') {
-      setInputValue(formatPhoneDisplay(val));
-    } else if (step === 'code') {
-      const clean = val.replace(/\D/g, '').slice(0, 6);
-      setInputValue(clean);
-      if (clean.length === 6) {
-        window.setTimeout(() => finishVerification(clean), 120);
-      }
-    } else {
-      setInputValue(val.slice(0, 24));
+  const handleInputChange = (raw: string) => {
+    if (busyRef.current) return;
+    let next = raw;
+    if (inputConfig.kind === 'phone') {
+      next = formatPhoneDisplay(raw);
+    } else if (inputConfig.kind === 'code') {
+      next = raw.replace(/\D/g, '').slice(0, 6);
+    } else if (inputConfig.kind === 'name') {
+      next = sanitizeName(raw);
     }
+    setInputValue(next);
+
+    // Auto-submit on 6 digits just like Gatsby's WaitlistSheet (any code works for now)
+    if (inputConfig.kind === 'code' && next.length === 6 && !busyRef.current) {
+      busyRef.current = true;
+      setBusy(true);
+      setInputValue('');
+      addMessage('••••••', 'user');
+      window.setTimeout(() => {
+        void completeVerification().finally(() => {
+          busyRef.current = false;
+          setBusy(false);
+        });
+      }, 100);
+    }
+  };
+
+  const handleAutofillBanner = () => {
+    if (busyRef.current || stepRef.current !== 2) return;
+    busyRef.current = true;
+    setBusy(true);
+    setInputValue('');
+    addMessage('••••••', 'user');
+    void completeVerification().finally(() => {
+      busyRef.current = false;
+      setBusy(false);
+    });
   };
 
   /* 1. MINIMAL NYC MANHATTAN SUBWAY OPENING SPLASH */
-  if (step === 'knock') {
+  if (phase === 'splash') {
     return (
       <div
         role="button"
@@ -187,42 +318,14 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     );
   }
 
-  /* 3. GATSBY-STYLE MINIMAL CONFIRMATION ("you're in, aron") */
-  if (step === 'done' && createdUser) {
-    return (
-      <div
-        role="button"
-        tabIndex={0}
-        className="onb-done-screen"
-        onClick={() => onComplete(createdUser)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onComplete(createdUser);
-          }
-        }}
-        data-testid="onb-enter-app"
-      >
-        <div className="onb-done-center">
-          <span className="onb-done-circle">
-            <Check size={28} strokeWidth={2.3} />
-          </span>
-          <p className="onb-done-title">you&apos;re in, {createdUser.firstName.toLowerCase()}</p>
-          <span className="onb-done-sub mono">{createdUser.phoneDisplay}</span>
-        </div>
-        <span className="onb-done-cue">TAP TO CONTINUE</span>
-      </div>
-    );
-  }
-
-  /* 2. ULTRA-CLEAN TEXTING THREAD (ZERO BOT, ZERO PROGRESS BAR) */
+  /* 2. GATSBY-FAITHFUL TEXTING SHEET (TOP-DOWN THREAD, HAIRLINE COMPOSER) */
   return (
     <div className="onb-screen">
-      {showSmsBanner && step === 'code' && (
+      {showSmsBanner && stepRef.current === 2 && (
         <button
           type="button"
           className="onb-sms-banner"
-          onClick={() => finishVerification(smsCode)}
+          onClick={handleAutofillBanner}
           data-testid="sms-autofill-banner"
         >
           <span className="onb-sms-icon">
@@ -237,22 +340,27 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
         </button>
       )}
 
-      <header className="onb-header">
-        <span className="onb-wordmark">sidequest</span>
+      <header className="onb-header onb-header-centered">
+        <span className="onb-wordmark-centered">sidequest</span>
         {onSkipGuest && (
-          <button type="button" className="onb-skip-btn" onClick={onSkipGuest}>
-            skip
+          <button
+            type="button"
+            className="onb-close-btn"
+            onClick={onSkipGuest}
+            aria-label="Skip signup"
+          >
+            <X size={20} strokeWidth={1.8} />
           </button>
         )}
       </header>
 
-      <div className="onb-thread" role="log" aria-live="polite">
-        <div className="onb-thread-spacer" />
+      <div className="onb-thread onb-thread-gatsby" role="log" aria-live="polite">
         {messages.map((m) => (
-          <div key={m.id} className={`onb-bubble-row ${m.sender}`}>
-            <div className={`onb-bubble ${m.sender}`}>{m.text}</div>
+          <div key={m.id} className={`onb-bubble-row ${m.sender === 'bot' ? 'app' : 'user'}`}>
+            <div className={`onb-bubble ${m.sender === 'bot' ? 'app' : 'user'}`}>{m.text}</div>
           </div>
         ))}
+
         {typing && (
           <div className="onb-bubble-row app">
             <div className="onb-bubble app onb-typing" aria-label="Typing">
@@ -265,37 +373,34 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
         <div ref={threadEndRef} />
       </div>
 
-      <div className="onb-composer-wrap">
-        {errorHint && <p className="onb-error-hint">{errorHint}</p>}
-        <form className="onb-composer" onSubmit={handleSubmit}>
+      {inputVisible && (
+        <form className="onb-gatsby-input-row" onSubmit={handleSubmit}>
           <input
             ref={inputRef}
-            type={step === 'phone' ? 'tel' : 'text'}
-            inputMode={step === 'phone' ? 'tel' : step === 'code' ? 'numeric' : 'text'}
-            autoComplete={step === 'name' ? 'given-name' : step === 'phone' ? 'tel' : 'one-time-code'}
-            placeholder={
-              step === 'name'
-                ? 'first name'
-                : step === 'phone'
-                ? '(555) 234-5678'
-                : '6-digit code'
-            }
+            type={inputConfig.kind === 'phone' ? 'tel' : 'text'}
+            inputMode={inputConfig.inputMode}
+            autoComplete={inputConfig.autoComplete}
+            autoCapitalize={inputConfig.kind === 'name' ? 'words' : 'none'}
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={inputConfig.maxLength}
+            placeholder={inputConfig.placeholder}
             value={inputValue}
             onChange={(e) => handleInputChange(e.target.value)}
-            disabled={typing}
-            data-testid={`onb-input-${step}`}
+            disabled={busy}
+            data-testid={`onb-input-${inputConfig.kind}`}
           />
           <button
             type="submit"
-            className="onb-send-btn"
-            disabled={typing || !inputValue.trim()}
+            className="onb-gatsby-send"
+            disabled={busy || !inputValue.trim()}
             aria-label="Send"
             data-testid="onb-send-btn"
           >
-            <ArrowUp size={17} strokeWidth={2.5} />
+            <ArrowRight size={19} strokeWidth={2} />
           </button>
         </form>
-      </div>
+      )}
     </div>
   );
 };
