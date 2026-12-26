@@ -16,6 +16,7 @@ import {
 import { ACTIVITY_MODES } from './types';
 import type { ActivityMode, GolfHole, PubGolfCourse } from './types';
 import { TransitLeg } from '../components/TransitLeg';
+import { CrawlRouteMap } from '../components/CrawlRouteMap';
 import { useClosingTransition } from '../hooks/useClosingTransition';
 import {
   CONSTANT_RULES,
@@ -371,6 +372,12 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                         number: idx + 1,
                         barName: s.name,
                         neighborhood: s.neighborhood || course.city,
+                        address: (s.address || '').trim() || prev?.address || '',
+                        ...(typeof s.lat === 'number' && typeof s.lng === 'number'
+                          ? { lat: s.lat, lng: s.lng }
+                          : prev?.lat != null && prev?.lng != null
+                          ? { lat: prev.lat, lng: prev.lng }
+                          : {}),
                         drink: s.order,
                         par: s.par && s.par >= 2 && s.par <= 4 ? s.par : prev?.par || (idx % 3 === 0 ? 4 : 3),
                         randomActivity: prev?.randomActivity || 'Cheers the whole table before the first sip.',
@@ -390,6 +397,32 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
               onUpdateCourse(res.updated);
               onToast('Updated Pub Golf course!');
               return res.reply;
+            }}
+          />
+
+          <CrawlRouteMap
+            theme="golf"
+            city={course.city}
+            actionLabel="Log Score"
+            stops={course.holes.map((h) => {
+              const scored = Object.keys(h.scores).length > 0;
+              return {
+                id: h.id,
+                number: h.number,
+                name: h.barName,
+                address: h.address,
+                neighborhood: h.neighborhood,
+                subtitle: `Par ${h.par} · ${h.drink}`,
+                badgeText: `PAR ${h.par}`,
+                isCompleted: scored,
+                lat: h.lat,
+                lng: h.lng,
+              };
+            })}
+            onStopAction={(holeId) => {
+              const hole = course.holes.find((h) => h.id === holeId);
+              const firstPlayer = course.players[0];
+              if (hole && firstPlayer) openScoreModal(hole, firstPlayer.id);
             }}
           />
 

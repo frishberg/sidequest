@@ -4024,6 +4024,321 @@ body.theme-sushi {
   background-color: #fef8e4;
 }
 
+/* =========================================================================
+   IN-HOUSE INTERACTIVE ROUTE MAP (TWO BITES /PIZZA + PUB GOLF AUGUSTA)
+   ========================================================================= */
+.sq-route-map-shell {
+  margin: 14px 0 22px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fffdf8;
+  border: 2px solid #1b1714;
+  box-shadow: 4px 4px 0 #1b1714;
+  position: relative;
+}
+
+.sq-route-map-shell.is-expanded {
+  position: fixed;
+  inset: 12px;
+  margin: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.sq-route-map-golf {
+  border-color: #0b4a2b;
+  box-shadow: 4px 4px 0 #0b4a2b;
+}
+
+.sq-route-map-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #fffdf8;
+  border-bottom: 2px solid #1b1714;
+}
+
+.sq-route-map-golf .sq-route-map-topbar {
+  border-bottom-color: #0b4a2b;
+}
+
+.sq-route-map-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #1b1714;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sq-route-map-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #f7c234;
+  border: 1.5px solid #1b1714;
+  flex-shrink: 0;
+}
+
+.sq-route-map-golf .sq-route-map-dot {
+  background: #0b4a2b;
+  border-color: #0b4a2b;
+}
+
+.sq-route-map-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.sq-map-ctrl-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1.5px solid #1b1714;
+  background: #fbf5e9;
+  color: #1b1714;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sq-route-map-golf .sq-map-ctrl-btn {
+  border-color: #0b4a2b;
+  background: #f4f7f2;
+  color: #0b4a2b;
+}
+
+.sq-route-map-stage {
+  position: relative;
+  height: 270px;
+  width: 100%;
+  background: #f3ece0;
+}
+
+.sq-route-map-shell.is-expanded .sq-route-map-stage {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 280px;
+}
+
+.sq-route-map-canvas {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.sq-route-map-food .leaflet-tile-pane {
+  filter: sepia(0.18) saturate(0.92) contrast(1.03) brightness(1.01);
+}
+
+.sq-route-map-golf .leaflet-tile-pane {
+  filter: saturate(0.9) contrast(1.03);
+}
+
+.sq-map-pin-wrap {
+  background: transparent !important;
+  border: none !important;
+}
+
+.sq-map-pin {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 800;
+  font-size: 13px;
+  border: 2px solid #1b1714;
+  box-shadow: 2px 2px 0 #1b1714;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+}
+
+.sq-map-pin-food {
+  background: #1b1714;
+  color: #fbf5e9;
+}
+
+.sq-map-pin-food.is-done,
+.sq-map-pin-food.is-selected {
+  background: #f7c234;
+  color: #1b1714;
+}
+
+.sq-map-pin-golf {
+  background: #0b4a2b;
+  color: #fffdf8;
+  border-color: #fffdf8;
+  box-shadow: 0 2px 6px rgba(11, 74, 43, 0.45);
+}
+
+.sq-map-pin-golf.is-done,
+.sq-map-pin-golf.is-selected {
+  background: #d4af37;
+  color: #0b2e1b;
+  border-color: #0b4a2b;
+}
+
+.sq-map-pin.is-selected {
+  transform: scale(1.22);
+}
+
+.sq-route-map-card {
+  padding: 12px 13px;
+  background: #fffdf8;
+  border-top: 2px solid #1b1714;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sq-route-map-golf .sq-route-map-card {
+  border-top-color: #0b4a2b;
+}
+
+.sq-route-map-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.sq-route-map-card-num {
+  min-width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #f7c234;
+  border: 2px solid #1b1714;
+  color: #1b1714;
+  font-weight: 800;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sq-route-map-golf .sq-route-map-card-num {
+  background: #0b4a2b;
+  border-color: #0b4a2b;
+  color: #f7e49e;
+}
+
+.sq-route-map-card-info {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sq-route-map-card-title {
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.2;
+  color: #1b1714;
+}
+
+.sq-route-map-card-sub {
+  font-size: 12px;
+  color: #6c6154;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sq-route-map-card-order {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1b1714;
+  margin-top: 3px;
+}
+
+.sq-route-map-card-badge {
+  background: #1b1714;
+  color: #f7c234;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.sq-route-map-golf .sq-route-map-card-badge {
+  background: #0b4a2b;
+  color: #fffdf8;
+}
+
+.sq-route-map-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sq-route-map-steppers {
+  display: inline-flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.sq-map-step-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1.5px solid #1b1714;
+  background: #fbf5e9;
+  color: #1b1714;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sq-map-action-btn {
+  flex: 1 1 0;
+  height: 34px;
+  border-radius: 10px;
+  border: 2px solid #1b1714;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sq-map-dir-btn {
+  background: #fffdf8;
+  color: #1b1714;
+}
+
+.sq-map-primary-btn {
+  background: #f7c234;
+  color: #1b1714;
+  box-shadow: 2px 2px 0 #1b1714;
+}
+
+.sq-route-map-golf .sq-map-primary-btn {
+  background: #0b4a2b;
+  border-color: #0b4a2b;
+  color: #fffdf8;
+  box-shadow: 2px 2px 0 #072d1a;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

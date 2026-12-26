@@ -550,6 +550,11 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                   name: s.name,
                   neighborhood: s.neighborhood || plannedFood.city,
                   address: (s.address || '').trim() || prev?.address || '',
+                  ...(typeof s.lat === 'number' && typeof s.lng === 'number'
+                    ? { lat: s.lat, lng: s.lng }
+                    : prev?.lat != null && prev?.lng != null
+                    ? { lat: prev.lat, lng: prev.lng }
+                    : {}),
                   order: s.order,
                   vibeNote: '',
                   transitToNext:

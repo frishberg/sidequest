@@ -32,6 +32,8 @@ export interface CrawlStop {
   name: string;
   neighborhood: string;
   address: string;
+  lat?: number;
+  lng?: number;
   order: string;
   vibeNote: string;
   transitToNext?: TransitLeg[];

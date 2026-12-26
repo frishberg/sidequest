@@ -51,6 +51,9 @@ export interface GolfHole {
   number: number;
   barName: string;
   neighborhood: string;
+  address?: string;
+  lat?: number;
+  lng?: number;
   drink: string;
   par: number;
   hazardNote?: string;

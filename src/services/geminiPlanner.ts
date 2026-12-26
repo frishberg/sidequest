@@ -36,6 +36,8 @@ export interface AiRouteStop {
   name: string;
   address?: string;
   neighborhood: string;
+  lat?: number;
+  lng?: number;
   order: string;
   walkToNextMins: number;
   par?: number;
@@ -424,6 +426,7 @@ export function aiResponseToFoodCrawl(
       name: s.name,
       neighborhood: s.neighborhood || ai.borough || city,
       address: (s.address || '').trim(),
+      ...(typeof s.lat === 'number' && typeof s.lng === 'number' ? { lat: s.lat, lng: s.lng } : {}),
       order: s.order,
       vibeNote: '',
       transitToNext:
@@ -459,6 +462,8 @@ export function aiResponseToPubGolf(
       number: idx + 1,
       barName: s.name,
       neighborhood: s.neighborhood || ai.borough || area,
+      address: (s.address || '').trim(),
+      ...(typeof s.lat === 'number' && typeof s.lng === 'number' ? { lat: s.lat, lng: s.lng } : {}),
       drink: s.order,
       par: s.par && s.par >= 2 && s.par <= 4 ? s.par : idx % 3 === 0 ? 4 : 3,
       randomActivity: 'Cheers the whole table before the first sip.',

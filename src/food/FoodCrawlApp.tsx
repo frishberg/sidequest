@@ -10,6 +10,7 @@ import type { FoodCrawl, StopRating } from './types';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
 import { buildGoogleMapsUrl, hasLiveAiConfigured, tweakRouteWithGemini, type AiChatTurn } from '../services/geminiPlanner';
 import { TransitLeg } from '../components/TransitLeg';
+import { CrawlRouteMap } from '../components/CrawlRouteMap';
 import { tweakFoodCrawl } from './planner';
 import { PlannerModal } from './PlannerModal';
 import { RateModal } from './RateModal';
@@ -366,6 +367,11 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                         name: s.name,
                         neighborhood: s.neighborhood || crawl.city,
                         address: (s.address || '').trim() || prev?.address || '',
+                        ...(typeof s.lat === 'number' && typeof s.lng === 'number'
+                          ? { lat: s.lat, lng: s.lng }
+                          : prev?.lat != null && prev?.lng != null
+                          ? { lat: prev.lat, lng: prev.lng }
+                          : {}),
                         order: s.order,
                         vibeNote: prev?.vibeNote || '',
                         transitToNext:
@@ -388,6 +394,34 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
               onToast('Updated crawl route!');
               return res.reply;
             }}
+          />
+
+          <CrawlRouteMap
+            theme="food"
+            city={crawl.city}
+            actionLabel="Rate Stop"
+            stops={crawl.stops.map((s) => {
+              const vals = Object.values(s.ratings);
+              const avg = vals.length ? vals.reduce((sum, r) => sum + r.score10, 0) / vals.length : null;
+              return {
+                id: s.id,
+                number: s.number,
+                name: s.name,
+                address: s.address,
+                neighborhood: s.neighborhood,
+                subtitle: `Rec: ${s.order}`,
+                badgeText: avg !== null ? avg.toFixed(1) : undefined,
+                isCompleted: vals.length > 0,
+                lat: s.lat,
+                lng: s.lng,
+              };
+            })}
+            onStopAction={(stopId) =>
+              setRateTarget({
+                stopId,
+                reviewerId: activeReviewer?.id || crawl.crew[0]?.id || null,
+              })
+            }
           />
 
           <div className="stops-timeline">
