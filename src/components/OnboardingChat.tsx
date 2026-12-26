@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, MessageSquare, X } from 'lucide-react';
-import { ManhattanSubwayMap } from './ManhattanSubwayMap';
+import { ClinkSplash } from './ClinkSplash';
 import {
   formatPhoneDisplay,
   saveUser,
@@ -13,7 +13,7 @@ interface ChatMsg {
   text: string;
 }
 
-type InputKind = 'name' | 'phone' | 'code';
+type InputKind = 'name' | 'phone' | 'code' | 'gag';
 
 interface InputConfig {
   kind: InputKind;
@@ -55,6 +55,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
   const msgCounterRef = useRef(0);
   const busyRef = useRef(false);
   const cancelledRef = useRef(false);
+  const inputValueRef = useRef('');
   const threadEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -93,6 +94,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
   const showInput = (config: InputConfig) => {
     if (cancelledRef.current) return;
     setInputValue('');
+    inputValueRef.current = '';
     setInputConfig(config);
     setInputVisible(true);
     window.setTimeout(() => {
@@ -169,8 +171,36 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     setShowSmsBanner(false);
     dismissInput();
     const saved = saveUser(userDataRef.current.firstName, userDataRef.current.phone);
+
+    // Gatsby WaitlistSheet MySpace gag right after code verification
     await delay(400);
+    await showTypingThen(1200);
+    addMessage("what's your myspace url?", 'bot');
+    await delay(MSG_DELAY);
+    showInput({
+      kind: 'gag',
+      placeholder: 'type one if you have it...',
+      maxLength: 80,
+      inputMode: 'text',
+      autoComplete: 'off',
+    });
+
+    await delay(3800);
+    if (cancelledRef.current) return;
+
+    stepRef.current = 4;
+    const typed = inputValueRef.current.trim();
+    dismissInput();
+    setInputValue('');
+    inputValueRef.current = '';
+    if (typed) {
+      addMessage(typed, 'user');
+      await delay(200);
+    }
     await showTypingThen(1400);
+    addMessage('haha just kidding, worth a try', 'bot');
+    await delay(1400);
+    await showTypingThen(1000);
     addMessage(`you're in, ${saved.firstName.toLowerCase()}.`, 'bot');
     await delay(1400);
     if (!cancelledRef.current) {
@@ -180,6 +210,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (inputConfig.kind === 'gag') return;
     if (busyRef.current) return;
     const val = inputValue.trim();
     if (!val) return;
@@ -187,6 +218,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     busyRef.current = true;
     setBusy(true);
     setInputValue('');
+    inputValueRef.current = '';
 
     const step = stepRef.current;
 
@@ -253,7 +285,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
   };
 
   const handleInputChange = (raw: string) => {
-    if (busyRef.current) return;
+    if (busyRef.current && inputConfig.kind !== 'gag') return;
     let next = raw;
     if (inputConfig.kind === 'phone') {
       next = formatPhoneDisplay(raw);
@@ -263,6 +295,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
       next = sanitizeName(raw);
     }
     setInputValue(next);
+    inputValueRef.current = next;
 
     // Auto-submit on 6 digits just like Gatsby's WaitlistSheet (any code works for now)
     if (inputConfig.kind === 'code' && next.length === 6 && !busyRef.current) {
@@ -284,6 +317,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     busyRef.current = true;
     setBusy(true);
     setInputValue('');
+    inputValueRef.current = '';
     addMessage('••••••', 'user');
     void completeVerification().finally(() => {
       busyRef.current = false;
@@ -291,31 +325,9 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     });
   };
 
-  /* 1. MINIMAL NYC MANHATTAN SUBWAY OPENING SPLASH */
+  /* 1. MINIMAL TWO-DRINKS CLINK SPLASH (GATSBY KNOCK-INSPIRED) */
   if (phase === 'splash') {
-    return (
-      <div
-        role="button"
-        tabIndex={0}
-        className="onb-splash onb-splash-nyc"
-        onClick={startChat}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            startChat();
-          }
-        }}
-        data-testid="onb-knock-enter"
-      >
-        <div className="onb-splash-top">
-          <span className="onb-splash-wordmark">sidequest</span>
-        </div>
-        <ManhattanSubwayMap />
-        <div className="onb-splash-bottom">
-          <span className="onb-splash-cue">TAP TO ENTER</span>
-        </div>
-      </div>
-    );
+    return <ClinkSplash onEnter={startChat} />;
   }
 
   /* 2. GATSBY-FAITHFUL TEXTING SHEET (TOP-DOWN THREAD, HAIRLINE COMPOSER) */
@@ -387,13 +399,13 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
             placeholder={inputConfig.placeholder}
             value={inputValue}
             onChange={(e) => handleInputChange(e.target.value)}
-            disabled={busy}
+            disabled={busy && inputConfig.kind !== 'gag'}
             data-testid={`onb-input-${inputConfig.kind}`}
           />
           <button
             type="submit"
             className="onb-gatsby-send"
-            disabled={busy || !inputValue.trim()}
+            disabled={(busy && inputConfig.kind !== 'gag') || !inputValue.trim()}
             aria-label="Send"
             data-testid="onb-send-btn"
           >
