@@ -185,18 +185,13 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
       autoComplete: 'off',
     });
 
-    await delay(3800);
+    await delay(3300);
     if (cancelledRef.current) return;
 
     stepRef.current = 4;
-    const typed = inputValueRef.current.trim();
     dismissInput();
     setInputValue('');
     inputValueRef.current = '';
-    if (typed) {
-      addMessage(typed, 'user');
-      await delay(200);
-    }
     await showTypingThen(1400);
     addMessage('haha just kidding, worth a try', 'bot');
     await delay(1400);
