@@ -1,3 +1,64 @@
+.live-room-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 112px;
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0.88;
+}
+
+.game-nav-action-placeholder {
+  flex: 0 0 64px;
+}
+
+.crew-chip-name,
+.lobby-player-chip strong,
+.score-cell-name,
+.sushi-player-left strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crew-chip-name {
+  display: inline-block;
+  max-width: 150px;
+}
+
+.lobby-player-chip strong {
+  max-width: 170px;
+}
+
+.live-room-note {
+  margin: 10px 0 0;
+  color: var(--muted, #7c8790);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 430px) {
+  .crew-chip-name {
+    max-width: 100px;
+  }
+
+  .lobby-player-chip strong {
+    max-width: calc(100vw - 150px);
+  }
+
+  .score-cell-name,
+  .sushi-player-left strong {
+    max-width: 92px;
+  }
+}
 /* =========================================================================
    SIDEQUEST — 4 COMPLETELY DISTINCT HUMAN-CRAFTED DESIGN SYSTEMS
    1. Food Crawl: Two Bites warm paper, Bricolage Grotesque, ink & hard shadow

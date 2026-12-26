@@ -25,8 +25,35 @@ import { createSeedSushiSession, makeSushiPlayer } from './sushi/types';
 import { OnboardingChat } from './components/OnboardingChat';
 import { AccountSheet } from './components/AccountSheet';
 import { clearUser, loadUser, type SidequestUser } from './services/userIdentity';
-import { signOutFirebase } from './services/firebase';
+import {
+  firebaseAuth,
+  signOutFirebase,
+  subscribeFirebaseAuth,
+} from './services/firebase';
 import { PALSHI_ENABLED } from './services/featureFlags';
+import {
+  clearPersistedActiveRoom,
+  endLiveGameRoom,
+  getLiveGameRoom,
+  getUserActiveRoomCode,
+  incrementLiveSushiCount,
+  liveRoomErrorMessage,
+  persistActiveRoom,
+  resetLiveSushiCounts,
+  saveLiveGolfScore,
+  saveLiveRoomRating,
+  subscribeLiveGameRoom,
+  subscribeMemberRooms,
+  updateLiveGameState,
+} from './services/liveGameRooms';
+import {
+  mergeFoodRatings,
+  mergeGolfScores,
+  mergeSushiCounts,
+  roomGameState,
+  type LiveGameRoom,
+  type LiveRoomChildDocument,
+} from './services/liveRoomLogic';
 
 type AppTab = 'home' | 'food' | 'palshi' | 'golf' | 'gems' | 'sushi';
 
@@ -101,6 +128,90 @@ function loadSushi(): SushiSession {
   return createSeedSushiSession();
 }
 
+function roomTimestampMillis(value: unknown): number {
+  if (value && typeof value === 'object' && 'toMillis' in value &&
+      typeof (value as { toMillis?: unknown }).toMillis === 'function') {
+    return (value as { toMillis: () => number }).toMillis();
+  }
+  if (typeof value === 'number') return value;
+  return Date.now();
+}
+
+function liveRoomHistoryEntry(room: LiveGameRoom, playerId: string): HistoryEntry {
+  const shared = roomGameState(room);
+  const config = room.config;
+  const title = room.game === 'food'
+    ? (shared as FoodCrawl | null)?.title || String(config.cuisine || 'Two Bites')
+    : room.game === 'golf'
+      ? (shared as PubGolfCourse | null)?.title || String(config.golfArea || 'Pub Golf')
+      : (shared as SushiSession | null)?.restaurant || String(config.restaurant || 'Roll Call');
+  const subtitle = room.game === 'food'
+    ? (shared as FoodCrawl | null)?.city || String(config.city || '')
+    : room.game === 'golf'
+      ? (shared as PubGolfCourse | null)?.city || String(config.golfArea || '')
+      : (shared as SushiSession | null)?.neighborhood || 'Sushi table';
+  const summaryStat = room.game === 'food'
+    ? `${(shared as FoodCrawl | null)?.stops.length || 0} stops`
+    : room.game === 'golf'
+      ? `${(shared as PubGolfCourse | null)?.holes.length || 0} holes`
+      : `$${(shared as SushiSession | null)?.pricePerPerson || Number(config.sushiPrice) || 0} AYCE`;
+  const updatedAt = roomTimestampMillis(room.updatedAt);
+  return {
+    id: room.code,
+    roomCode: room.code,
+    game: room.game,
+    title,
+    subtitle,
+    dateLabel: new Date(updatedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }),
+    summaryStat,
+    immortalized: room.status === 'ended',
+    isHost: room.hostId === playerId,
+    hostName: room.players.find((player) => player.id === room.hostId)?.name || 'Host',
+    updatedAt,
+  };
+}
+
+function resizeRatingPhoto(photoDataUrl?: string): Promise<{
+  photoDataUrl?: string;
+  tooLarge: boolean;
+}> {
+  if (!photoDataUrl) return Promise.resolve({ tooLarge: false });
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => {
+      const scale = Math.min(1, 800 / Math.max(image.width, image.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) {
+        resolve({ tooLarge: true });
+        return;
+      }
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          resolve({ tooLarge: true });
+          return;
+        }
+        if (blob.size > 200 * 1024) {
+          resolve({ tooLarge: true });
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve({
+          photoDataUrl: typeof reader.result === 'string' ? reader.result : undefined,
+          tooLarge: false,
+        });
+        reader.onerror = () => resolve({ tooLarge: true });
+        reader.readAsDataURL(blob);
+      }, 'image/jpeg', 0.7);
+    };
+    image.onerror = () => resolve({ tooLarge: true });
+    image.src = photoDataUrl;
+  });
+}
+
 export function App() {
   const [user, setUser] = useState<SidequestUser | null>(() => loadUser());
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => !loadUser());
@@ -156,6 +267,25 @@ export function App() {
   );
   const [toast, setToast] = useState<string | null>(null);
   const [toastClosing, setToastClosing] = useState(false);
+  const [firebaseUid, setFirebaseUid] = useState<string | null>(() => firebaseAuth.currentUser?.uid || null);
+  const [liveRoomCode, setLiveRoomCode] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('sidequest_active_room_v1');
+    } catch {
+      return null;
+    }
+  });
+  const [liveRoom, setLiveRoom] = useState<LiveGameRoom | null>(null);
+  const [initialLiveRoom, setInitialLiveRoom] = useState<LiveGameRoom | null>(null);
+  const [cloudHistory, setCloudHistory] = useState<HistoryEntry[]>([]);
+
+  const mergedHistory = [...cloudHistory, ...history].reduce<HistoryEntry[]>((entries, entry) => {
+    const key = entry.roomCode ? `room:${entry.roomCode}` : `entry:${entry.id}`;
+    if (!entries.some((current) =>
+      (current.roomCode ? `room:${current.roomCode}` : `entry:${current.id}`) === key
+    )) entries.push(entry);
+    return entries;
+  }, []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 20);
 
   useEffect(() => {
     if (!PALSHI_ENABLED && tab === 'palshi') setTab('home');
@@ -220,7 +350,126 @@ export function App() {
 
   const activeCrawl = crawls.find((c) => c.id === activeCrawlId) || crawls[0];
 
+  const applyLiveRoomSnapshot = (room: LiveGameRoom, children: LiveRoomChildDocument[]) => {
+    setLiveRoom(room);
+    const shared = roomGameState(room);
+    if (shared && room.game === 'food') {
+      const crawl = shared as FoodCrawl;
+      const palette = ['#e63946', '#2a9d8f', '#f4a261', '#457b9d', '#74a846', '#9b5de5'];
+      const rostered = {
+        ...crawl,
+        crew: room.players.map((player, index) => ({
+          id: player.id,
+          name: player.name,
+          color: crawl.crew.find((member) => member.id === player.id)?.color ||
+            palette[index % palette.length],
+        })),
+      };
+      const merged = mergeFoodRatings(rostered, children);
+      setCrawls((previous) => previous.some((item) => item.id === merged.id)
+        ? previous.map((item) => item.id === merged.id ? merged : item)
+        : [merged, ...previous]);
+      setActiveCrawlId(merged.id);
+    } else if (shared && room.game === 'golf') {
+      const course = shared as PubGolfCourse;
+      const palette = ['#13294b', '#d94f4f', '#3a7ca5', '#e09f3e', '#2a7b4c', '#745296'];
+      const rostered = {
+        ...course,
+        players: room.players.map((player, index) => ({
+          id: player.id,
+          name: player.name,
+          initials: player.name.slice(0, 2).toUpperCase(),
+          color: course.players.find((member) => member.id === player.id)?.color ||
+            palette[index % palette.length],
+        })),
+      };
+      setGolfCourse(mergeGolfScores(rostered, children));
+    } else if (shared && room.game === 'sushi') {
+      const session = shared as SushiSession;
+      const rostered = {
+        ...session,
+        players: room.players.map((player, index) => ({
+          ...makeSushiPlayer(player.name, index, 0),
+          ...session.players.find((member) => member.id === player.id),
+          id: player.id,
+          name: player.name,
+        })),
+      };
+      setSushiSession(mergeSushiCounts(rostered, children));
+    }
+    if (room.status === 'ended' && firebaseUid) {
+      try {
+        if (localStorage.getItem('sidequest_active_room_v1') === room.code) {
+          void clearPersistedActiveRoom(firebaseUid).catch(() => {});
+        }
+      } catch {
+        // Ignore unavailable storage.
+      }
+    }
+  };
+
+  useEffect(() => subscribeFirebaseAuth((authUser) => {
+    setFirebaseUid(authUser?.uid || null);
+  }), []);
+
+  useEffect(() => {
+    if (!firebaseUid) {
+      setCloudHistory([]);
+      return;
+    }
+    return subscribeMemberRooms(
+      firebaseUid,
+      (rooms) => {
+        setCloudHistory(rooms.map((room) => liveRoomHistoryEntry(room, firebaseUid)));
+      },
+      (error) => showToast(liveRoomErrorMessage(error))
+    );
+  }, [firebaseUid]);
+
+  useEffect(() => {
+    if (!liveRoomCode || !firebaseUid) return;
+    return subscribeLiveGameRoom(
+      liveRoomCode,
+      ({ room, children }) => applyLiveRoomSnapshot(room, children),
+      (error) => showToast(liveRoomErrorMessage(error))
+    );
+  }, [liveRoomCode, firebaseUid]);
+
+  const resumeAttemptedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!firebaseUid || showOnboarding || resumeAttemptedRef.current === firebaseUid) return;
+    resumeAttemptedRef.current = firebaseUid;
+    let cancelled = false;
+    let storedCode: string | null = null;
+    try {
+      storedCode = localStorage.getItem('sidequest_active_room_v1');
+    } catch {
+      storedCode = null;
+    }
+    void (storedCode ? Promise.resolve(storedCode) : getUserActiveRoomCode(firebaseUid))
+      .then((code) => code ? getLiveGameRoom(code) : null)
+      .then((room) => {
+        if (cancelled) return;
+        if (!room || room.status === 'ended' || !room.memberIds.includes(firebaseUid)) {
+          void clearPersistedActiveRoom(firebaseUid).catch(() => {});
+          setLiveRoomCode(null);
+          return;
+        }
+        setInitialLiveRoom(room);
+        setLiveRoomCode(room.code);
+        setLobbyGame(room.game);
+        setLobbyInitialMode('join');
+        setTab('home');
+      }).catch((error) => {
+      if (!cancelled) showToast(liveRoomErrorMessage(error));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [firebaseUid, showOnboarding]);
+
   const isGameImmortalized = (game: LobbyGameId): boolean => {
+    if (liveRoom?.game === game && liveRoom.status === 'ended') return true;
     const id =
       game === 'food'
         ? activeCrawl.id
@@ -236,6 +485,34 @@ export function App() {
   };
 
   const handleToggleImmortalize = (entryId: string) => {
+    const liveEntry = mergedHistory.find((entry) => entry.id === entryId);
+    if (liveEntry?.roomCode && liveRoom?.code === liveEntry.roomCode) {
+      if (liveRoom.status === 'ended') {
+        showToast('This live game has already ended.');
+        return;
+      }
+      const playerId = firebaseAuth.currentUser?.uid;
+      if (!playerId) {
+        showToast('Sign in to end this live game.');
+        return;
+      }
+      void endLiveGameRoom(liveRoom.code, playerId).then(() => {
+        showToast(`Immortalized "${liveEntry.title}" · all values locked.`);
+      }).catch((error) => showToast(liveRoomErrorMessage(error)));
+      return;
+    }
+    const entry = mergedHistory.find((item) => item.id === entryId);
+    if (entry?.roomCode) {
+      const remoteRoom = cloudHistory.find((item) => item.roomCode === entry.roomCode);
+      if (remoteRoom?.immortalized) {
+        showToast('This live game has already ended.');
+        return;
+      }
+      void endLiveGameRoom(entry.roomCode, firebaseAuth.currentUser?.uid || '').then(() => {
+        showToast(`Immortalized "${entry.title}" · all values locked.`);
+      }).catch((error) => showToast(liveRoomErrorMessage(error)));
+      return;
+    }
     setHistory((prev) =>
       prev.map((h) => {
         if (h.id !== entryId) return h;
@@ -286,9 +563,13 @@ export function App() {
     const enriched: HistoryEntry = {
       isHost: true,
       hostName: 'Aron',
+      updatedAt: Date.now(),
       ...entry,
     };
-    setHistory((prev) => [enriched, ...prev.filter((h) => h.id !== enriched.id)]);
+    setHistory((prev) => [
+      enriched,
+      ...prev.filter((h) => h.id !== enriched.id && h.roomCode !== enriched.roomCode),
+    ]);
   };
 
   useEffect(() => {
@@ -306,7 +587,7 @@ export function App() {
   }, [toast]);
 
   const handleCreateCrawl = (crawl: FoodCrawl) => {
-    setCrawls((prev) => [crawl, ...prev]);
+    setCrawls((prev) => [crawl, ...prev.filter((item) => item.id !== crawl.id)]);
     setActiveCrawlId(crawl.id);
   };
 
@@ -315,12 +596,44 @@ export function App() {
       showToast('This crawl is immortalized. Unimmortalize it in Game History to edit.');
       return;
     }
+    if (liveRoom?.game === 'food' && liveRoomCode) {
+      const shared = {
+        ...updated,
+        stops: updated.stops.map((stop) => ({ ...stop, ratings: {} })),
+      };
+      setCrawls((prev) => prev.map((crawl) => crawl.id === updated.id ? updated : crawl));
+      void updateLiveGameState(liveRoomCode, 'food', shared)
+        .catch((error) => showToast(liveRoomErrorMessage(error)));
+      return;
+    }
     setCrawls((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
   };
 
-  const handleSaveRating = (crawlId: string, stopId: string, rating: StopRating) => {
+  const handleSaveRating = async (crawlId: string, stopId: string, rating: StopRating) => {
     if (isGameImmortalized('food')) {
       showToast('This crawl is immortalized. Unimmortalize it in Game History to edit.');
+      return;
+    }
+    if (liveRoom?.game === 'food' && liveRoomCode) {
+      const playerId = firebaseAuth.currentUser?.uid;
+      const player = liveRoom.players.find((item) => item.id === playerId);
+      if (!playerId || !player || player.isGuest) {
+        showToast('Sign in to rate this stop.');
+        return;
+      }
+      try {
+        const photo = await resizeRatingPhoto(rating.photoDataUrl);
+        await saveLiveRoomRating(
+          liveRoomCode,
+          stopId,
+          { ...rating, photoDataUrl: photo.photoDataUrl },
+          playerId,
+          loadUser()?.firstName || player.name
+        );
+        showToast(photo.tooLarge ? 'Photo too large' : `Saved ${rating.score10.toFixed(1)} / 10!`);
+      } catch (error) {
+        showToast(liveRoomErrorMessage(error));
+      }
       return;
     }
     setCrawls((prev) =>
@@ -338,15 +651,21 @@ export function App() {
     );
   };
 
-  const handleStartFromLobby = (cfg: GameLaunchConfig) => {
+  const handleStartFromLobby = (cfg: GameLaunchConfig, room?: LiveGameRoom) => {
     if (cfg.game === 'palshi' && !PALSHI_ENABLED) {
       setLobbyGame(null);
       setLobbyInitialMode('host');
       setTab('home');
       return;
     }
+    if (room) {
+      setLiveRoom(room);
+      setLiveRoomCode(room.code);
+      setInitialLiveRoom(null);
+    }
     if (cfg.game === 'food') {
       const base =
+        (room ? roomGameState(room) as FoodCrawl | null : null) ??
         cfg.plannedFoodCrawl ??
         generateAiFoodCrawl({
           cuisine: cfg.cuisine || 'Pizza',
@@ -357,15 +676,22 @@ export function App() {
       const foodPalette = ['#e63946', '#2a9d8f', '#f4a261', '#457b9d', '#74a846', '#9b5de5'];
       const created: FoodCrawl = {
         ...base,
-        crew: cfg.players.map((name, i) => ({
-          id: `crew-${i}-${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
-          name,
-          color: foodPalette[i % foodPalette.length],
-        })),
+        crew: room
+          ? room.players.map((player, i) => ({
+              id: player.id,
+              name: player.name,
+              color: foodPalette[i % foodPalette.length],
+            }))
+          : cfg.players.map((name, i) => ({
+              id: `crew-${i}-${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+              name,
+              color: foodPalette[i % foodPalette.length],
+            })),
+        stops: room ? base.stops.map((stop) => ({ ...stop, ratings: {} })) : base.stops,
       };
       handleCreateCrawl(created);
       recordHistory({
-        id: created.id,
+        id: room?.code || created.id,
         game: 'food',
         title: created.title,
         subtitle: created.city,
@@ -373,6 +699,9 @@ export function App() {
         roomCode: cfg.roomCode,
         summaryStat: `${created.stops.length} stops`,
         immortalized: false,
+        isHost: room ? room.hostId === firebaseUid : true,
+        hostName: room?.players.find((player) => player.id === room.hostId)?.name || user?.firstName,
+        updatedAt: Date.now(),
       });
       setLobbyGame(null);
       setTab('food');
@@ -412,6 +741,7 @@ export function App() {
     if (cfg.game === 'golf') {
       const palette = ['#13294b', '#d94f4f', '#3a7ca5', '#e09f3e', '#2a7b4c', '#745296'];
       const base =
+        (room ? roomGameState(room) as PubGolfCourse | null : null) ??
         cfg.plannedGolfCourse ??
         planAiPubGolf({
           area: cfg.golfArea || 'West Village to LES',
@@ -421,16 +751,24 @@ export function App() {
         });
       const created: PubGolfCourse = {
         ...base,
-        players: cfg.players.map((name, i) => ({
-          id: `gp-${i}-${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
-          name,
-          initials: name.slice(0, 2).toUpperCase(),
-          color: palette[i % palette.length],
-        })),
+        players: room
+          ? room.players.map((player, i) => ({
+              id: player.id,
+              name: player.name,
+              initials: player.name.slice(0, 2).toUpperCase(),
+              color: palette[i % palette.length],
+            }))
+          : cfg.players.map((name, i) => ({
+              id: `gp-${i}-${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+              name,
+              initials: name.slice(0, 2).toUpperCase(),
+              color: palette[i % palette.length],
+            })),
+        holes: room ? base.holes.map((hole) => ({ ...hole, scores: {} })) : base.holes,
       };
       setGolfCourse(created);
       recordHistory({
-        id: created.id,
+        id: room?.code || created.id,
         game: 'golf',
         title: created.title,
         subtitle: created.city,
@@ -438,6 +776,9 @@ export function App() {
         roomCode: cfg.roomCode,
         summaryStat: `${created.holes.length} holes`,
         immortalized: false,
+        isHost: room ? room.hostId === firebaseUid : true,
+        hostName: room?.players.find((player) => player.id === room.hostId)?.name || user?.firstName,
+        updatedAt: Date.now(),
       });
       setLobbyGame(null);
       setTab('golf');
@@ -446,18 +787,28 @@ export function App() {
     }
 
     if (cfg.game === 'sushi') {
-      const players = cfg.players.map((name, i) => makeSushiPlayer(name, i, 0));
-      const nextSushi: SushiSession = {
-        id: `sushi-${Date.now()}`,
-        restaurant: cfg.restaurant?.trim() || 'Shinju Sushi',
-        neighborhood: 'NYC',
-        pricePerPerson: cfg.sushiPrice || 38,
-        unit: cfg.sushiUnit || 'pieces',
-        players,
-      };
+      const base = room ? roomGameState(room) as SushiSession | null : null;
+      const players = room
+        ? room.players.map((player, index) => ({
+            ...makeSushiPlayer(player.name, index, 0),
+            ...base?.players.find((item) => item.id === player.id),
+            id: player.id,
+            name: player.name,
+          }))
+        : cfg.players.map((name, i) => makeSushiPlayer(name, i, 0));
+      const nextSushi: SushiSession = base
+        ? { ...base, players }
+        : {
+            id: `sushi-${Date.now()}`,
+            restaurant: cfg.restaurant?.trim() || 'Shinju Sushi',
+            neighborhood: 'NYC',
+            pricePerPerson: cfg.sushiPrice || 38,
+            unit: cfg.sushiUnit || 'pieces',
+            players,
+          };
       setSushiSession(nextSushi);
       recordHistory({
-        id: nextSushi.id,
+        id: room?.code || nextSushi.id,
         game: 'sushi',
         title: nextSushi.restaurant,
         subtitle: nextSushi.neighborhood,
@@ -465,6 +816,9 @@ export function App() {
         roomCode: cfg.roomCode,
         summaryStat: `$${nextSushi.pricePerPerson} AYCE`,
         immortalized: false,
+        isHost: room ? room.hostId === firebaseUid : true,
+        hostName: room?.players.find((player) => player.id === room.hostId)?.name || user?.firstName,
+        updatedAt: Date.now(),
       });
       setLobbyGame(null);
       setTab('sushi');
@@ -486,6 +840,27 @@ export function App() {
       return;
     }
     setGolfCourse(next);
+    if (liveRoom?.game === 'golf' && liveRoomCode) {
+      const shared = {
+        ...next,
+        holes: next.holes.map((hole) => ({ ...hole, scores: {} })),
+      };
+      const changedScores: Array<{ playerId: string; holeId: string; score: { strokes: number; penalty: number } }> = [];
+      next.holes.forEach((hole) => {
+        Object.entries(hole.scores).forEach(([playerId, score]) => {
+          const previous = golfCourse.holes.find((item) => item.id === hole.id)?.scores[playerId];
+          if (JSON.stringify(previous) !== JSON.stringify(score)) {
+            changedScores.push({ playerId, holeId: hole.id, score });
+          }
+        });
+      });
+      void Promise.all([
+        updateLiveGameState(liveRoomCode, 'golf', shared),
+        ...changedScores.map(({ playerId, holeId, score }) =>
+          saveLiveGolfScore(liveRoomCode, playerId, holeId, score)
+        ),
+      ]).catch((error) => showToast(liveRoomErrorMessage(error)));
+    }
   };
 
   const guardedUpdateSushi = (next: SushiSession) => {
@@ -494,11 +869,35 @@ export function App() {
       return;
     }
     setSushiSession(next);
+    if (liveRoom?.game === 'sushi' && liveRoomCode) {
+      const shared = {
+        ...next,
+        players: next.players.map((player) => ({ ...player, count: 0 })),
+      };
+      void updateLiveGameState(liveRoomCode, 'sushi', shared)
+        .catch((error) => showToast(liveRoomErrorMessage(error)));
+    }
+  };
+
+  const handleAdjustSushiCount = (playerId: string, delta: number) => {
+    if (isGameImmortalized('sushi')) return;
+    if (liveRoom?.game === 'sushi' && liveRoomCode) {
+      void incrementLiveSushiCount(liveRoomCode, playerId, delta)
+        .catch((error) => showToast(liveRoomErrorMessage(error)));
+    }
+  };
+
+  const handleResetSushiCounts = () => {
+    if (isGameImmortalized('sushi')) return;
+    if (liveRoom?.game === 'sushi' && liveRoomCode) {
+      void resetLiveSushiCounts(liveRoomCode, liveRoom.players.map((player) => player.id))
+        .catch((error) => showToast(liveRoomErrorMessage(error)));
+    }
   };
 
   const currentImmortalEntry =
     activeTab === 'food' || activeTab === 'palshi' || activeTab === 'golf' || activeTab === 'sushi'
-      ? history.find(
+      ? mergedHistory.find(
           (h) =>
             h.immortalized &&
             (h.id ===
@@ -517,6 +916,23 @@ export function App() {
   const [homeDockFocus, setHomeDockFocus] = useState<'home' | 'history'>('home');
   const [navDir, setNavDir] = useState<'push' | 'pop' | 'none'>('none');
   const backToHomeViewRef = useRef<'home' | 'history'>('home');
+  const leaveLiveRoom = () => {
+    let isPersistedRoom = false;
+    try {
+      isPersistedRoom = localStorage.getItem('sidequest_active_room_v1') === liveRoomCode;
+    } catch {
+      // Ignore unavailable storage.
+    }
+    if (liveRoomCode && (
+      isPersistedRoom ||
+      (liveRoom?.code === liveRoomCode && liveRoom.status !== 'ended')
+    )) {
+      void clearPersistedActiveRoom(firebaseUid || undefined).catch(() => {});
+    }
+    setLiveRoomCode(null);
+    setLiveRoom(null);
+    setInitialLiveRoom(null);
+  };
   const [dockPulse, setDockPulse] = useState<'idle' | 'compress' | 'expand'>('idle');
   const prevHomeRef = useRef<boolean>(isHomeScreen);
 
@@ -538,6 +954,7 @@ export function App() {
   const handleDockHome = () => {
     setHomeDockFocus('home');
     if (!isHomeScreen) {
+      leaveLiveRoom();
       setNavDir('pop');
       setLobbyGame(null);
       setLobbyInitialMode('host');
@@ -553,6 +970,7 @@ export function App() {
   const handleDockHistory = () => {
     setHomeDockFocus('history');
     if (!isHomeScreen) {
+      leaveLiveRoom();
       setNavDir('pop');
       setLobbyGame(null);
       setLobbyInitialMode('host');
@@ -573,6 +991,7 @@ export function App() {
   };
 
   const handleBackToRoot = () => {
+    leaveLiveRoom();
     setNavDir('pop');
     setLobbyGame(null);
     setLobbyInitialMode('host');
@@ -639,12 +1058,19 @@ export function App() {
         <GameLobbyFlow
           game={activeLobbyGame}
           initialMode={lobbyInitialMode}
+          initialRoom={initialLiveRoom}
           currentUserName={user?.firstName}
-          onSwitchGame={(nextGame) => {
+          onSwitchGame={(nextGame, room) => {
             if (nextGame === 'palshi' && !PALSHI_ENABLED) {
               handleBackToRoot();
               return;
             }
+            if (room) {
+              setInitialLiveRoom(room);
+              setLiveRoom(room);
+              setLiveRoomCode(room.code);
+            }
+            setLobbyInitialMode('join');
             setLobbyGame(nextGame);
           }}
           onBackHome={handleBackToRoot}
@@ -655,10 +1081,16 @@ export function App() {
             backToHomeViewRef.current = 'home';
             setTab(target === 'palshi' && !PALSHI_ENABLED ? 'home' : target || 'home');
           }}
-          onStartGame={(payload) => {
+          onStartGame={(payload, room) => {
             setNavDir('push');
             backToHomeViewRef.current = 'home';
-            handleStartFromLobby(payload);
+            handleStartFromLobby(payload, room);
+          }}
+          onLiveRoomChange={(room) => {
+            if (!room) return;
+            setLiveRoomCode(room.code);
+            setLiveRoom(room);
+            setInitialLiveRoom(room.status === 'lobby' ? room : null);
           }}
           onToast={showToast}
         />
@@ -698,7 +1130,7 @@ export function App() {
           golfCourse={golfCourse}
           gemCrawl={gemCrawl}
           sushiSession={sushiSession}
-          history={history}
+          history={mergedHistory}
           onOpenHistoryGame={(entry) => {
             if (entry.game === 'palshi' && !PALSHI_ENABLED) {
               setTab('home');
@@ -707,6 +1139,35 @@ export function App() {
             }
             setNavDir('push');
             backToHomeViewRef.current = 'history';
+            setHomeDockFocus('history');
+            if (entry.roomCode) {
+              void getLiveGameRoom(entry.roomCode).then((room) => {
+                if (!room) {
+                  if (entry.game === 'food' && crawls.some((crawl) => crawl.id === entry.id)) {
+                    setActiveCrawlId(entry.id);
+                  }
+                  setTab(entry.game);
+                  return;
+                }
+                setLiveRoom(room);
+                setLiveRoomCode(room.code);
+                setInitialLiveRoom(room.status === 'lobby' ? room : null);
+                if (room.status !== 'ended' && firebaseUid) {
+                  void persistActiveRoom(room.code, firebaseUid).catch((error) =>
+                    showToast(liveRoomErrorMessage(error))
+                  );
+                }
+                if (room.status === 'lobby') {
+                  setLobbyInitialMode('join');
+                  setLobbyGame(room.game);
+                  setTab('home');
+                } else {
+                  setLobbyGame(null);
+                  setTab(room.game);
+                }
+              }).catch((error) => showToast(liveRoomErrorMessage(error)));
+              return;
+            }
             if (entry.game === 'food' && crawls.some((c) => c.id === entry.id)) {
               setActiveCrawlId(entry.id);
             }
@@ -737,7 +1198,7 @@ export function App() {
               <Lock size={13} />
               <span>IMMORTALIZED · ALL VALUES LOCKED</span>
             </span>
-            {currentImmortalEntry.isHost !== false && (
+            {currentImmortalEntry.isHost !== false && !currentImmortalEntry.roomCode && (
               <button
                 type="button"
                 className="btn small ghost"
@@ -761,6 +1222,11 @@ export function App() {
           onSaveRating={handleSaveRating}
           onBackHome={handleBackToRoot}
           onToast={showToast}
+          liveMode={liveRoom?.game === 'food'}
+          livePlayerId={firebaseUid || undefined}
+          livePlayerIsGuest={Boolean(liveRoom?.players.find((player) => player.id === firebaseUid)?.isGuest)}
+          livePlayerCount={liveRoom?.players.length}
+          readOnly={liveRoom?.status === 'ended' && liveRoom.game === 'food'}
         />
       )}
 
@@ -780,6 +1246,9 @@ export function App() {
           onUpdateCourse={guardedUpdateGolf}
           onBackHome={handleBackToRoot}
           onToast={showToast}
+          liveMode={liveRoom?.game === 'golf'}
+          livePlayerCount={liveRoom?.players.length}
+          readOnly={liveRoom?.status === 'ended' && liveRoom.game === 'golf'}
         />
       )}
 
@@ -798,6 +1267,11 @@ export function App() {
           onUpdateSession={guardedUpdateSushi}
           onBackHome={handleBackToRoot}
           onToast={showToast}
+          liveMode={liveRoom?.game === 'sushi'}
+          livePlayerCount={liveRoom?.players.length}
+          readOnly={liveRoom?.status === 'ended' && liveRoom.game === 'sushi'}
+          onAdjustCount={handleAdjustSushiCount}
+          onResetCounts={handleResetSushiCounts}
         />
       )}
       </div>
@@ -886,6 +1360,7 @@ export function App() {
           }}
           onSignOut={() => {
             clearUser();
+            leaveLiveRoom();
             void signOutFirebase();
             setUser(null);
             setAccountSheetOpen(false);

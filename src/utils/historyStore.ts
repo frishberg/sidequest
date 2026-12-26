@@ -13,6 +13,7 @@ export interface HistoryEntry {
   immortalized: boolean;
   isHost?: boolean;
   hostName?: string;
+  updatedAt?: number;
 }
 
 export function loadHistory(seed: HistoryEntry[]): HistoryEntry[] {

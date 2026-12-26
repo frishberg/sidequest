@@ -15,6 +15,7 @@ export interface TransitLeg {
 
 export interface StopRating {
   reviewerId: string;
+  reviewerName?: string;
   scores: Record<string, number>;
   raw: number;
   maxPossible: number;

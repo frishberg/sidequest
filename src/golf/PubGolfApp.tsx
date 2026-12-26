@@ -35,6 +35,9 @@ interface PubGolfAppProps {
   onUpdateCourse: (next: PubGolfCourse) => void;
   onBackHome: () => void;
   onToast: (msg: string) => void;
+  liveMode?: boolean;
+  livePlayerCount?: number;
+  readOnly?: boolean;
 }
 
 export const PubGolfApp: React.FC<PubGolfAppProps> = ({
@@ -42,6 +45,9 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
   onUpdateCourse,
   onBackHome,
   onToast,
+  liveMode = false,
+  livePlayerCount = 0,
+  readOnly = false,
 }) => {
   const [scoreTarget, setScoreTarget] = useState<{
     holeId: string;
@@ -222,7 +228,9 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
             <span className="game-nav-title">Pub Golf</span>
           </div>
 
-          <span className="lobby-topbar-spacer" aria-hidden="true" />
+          {liveMode
+            ? <span className="live-room-pill">Live · {livePlayerCount}</span>
+            : <span className="lobby-topbar-spacer" aria-hidden="true" />}
         </div>
       </header>
 
@@ -242,6 +250,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                 <button
                   type="button"
                   className={`golf-rule-reroll ${armedAction === 'reroll-house' ? 'btn-confirm-armed' : ''}`}
+                  disabled={readOnly}
                   onClick={() => runWithConfirm('reroll-house', 'Confirm Re-roll', handleRerollConstant)}
                   title="Deal a different house rule"
                 >
@@ -333,7 +342,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
             </div>
           </div>
 
-          <RouteTweakerBar
+          {!readOnly && <RouteTweakerBar
             accent="golf"
             placeholder={`Try "I don't like ${course.holes[0]?.barName || 'Hole 1'}", "${course.holes[4]?.barName || 'Hole 5'} is too far", or "more divey"`}
             suggestions={[
@@ -398,12 +407,12 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
               onToast('Updated Pub Golf course!');
               return res.reply;
             }}
-          />
+          />}
 
           <CrawlRouteMap
             theme="golf"
             city={course.city}
-            actionLabel="Log Score"
+            actionLabel={readOnly ? undefined : 'Log Score'}
             stops={course.holes.map((h) => {
               const scored = Object.keys(h.scores).length > 0;
               return {
@@ -419,7 +428,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                 lng: h.lng,
               };
             })}
-            onStopAction={(holeId) => {
+            onStopAction={readOnly ? undefined : (holeId) => {
               const hole = course.holes.find((h) => h.id === holeId);
               const firstPlayer = course.players[0];
               if (hole && firstPlayer) openScoreModal(hole, firstPlayer.id);
@@ -459,6 +468,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                       <button
                         type="button"
                         className="reroll-mini"
+                        disabled={readOnly}
                         onClick={() => handleRerollHole(hole.id)}
                       >
                         <Shuffle size={11} /> Re-roll
@@ -478,6 +488,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                       type="text"
                       className="text-input small-input"
                       value={hole.presetActivity}
+                      disabled={readOnly}
                       onChange={(e) => handleUpdatePreset(hole.id, e.target.value)}
                       placeholder={`Type your rule for ${hole.barName}...`}
                     />
@@ -503,6 +514,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                                 ? 'par'
                                 : 'bogey'
                         }`}
+                        disabled={readOnly}
                         onClick={() => openScoreModal(hole, pl.id)}
                       >
                         <span className="score-cell-name">{pl.name}</span>
@@ -528,7 +540,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
       </main>
 
       {/* Score Stepper Modal */}
-      {scoreTarget && activeScoreHole && activeScorePlayer && (
+      {!readOnly && scoreTarget && activeScoreHole && activeScorePlayer && (
         <div
           className={`modal-backdrop ${scoreClosing ? 'is-closing' : ''}`}
           role="dialog"
@@ -618,7 +630,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
       )}
 
       {/* AI Area Course Planner Modal */}
-      {setupOpen && (
+      {!readOnly && setupOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="box modal-sheet fade-up">
             <div className="sheet-header">

@@ -69,6 +69,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    cancelledRef.current = false;
     return () => {
       cancelledRef.current = true;
       clearRecaptchaVerifier();

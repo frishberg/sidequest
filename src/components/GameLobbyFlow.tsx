@@ -31,6 +31,20 @@ import { RouteTweakerBar } from './RouteTweakerBar';
 import { CrawlRouteMap } from './RouteMap';
 import { findRoom, saveRoom } from '../utils/roomStore';
 import { PALSHI_ENABLED } from '../services/featureFlags';
+import { firebaseAuth } from '../services/firebase';
+import { loadUser } from '../services/userIdentity';
+import {
+  createGuestRoomPlayer,
+  createLiveGameRoom,
+  joinLiveGameRoom,
+  liveRoomErrorMessage,
+  persistActiveRoom,
+  replaceLiveRoomPlayers,
+  startLiveGameRoom,
+  subscribeLiveLobby,
+} from '../services/liveGameRooms';
+import { generateLiveRoomCode, type LiveGameRoom, type LiveRoomPlayer } from '../services/liveRoomLogic';
+import { createSeedSushiSession, makeSushiPlayer } from '../sushi/types';
 import {
   aiResponseToFoodCrawl,
   aiResponseToPubGolf,
@@ -70,22 +84,18 @@ export interface GameLaunchConfig {
 interface GameLobbyFlowProps {
   game: LobbyGameId;
   initialMode?: 'host' | 'join';
+  initialRoom?: LiveGameRoom | null;
   currentUserName?: string;
-  onSwitchGame?: (game: LobbyGameId) => void;
+  onSwitchGame?: (game: LobbyGameId, room?: LiveGameRoom) => void;
   onBackHome: () => void;
   onResumeActive: () => void;
-  onStartGame: (config: GameLaunchConfig) => void;
+  onStartGame: (config: GameLaunchConfig, room?: LiveGameRoom) => void;
+  onLiveRoomChange?: (room: LiveGameRoom | null) => void;
   onToast: (msg: string) => void;
 }
 
-const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-
 function generateRoomCode(): string {
-  let out = '';
-  for (let i = 0; i < 4; i += 1) {
-    out += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
-  }
-  return out;
+  return generateLiveRoomCode();
 }
 
 const AVATAR_COLORS = ['#f26a4b', '#00c874', '#3a7ca5', '#e09f3e', '#d94f4f', '#74a846'];
@@ -123,20 +133,82 @@ const GAME_META: Record<
   },
 };
 
+function initialLiveGameState(config: GameLaunchConfig, players: LiveRoomPlayer[]): Record<string, unknown> {
+  if (config.game === 'food') {
+    const crawl = config.plannedFoodCrawl || generateAiFoodCrawl({
+      cuisine: config.cuisine || 'Pizza',
+      city: config.city || 'NYC',
+      stopCount: config.stopCount || 5,
+      crewNames: players.map((player) => player.name),
+    });
+    return {
+      crawl: {
+        ...crawl,
+        crew: players.map((player, index) => ({
+          id: player.id,
+          name: player.name,
+          color: AVATAR_COLORS[index % AVATAR_COLORS.length],
+        })),
+        stops: crawl.stops.map((stop) => ({ ...stop, ratings: {} })),
+      },
+    };
+  }
+  if (config.game === 'golf') {
+    const course = config.plannedGolfCourse || planAiPubGolf({
+      area: config.golfArea || 'West Village to LES',
+      holeCount: config.holeCount || 9,
+      playerNames: players.map((player) => player.name),
+      activityMode: config.activityMode || 'constant_random',
+    });
+    return {
+      course: {
+        ...course,
+        players: players.map((player, index) => ({
+          id: player.id,
+          name: player.name,
+          initials: player.name.slice(0, 2).toUpperCase(),
+          color: AVATAR_COLORS[index % AVATAR_COLORS.length],
+        })),
+        holes: course.holes.map((hole) => ({ ...hole, scores: {} })),
+      },
+    };
+  }
+  const seed = createSeedSushiSession();
+  return {
+    session: {
+      ...seed,
+      id: `sushi-${Date.now()}`,
+      restaurant: config.restaurant || 'Shinju Sushi',
+      pricePerPerson: config.sushiPrice || 38,
+      unit: config.sushiUnit || 'pieces',
+      players: players.map((player, index) => ({
+        ...makeSushiPlayer(player.name, index, 0),
+        id: player.id,
+        name: player.name,
+      })),
+    },
+  };
+}
+
 export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   game,
   initialMode = 'host',
+  initialRoom = null,
   currentUserName,
   onSwitchGame,
   onBackHome,
   onStartGame,
+  onLiveRoomChange,
   onToast,
 }) => {
   const meta = game === 'palshi' ? undefined : GAME_META[game];
   const hasRoutePlanner = game === 'food' || game === 'golf';
-  const [step, setStep] = useState<'setup' | 'criteria' | 'plan' | 'lobby'>('setup');
+  const [step, setStep] = useState<'setup' | 'criteria' | 'plan' | 'lobby'>(
+    initialRoom ? 'lobby' : 'setup'
+  );
   const [entryMode, setEntryMode] = useState<'host' | 'join'>(initialMode);
   const [roomCode, setRoomCode] = useState<string>(() => generateRoomCode());
+  const [liveRoom, setLiveRoom] = useState<LiveGameRoom | null>(initialRoom);
   const [joinCode, setJoinCode] = useState('');
   const [joinName, setJoinName] = useState(currentUserName || '');
   const [joinedAs, setJoinedAs] = useState<string | null>(null);
@@ -162,6 +234,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [players, setPlayers] = useState<string[]>(() => {
     const base = ['Aron', 'Josh', 'Ken', 'Brandon', 'Maya'];
     if (!currentUserName) return base;
+    if (firebaseAuth.currentUser) return [currentUserName];
     const rest = base.filter((p) => p.toLowerCase() !== currentUserName.toLowerCase());
     return [currentUserName, ...rest.slice(0, 4)];
   });
@@ -191,6 +264,45 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     if (!meta) onBackHome();
   }, [meta, onBackHome]);
 
+  const handlersRef = useRef({ onStartGame, onLiveRoomChange, onToast });
+  useEffect(() => {
+    handlersRef.current = { onStartGame, onLiveRoomChange, onToast };
+  }, [onStartGame, onLiveRoomChange, onToast]);
+
+  const startedRoomRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!initialRoom) return;
+    setLiveRoom(initialRoom);
+    setRoomCode(initialRoom.code);
+    setPlayers(initialRoom.players.map((player) => player.name));
+    setStep('lobby');
+  }, [initialRoom?.code]);
+
+  useEffect(() => {
+    if (!liveRoom?.code) return;
+    return subscribeLiveLobby(
+      liveRoom.code,
+      (room) => {
+        if (!room) {
+          handlersRef.current.onToast('This room no longer exists.');
+          return;
+        }
+        setLiveRoom(room);
+        setRoomCode(room.code);
+        setPlayers(room.players.map((player) => player.name));
+        handlersRef.current.onLiveRoomChange?.(room);
+        if (
+          (room.status === 'active' || room.status === 'ended') &&
+          startedRoomRef.current !== room.code
+        ) {
+          startedRoomRef.current = room.code;
+          handlersRef.current.onStartGame(room.config as unknown as GameLaunchConfig, room);
+        }
+      },
+      (error) => handlersRef.current.onToast(liveRoomErrorMessage(error))
+    );
+  }, [liveRoom?.code]);
+
   const summaryPills = useMemo(() => {
     if (game === 'food') {
       const count = plannedFood ? plannedFood.stops.length : stopCount;
@@ -215,9 +327,20 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
 
   const handleAddPlayer = (e: React.FormEvent) => {
     e.preventDefault();
-    const clean = newPlayer.trim();
+    const clean = newPlayer.trim().slice(0, 25);
     if (!clean) return;
-    if (players.some((p) => p.toLowerCase() === clean.toLowerCase())) {
+    if ((liveRoom?.players || []).some((player) => player.name.toLowerCase() === clean.toLowerCase()) ||
+        (!liveRoom && players.some((player) => player.toLowerCase() === clean.toLowerCase()))) {
+      setNewPlayer('');
+      return;
+    }
+    if (liveRoom) {
+      const currentUserId = firebaseAuth.currentUser?.uid;
+      if (currentUserId !== liveRoom.hostId || liveRoom.status !== 'lobby') return;
+      const nextPlayers = [...liveRoom.players, createGuestRoomPlayer(clean)];
+      void replaceLiveRoomPlayers(liveRoom.code, currentUserId, nextPlayers).catch((error) => {
+        handlersRef.current.onToast(liveRoomErrorMessage(error));
+      });
       setNewPlayer('');
       return;
     }
@@ -231,13 +354,100 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     setPlayers((prev) => prev.filter((p) => p !== name));
   };
 
-  const handleJoinByCode = (e: React.FormEvent) => {
+  const handleRemoveLiveGuest = (player: LiveRoomPlayer) => {
+    const currentUserId = firebaseAuth.currentUser?.uid;
+    if (!liveRoom || !player.isGuest || currentUserId !== liveRoom.hostId) return;
+    const nextPlayers = liveRoom.players.filter((item) => item.id !== player.id);
+    void replaceLiveRoomPlayers(liveRoom.code, currentUserId, nextPlayers).catch((error) => {
+      handlersRef.current.onToast(liveRoomErrorMessage(error));
+    });
+  };
+
+  const openRoomLobby = async () => {
+    const config = buildCurrentConfig();
+    const authUser = firebaseAuth.currentUser;
+    if (!authUser) {
+      saveRoom(config);
+      setLiveRoom(null);
+      setStep('lobby');
+      return;
+    }
+    const identity = loadUser();
+    if (!identity?.firstName) {
+      onToast('Finish signing in before creating a live room.');
+      return;
+    }
+    const hostName = identity.firstName.slice(0, 25);
+    const roomPlayers: LiveRoomPlayer[] = [
+      { id: authUser.uid, name: hostName },
+      ...players
+        .filter((name) => name.toLowerCase() !== hostName.toLowerCase())
+        .map((name) => createGuestRoomPlayer(name)),
+    ];
+    const liveConfig: GameLaunchConfig = {
+      ...config,
+      roomCode,
+      players: roomPlayers.map((player) => player.name),
+    };
+    try {
+      const room = await createLiveGameRoom({
+        game: config.game as LiveGameRoom['game'],
+        hostId: authUser.uid,
+        hostName,
+        players: roomPlayers,
+        config: liveConfig as unknown as Record<string, unknown>,
+        state: initialLiveGameState(liveConfig, roomPlayers),
+      });
+      setRoomCode(room.code);
+      setLiveRoom(room);
+      setPlayers(room.players.map((player) => player.name));
+      setStep('lobby');
+      handlersRef.current.onLiveRoomChange?.(room);
+      void persistActiveRoom(room.code, authUser.uid).catch((error) => {
+        handlersRef.current.onToast(liveRoomErrorMessage(error));
+      });
+    } catch (error) {
+      onToast(liveRoomErrorMessage(error));
+    }
+  };
+
+  const handleJoinByCode = async (e: React.FormEvent) => {
     e.preventDefault();
     const code = joinCode.trim().toUpperCase();
     const name = joinName.trim();
-    if (code.length !== 4) {
-      onToast('Enter a 4-letter room code to join.');
+    if (code.length < 4 || code.length > 5) {
+      onToast('Enter a 4–5 character room code to join.');
       return;
+    }
+    const authUser = firebaseAuth.currentUser;
+    if (authUser) {
+      const identity = loadUser();
+      if (!identity?.firstName) {
+        onToast('Finish signing in before joining a live room.');
+        return;
+      }
+      try {
+        const joinedRoom = await joinLiveGameRoom(code, {
+          id: authUser.uid,
+          name: identity.firstName.slice(0, 25),
+        });
+        void persistActiveRoom(joinedRoom.code, authUser.uid).catch((error) => {
+          handlersRef.current.onToast(liveRoomErrorMessage(error));
+        });
+        if (joinedRoom.game !== game) {
+          onSwitchGame?.(joinedRoom.game, joinedRoom);
+          return;
+        }
+        setLiveRoom(joinedRoom);
+        setRoomCode(joinedRoom.code);
+        setJoinedAs(identity.firstName);
+        setStep('lobby');
+        handlersRef.current.onLiveRoomChange?.(joinedRoom);
+        return;
+      } catch (error) {
+        onToast(liveRoomErrorMessage(error));
+        return;
+      }
     }
     if (!name) {
       onToast('Enter your name first.');
@@ -493,8 +703,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       setStep('plan');
       void buildFreshPlan(false);
     } else {
-      saveRoom(buildCurrentConfig());
-      setStep('lobby');
+      void openRoomLobby();
     }
   };
 
@@ -617,7 +826,20 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     return 'Route updated.';
   };
 
-  const handleLaunch = () => {
+  const handleLaunch = async () => {
+    if (liveRoom) {
+      const playerId = firebaseAuth.currentUser?.uid;
+      if (!playerId || liveRoom.hostId !== playerId) {
+        onToast('Waiting for the host to start the game.');
+        return;
+      }
+      try {
+        await startLiveGameRoom(liveRoom.code, playerId);
+      } catch (error) {
+        onToast(liveRoomErrorMessage(error));
+      }
+      return;
+    }
     const cfg = buildCurrentConfig();
     saveRoom(cfg);
     logSidequestEvent({
@@ -636,6 +858,12 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   };
 
   const isStandaloneJoin = initialMode === 'join' && step === 'setup';
+  const isLiveHost = Boolean(liveRoom && firebaseAuth.currentUser?.uid === liveRoom.hostId);
+  const lobbyPlayers: LiveRoomPlayer[] = liveRoom?.players || players.map((name, index) => ({
+    id: `local-${index}-${name}`,
+    name,
+  }));
+  const canManageRoster = !liveRoom || isLiveHost;
 
   if (!meta) return null;
 
@@ -742,17 +970,17 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 <div className="lobby-card">
                   <div className="setup-stack">
                     <div className="setup-group">
-                      <label htmlFor="join-code-input">4-Letter Room Code</label>
+                      <label htmlFor="join-code-input">4–5 Character Room Code</label>
                       <input
                         id="join-code-input"
                         type="text"
-                        maxLength={4}
+                        maxLength={5}
                         className="text-input join-code-input mono"
                         value={joinCode}
                         onChange={(e) =>
                           setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
                         }
-                        placeholder="WXYZ"
+                        placeholder="WXYZ2"
                         autoComplete="off"
                         required
                       />
@@ -766,6 +994,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         value={joinName}
                         onChange={(e) => setJoinName(e.target.value)}
                         placeholder="e.g. Alex"
+                        disabled={Boolean(firebaseAuth.currentUser)}
                         required
                       />
                     </div>
@@ -775,7 +1004,11 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 <button
                   type="submit"
                   className="btn big full-width lobby-primary-cta"
-                  disabled={joinCode.trim().length !== 4 || !joinName.trim()}
+                  disabled={
+                    joinCode.trim().length < 4 ||
+                    joinCode.trim().length > 5 ||
+                    (!firebaseAuth.currentUser && !joinName.trim())
+                  }
                 >
                   <KeyRound size={18} />
                   <span>Join Lobby</span>
@@ -1004,10 +1237,10 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               )}
             </div>
 
-            <button
-              type="button"
-              className="btn big full-width lobby-primary-cta"
-              onClick={handleSetupContinue}
+              <button
+                type="button"
+                className="btn big full-width lobby-primary-cta"
+                onClick={handleSetupContinue}
             >
               <Sparkles size={18} />
               <span>
@@ -1350,11 +1583,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               <button
                 type="button"
                 className="btn big full-width lobby-primary-cta"
-                onClick={() => {
-                  saveRoom(buildCurrentConfig());
-                  setStep('lobby');
-                  onToast('Route saved! Share your room code.');
-                }}
+                onClick={() => void openRoomLobby()}
               >
                 <Check size={18} />
                 <span>Save Route &amp; Open Lobby</span>
@@ -1413,20 +1642,21 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                   <Users size={18} /> Crew Ready ({players.length})
                 </h2>
                 <span className="mono waiting-dot">
-                  <span className="dot" /> Lobby Open
+                  <span className="dot" />
+                  {liveRoom && !isLiveHost ? 'Waiting for host' : 'Lobby Open'}
                 </span>
               </div>
 
               <div className="lobby-player-grid">
-                {players.map((name, idx) => {
-                  const initials = name
+                {lobbyPlayers.map((player, idx) => {
+                  const initials = player.name
                     .split(/\s+/)
                     .map((w) => w[0]?.toUpperCase() || '')
                     .join('')
                     .slice(0, 2);
                   return (
                     <div
-                      key={name}
+                      key={player.id}
                       className="lobby-player-chip"
                       style={{ animationDelay: `${idx * 45}ms` }}
                     >
@@ -1436,16 +1666,27 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                       >
                         {initials}
                       </span>
-                      <strong>{name}</strong>
-                      {joinedAs && joinedAs.toLowerCase() === name.toLowerCase() && (
+                      <strong>{player.name}</strong>
+                      {joinedAs && joinedAs.toLowerCase() === player.name.toLowerCase() && (
                         <span className="you-badge mono">YOU</span>
                       )}
-                      {players.length > 2 && (
+                      {liveRoom
+                        ? isLiveHost && player.isGuest && (
                         <button
                           type="button"
                           className="lobby-remove-player"
-                          onClick={() => handleRemovePlayer(name)}
-                          aria-label={`Remove ${name}`}
+                          onClick={() => handleRemoveLiveGuest(player)}
+                          aria-label={`Remove ${player.name}`}
+                        >
+                          <X size={13} />
+                        </button>
+                        )
+                        : players.length > 2 && (
+                        <button
+                          type="button"
+                          className="lobby-remove-player"
+                          onClick={() => handleRemovePlayer(player.name)}
+                          aria-label={`Remove ${player.name}`}
                         >
                           <X size={13} />
                         </button>
@@ -1455,28 +1696,38 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 })}
               </div>
 
-              <form onSubmit={handleAddPlayer} className="lobby-add-form">
-                <input
-                  type="text"
-                  className="text-input setup-big-input"
-                  value={newPlayer}
-                  onChange={(e) => setNewPlayer(e.target.value)}
-                  placeholder="Add friend's name..."
-                />
-                <button type="submit" className="btn ghost lobby-add-btn">
-                  <Plus size={16} />
-                  <span>Add</span>
-                </button>
-              </form>
+              {canManageRoster && (
+                <form onSubmit={handleAddPlayer} className="lobby-add-form">
+                  <input
+                    type="text"
+                    className="text-input setup-big-input"
+                    value={newPlayer}
+                    onChange={(e) => setNewPlayer(e.target.value)}
+                    placeholder="Add friend's name..."
+                    maxLength={25}
+                  />
+                  <button type="submit" className="btn ghost lobby-add-btn">
+                    <Plus size={16} />
+                    <span>Add</span>
+                  </button>
+                </form>
+              )}
             </div>
+
+            {!firebaseAuth.currentUser && (
+              <p className="live-room-note">Sign in to play live across phones.</p>
+            )}
 
             <button
               type="button"
               className="btn big full-width lobby-primary-cta"
               onClick={handleLaunch}
+              disabled={Boolean(liveRoom && (!isLiveHost || liveRoom.players.length < 2))}
             >
               <Play size={18} />
-              <span>{meta.ctaLabel}</span>
+              <span>
+                {liveRoom && !isLiveHost ? 'Waiting for host' : meta.ctaLabel}
+              </span>
             </button>
           </section>
         )}

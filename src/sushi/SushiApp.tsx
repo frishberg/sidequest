@@ -18,6 +18,11 @@ interface SushiAppProps {
   onUpdateSession: (next: SushiSession) => void;
   onBackHome: () => void;
   onToast: (msg: string) => void;
+  liveMode?: boolean;
+  livePlayerCount?: number;
+  readOnly?: boolean;
+  onAdjustCount?: (playerId: string, delta: number) => void;
+  onResetCounts?: () => void;
 }
 
 export const SushiApp: React.FC<SushiAppProps> = ({
@@ -25,6 +30,11 @@ export const SushiApp: React.FC<SushiAppProps> = ({
   onUpdateSession,
   onBackHome,
   onToast,
+  liveMode = false,
+  livePlayerCount = 0,
+  readOnly = false,
+  onAdjustCount,
+  onResetCounts,
 }) => {
   const [activePlayerId, setActivePlayerId] = useState<string>(session.players[0]?.id || '');
   const [fullscreen, setFullscreen] = useState(false);
@@ -52,6 +62,12 @@ export const SushiApp: React.FC<SushiAppProps> = ({
   );
 
   const adjustCount = (playerId: string, delta: number) => {
+    if (readOnly) return;
+    if (liveMode && onAdjustCount) {
+      onAdjustCount(playerId, delta);
+      setBumpKey((k) => k + 1);
+      return;
+    }
     const nextPlayers = session.players.map((p) =>
       p.id === playerId ? { ...p, count: Math.max(0, p.count + delta) } : p
     );
@@ -67,10 +83,11 @@ export const SushiApp: React.FC<SushiAppProps> = ({
       return;
     }
     setConfirmReset(false);
-    onUpdateSession({
-      ...session,
-      players: session.players.map((p) => ({ ...p, count: 0 })),
-    });
+    if (liveMode && onResetCounts) onResetCounts();
+    else onUpdateSession({
+        ...session,
+        players: session.players.map((p) => ({ ...p, count: 0 })),
+      });
     onToast('Reset all table counts to 0');
   };
 
@@ -154,7 +171,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
             type="button"
             className="sushi-fs-btn minus"
             onClick={() => adjustCount(activePlayer.id, -1)}
-            disabled={activePlayer.count <= 0}
+            disabled={readOnly || activePlayer.count <= 0}
             aria-label="Subtract one"
           >
             <Minus size={36} strokeWidth={2.8} />
@@ -163,6 +180,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
             type="button"
             className="sushi-fs-btn plus"
             onClick={() => adjustCount(activePlayer.id, 1)}
+            disabled={readOnly}
             aria-label="Add one"
           >
             <Plus size={40} strokeWidth={2.8} />
@@ -192,6 +210,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
             </span>
             <span className="game-nav-title">Roll Call</span>
           </div>
+          {liveMode && <span className="live-room-pill">Live · {livePlayerCount}</span>}
 
           <button
             type="button"
@@ -199,6 +218,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
             aria-label="Fullscreen counter"
             title="Fullscreen counter"
             onClick={() => setFullscreen(true)}
+            disabled={readOnly}
           >
             <Maximize2 size={15} strokeWidth={2.4} />
           </button>
@@ -232,7 +252,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
                 type="button"
                 className="sushi-tap-btn minus"
                 onClick={() => adjustCount(activePlayer.id, -1)}
-                disabled={activePlayer.count <= 0}
+                disabled={readOnly || activePlayer.count <= 0}
                 aria-label="Minus 1"
               >
                 <Minus size={24} strokeWidth={2.6} />
@@ -256,6 +276,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
                 type="button"
                 className="sushi-tap-btn plus"
                 onClick={() => adjustCount(activePlayer.id, 1)}
+                disabled={readOnly}
                 aria-label="Plus 1"
               >
                 <Plus size={26} strokeWidth={2.6} />
@@ -270,7 +291,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
             <h3>
               <Trophy size={16} /> Table Tally
             </h3>
-            <div className="sushi-board-meta">
+          <div className="sushi-board-meta">
               <span className="mono">
                 {totalTable} total {session.unit}
               </span>
@@ -278,6 +299,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
                 type="button"
                 className="sushi-reset-btn"
                 onClick={handleResetCounts}
+                disabled={readOnly}
                 title="Reset all counts to 0"
               >
                 <RotateCcw size={12} /> Reset
@@ -319,7 +341,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
                       type="button"
                       className="sushi-mini-btn"
                       onClick={() => adjustCount(pl.id, -1)}
-                      disabled={pl.count <= 0}
+                      disabled={readOnly || pl.count <= 0}
                       aria-label={`Minus 1 for ${pl.name}`}
                     >
                       <Minus size={14} />
@@ -329,6 +351,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
                       type="button"
                       className="sushi-mini-btn plus"
                       onClick={() => adjustCount(pl.id, 1)}
+                      disabled={readOnly}
                       aria-label={`Plus 1 for ${pl.name}`}
                     >
                       <Plus size={14} />
@@ -352,7 +375,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
         </section>
       </main>
 
-      {setupOpen && (
+      {!readOnly && setupOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sushi-setup-title">
           <div className="modal-sheet sushi-modal fade-up">
             <div className="sheet-header">
