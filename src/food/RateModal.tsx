@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X, Minus, Plus, Camera, Check } from 'lucide-react';
+import { useClosingTransition } from '../hooks/useClosingTransition';
 import type { CrawlStop, FoodCrawl, StopRating } from './types';
 import { computeRatingScore } from './planner';
 
@@ -27,6 +28,7 @@ export const RateModal: React.FC<RateModalProps> = ({
   const [scores, setScores] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState('');
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(undefined);
+  const { closing, requestClose } = useClosingTransition(onClose, 190, isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -88,11 +90,19 @@ export const RateModal: React.FC<RateModalProps> = ({
       photoDataUrl,
       updatedAt: new Date().toISOString(),
     });
-    onClose();
+    requestClose();
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rate-title">
+    <div
+      className={`modal-backdrop ${closing ? 'is-closing' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rate-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) requestClose();
+      }}
+    >
       <div className="box modal-sheet rate-sheet fade-up">
         <div className="sheet-header">
           <div>
@@ -108,7 +118,7 @@ export const RateModal: React.FC<RateModalProps> = ({
               {raw.toFixed(1)}/{maxPossible}
             </span>
           </div>
-          <button type="button" className="icon-close-btn" onClick={onClose} aria-label="Close">
+          <button type="button" className="icon-close-btn" onClick={requestClose} aria-label="Close">
             <X size={18} />
           </button>
         </div>

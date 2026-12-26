@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { X, ArrowRight, TrendingUp, ChevronDown, ChevronUp } from 'lucide-react';
+import { useClosingTransition } from '../hooks/useClosingTransition';
 import { WAGER_MODES } from './types';
 import type { PalshiMarket, Player, WagerModeId } from './types';
 import { estimateParimutuelBuy, lmsrProbYes, probToCents } from './lmsr';
@@ -55,6 +56,7 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
   const stepSize = wagerMode === 'points' ? 5 : wagerMode === 'drinks' ? 0.5 : 1;
 
   const [side, setSide] = useState<'YES' | 'NO'>(initialSide);
+  const { closing, requestClose } = useClosingTransition(onClose, 190, isOpen);
   const [stake, setStake] = useState<number>(mode.quickStakes[1] || 2);
   const [bump, setBump] = useState(0);
 
@@ -105,18 +107,18 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
     if (canBuy) {
       saveLastWager(player.id, wagerMode, stake);
       onExecuteBuy(market.id, side, stake);
-      onClose();
+      requestClose();
     }
   };
 
   return (
     <div
-      className="modal-backdrop"
+      className={`modal-backdrop ${closing ? 'is-closing' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="trade-title"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) requestClose();
       }}
     >
       <div className="k-box modal-sheet trade-sheet fade-up">
@@ -127,7 +129,7 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
             </span>
             <h3 id="trade-title">{market.question}</h3>
           </div>
-          <button type="button" className="icon-close-btn" onClick={onClose} aria-label="Close">
+          <button type="button" className="icon-close-btn" onClick={requestClose} aria-label="Close">
             <X size={18} />
           </button>
         </div>

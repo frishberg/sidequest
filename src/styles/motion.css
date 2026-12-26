@@ -117,18 +117,110 @@
   animation-delay: 195ms;
 }
 
-/* 3. Modal & Backdrop Springs */
+/* 3. Modal & Backdrop Springs (Open + Exit) */
+@keyframes sqBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes sqModalExit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(22px) scale(0.96);
+  }
+}
+
+@keyframes sqBottomSheetExit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sqToastOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.95);
+  }
+}
+
+@keyframes sqChipPop {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes sqPanelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .modal-backdrop {
   animation: sqBackdropFade 0.18s ease-out backwards;
+}
+
+.modal-backdrop.is-closing {
+  pointer-events: none;
+  animation: sqBackdropOut 0.19s ease-in forwards;
 }
 
 .modal-sheet {
   animation: sqModalSpring 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-/* 4. Toast Notification Pop */
+.modal-backdrop.is-closing .modal-sheet {
+  animation: sqModalExit 0.19s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.sheet-backdrop.is-closing {
+  pointer-events: none;
+  animation: sqBackdropOut 0.19s ease-in forwards;
+}
+
+.sheet-backdrop.is-closing .account-sheet {
+  animation: sqBottomSheetExit 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* 4. Toast Notification Pop + Exit */
 .toast-pill {
   animation: sqToastPop 0.26s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.toast-pill.is-closing {
+  animation: sqToastOut 0.22s ease-in forwards;
+}
+
+.lobby-player-chip,
+.lobby-player-pill {
+  animation: sqChipPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.tweaker-bar,
+.ingame-tweaker-wrap {
+  animation: sqPanelReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* 5. Tactile Press Feedback on EVERY Interactive Control */

@@ -1,5 +1,6 @@
 import React from 'react';
 import { LogOut, Phone, X } from 'lucide-react';
+import { useClosingTransition } from '../hooks/useClosingTransition';
 import type { SidequestUser } from '../services/userIdentity';
 
 interface AccountSheetProps {
@@ -15,10 +16,12 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({
   onReplayOnboarding,
   onSignOut,
 }) => {
+  const { closing, requestClose } = useClosingTransition(onClose, 200);
+
   return (
     <div
-      className="sheet-backdrop"
-      onClick={onClose}
+      className={`sheet-backdrop ${closing ? 'is-closing' : ''}`}
+      onClick={requestClose}
       role="dialog"
       aria-modal="true"
       aria-label="Account"
@@ -38,7 +41,7 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({
               </p>
             </div>
           </div>
-          <button type="button" className="icon-close-btn" onClick={onClose} aria-label="Close">
+          <button type="button" className="icon-close-btn" onClick={requestClose} aria-label="Close">
             <X size={18} strokeWidth={2.4} />
           </button>
         </div>

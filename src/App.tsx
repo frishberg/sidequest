@@ -162,6 +162,7 @@ export function App() {
     ])
   );
   const [toast, setToast] = useState<string | null>(null);
+  const [toastClosing, setToastClosing] = useState(false);
 
   useEffect(() => {
     document.body.classList.toggle('theme-palshi', tab === 'palshi');
@@ -294,8 +295,16 @@ export function App() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3200);
-    return () => clearTimeout(t);
+    setToastClosing(false);
+    const tOut = setTimeout(() => setToastClosing(true), 2950);
+    const tClear = setTimeout(() => {
+      setToast(null);
+      setToastClosing(false);
+    }, 3200);
+    return () => {
+      clearTimeout(tOut);
+      clearTimeout(tClear);
+    };
   }, [toast]);
 
   const handleCreateCrawl = (crawl: FoodCrawl) => {
@@ -840,7 +849,7 @@ export function App() {
 
       {toast && (
         <div
-          className={`toast-pill ${
+          className={`toast-pill ${toastClosing ? 'is-closing' : ''} ${
             tab === 'palshi'
               ? 'toast-kalshi'
               : tab === 'gems'

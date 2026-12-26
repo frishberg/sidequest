@@ -16,6 +16,7 @@ import {
 import { ACTIVITY_MODES } from './types';
 import type { ActivityMode, GolfHole, PubGolfCourse } from './types';
 import { TransitLeg } from '../components/TransitLeg';
+import { useClosingTransition } from '../hooks/useClosingTransition';
 import {
   CONSTANT_RULES,
   PER_BAR_ACTIVITIES,
@@ -45,6 +46,11 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
     holeId: string;
     playerId: string;
   } | null>(null);
+  const { closing: scoreClosing, requestClose: closeScoreModal } = useClosingTransition(
+    () => setScoreTarget(null),
+    190,
+    Boolean(scoreTarget)
+  );
   const [draftStrokes, setDraftStrokes] = useState(3);
   const [draftPenalty, setDraftPenalty] = useState(0);
   const [armedAction, setArmedAction] = useState<string | null>(null);
@@ -128,7 +134,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
     const player = course.players.find((p) => p.id === scoreTarget.playerId);
     const total = draftStrokes + draftPenalty;
     onUpdateCourse({ ...course, holes: nextHoles });
-    setScoreTarget(null);
+    closeScoreModal();
     if (hole && player) {
       onToast(`${player.name} carded ${total} (${scoreTerm(total, hole.par)}) on Hole #${hole.number}`);
     }
@@ -490,7 +496,14 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
 
       {/* Score Stepper Modal */}
       {scoreTarget && activeScoreHole && activeScorePlayer && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true">
+        <div
+          className={`modal-backdrop ${scoreClosing ? 'is-closing' : ''}`}
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeScoreModal();
+          }}
+        >
           <div className="box modal-sheet fade-up">
             <div className="sheet-header">
               <div>
@@ -505,7 +518,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
               <button
                 type="button"
                 className="icon-close-btn"
-                onClick={() => setScoreTarget(null)}
+                onClick={closeScoreModal}
                 aria-label="Close"
               >
                 <X size={18} />
@@ -557,7 +570,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                 <button
                   type="button"
                   className="btn ghost"
-                  onClick={() => setScoreTarget(null)}
+                  onClick={closeScoreModal}
                 >
                   Cancel
                 </button>
