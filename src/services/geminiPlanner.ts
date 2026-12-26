@@ -218,6 +218,7 @@ export interface AiChatTurn {
 }
 
 export interface AiTweakResponse {
+  title?: string;
   reply: string;
   stops: AiRouteStop[];
   backups?: AiRouteBackup[];

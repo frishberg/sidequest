@@ -446,7 +446,11 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                     : [],
                 ratings: {},
               }));
-              setPlannedFood({ ...plannedFood, stops: nextStops });
+              setPlannedFood({
+                ...plannedFood,
+                title: aiRes.title?.trim() || plannedFood.title,
+                stops: nextStops,
+              });
               setRouteBump((n) => n + 1);
               return aiRes.reply || 'Route updated.';
             }
