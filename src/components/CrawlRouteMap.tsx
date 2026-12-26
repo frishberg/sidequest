@@ -501,7 +501,7 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
               ? `${stops.length} ${theme === 'golf' ? 'holes' : 'stops'}`
               : `${orderedPoints.length}/${stops.length} pinned`}
             {routeMeta
-              ? ` · ${routeMeta.miles} mi${routeMeta.mins <= 60 ? ` · ${routeMeta.mins} min walk` : ''}`
+              ? ` · ${routeMeta.miles} mi${routeMeta.mins <= 60 ? ` · ${routeMeta.mins} min${compact ? '' : ' walk'}` : ''}`
               : resolving
                 ? ' · locating...'
                 : ''}

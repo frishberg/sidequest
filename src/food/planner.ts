@@ -671,9 +671,11 @@ function getBackupFoodTemplates(crawl: FoodCrawl): SpotTemplate[] {
   return [...curated, ...procedural];
 }
 
+const nameKey = (n: string) => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+
 function pickFreshFoodTemplate(crawl: FoodCrawl, excludeNames: Set<string>, preferClose?: boolean): SpotTemplate {
   const pool = getBackupFoodTemplates(crawl);
-  const candidates = pool.filter((t) => !excludeNames.has(t.name.toLowerCase()));
+  const candidates = pool.filter((t) => !excludeNames.has(nameKey(t.name)));
   if (candidates.length === 0) {
     const fallback = generateProceduralStops(crawl.city, crawl.cuisine, 1)[0];
     return { ...fallback, name: `${fallback.name} #${Math.floor(Math.random() * 90 + 10)}` };
@@ -693,7 +695,7 @@ export function swapFoodStop(
   stopId: string,
   opts?: { preferClose?: boolean }
 ): { updated: FoodCrawl; oldName: string; newName: string; newHood: string } {
-  const existingNames = new Set(crawl.stops.map((s) => s.name.toLowerCase()));
+  const existingNames = new Set(crawl.stops.map((s) => nameKey(s.name)));
   const target = crawl.stops.find((s) => s.id === stopId);
   if (!target) {
     return { updated: crawl, oldName: '', newName: '', newHood: '' };
@@ -738,7 +740,7 @@ export function tweakFoodCrawl(
 
   // Check if user wants to add a stop
   if (/\b(add|more stop|another stop|extra stop|one more)\b/.test(p) && !/\b(swap|replace|instead)\b/.test(p)) {
-    const existingNames = new Set(crawl.stops.map((s) => s.name.toLowerCase()));
+    const existingNames = new Set(crawl.stops.map((s) => nameKey(s.name)));
     const fresh = pickFreshFoodTemplate(crawl, existingNames, true);
     const nextNum = crawl.stops.length + 1;
     const newStop: CrawlStop = {
