@@ -110,7 +110,15 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="trade-title">
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="trade-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="k-box modal-sheet trade-sheet fade-up">
         <div className="sheet-header">
           <div>
