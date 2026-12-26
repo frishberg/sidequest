@@ -145,7 +145,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {view === 'home' ? (
           <>
             <section className="home-hero">
-              {user && <span className="home-greeting-tag">hey, {user.firstName}</span>}
               <h1 className="home-title">What&apos;s the move tonight?</h1>
               <p className="home-lede">Pick a game and send the room code.</p>
             </section>
