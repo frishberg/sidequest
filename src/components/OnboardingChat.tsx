@@ -155,10 +155,17 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
   /* 1. MINIMAL NYC MANHATTAN SUBWAY OPENING SPLASH */
   if (step === 'knock') {
     return (
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         className="onb-splash onb-splash-nyc"
         onClick={startChat}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            startChat();
+          }
+        }}
         data-testid="onb-knock-enter"
       >
         <div className="onb-splash-top">
@@ -168,17 +175,24 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
         <div className="onb-splash-bottom">
           <span className="onb-splash-cue">TAP TO ENTER</span>
         </div>
-      </button>
+      </div>
     );
   }
 
   /* 3. GATSBY-STYLE MINIMAL CONFIRMATION ("you're in, aron") */
   if (step === 'done' && createdUser) {
     return (
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         className="onb-done-screen"
         onClick={() => onComplete(createdUser)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onComplete(createdUser);
+          }
+        }}
         data-testid="onb-enter-app"
       >
         <div className="onb-done-center">
@@ -189,7 +203,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
           <span className="onb-done-sub mono">{createdUser.phoneDisplay}</span>
         </div>
         <span className="onb-done-cue">TAP TO CONTINUE</span>
-      </button>
+      </div>
     );
   }
 
