@@ -9,39 +9,24 @@ interface SubwayLine {
   duration: string;
 }
 
-interface StationMarker {
-  id: string;
-  shape: 'circle' | 'square' | 'triangle';
-  cx: number;
-  cy: number;
-  delay: string;
-}
-
+/* Real Manhattan Island coastline projected from geographic lat/lon coordinates */
 const MANHATTAN_PATH =
-  'M 197 34 ' +
-  'Q 206 32 209 42 ' +
-  'Q 216 74 212 114 ' +
-  'Q 209 144 217 182 ' +
-  'Q 220 202 212 246 ' +
-  'Q 203 292 197 332 ' +
-  'Q 192 368 197 404 ' +
-  'Q 207 438 202 456 ' +
-  'Q 196 474 166 496 ' +
-  'Q 148 510 139 524 ' +
-  'Q 131 531 122 524 ' +
-  'Q 113 506 112 478 ' +
-  'Q 112 442 116 404 ' +
-  'Q 120 364 128 326 ' +
-  'Q 138 278 151 224 ' +
-  'Q 165 162 178 104 ' +
-  'Q 188 58 197 34 Z';
+  'M 172.5 36.3 L 188.3 35.0 L 198.6 46.2 L 189.8 75.5 L 181.9 104.6 L 178.0 140.5 ' +
+  'L 185.3 162.5 L 188.2 183.1 L 198.1 207.1 L 210.3 225.0 L 217.9 244.2 L 206.9 266.1 ' +
+  'L 202.2 284.9 L 207.7 300.7 L 197.6 329.1 L 190.5 353.9 L 181.0 380.7 L 176.2 399.5 ' +
+  'L 177.1 416.6 L 184.9 433.1 L 189.0 454.7 L 187.6 477.9 L 168.7 490.0 L 154.9 502.0 ' +
+  'L 136.0 520.8 L 126.0 525.0 L 117.0 518.2 L 111.7 489.0 L 112.8 464.5 L 109.2 441.5 ' +
+  'L 105.6 418.4 L 102.4 396.5 L 102.1 377.9 L 106.5 357.9 L 113.2 331.8 L 121.4 300.0 ' +
+  'L 130.3 264.0 L 138.3 228.2 L 143.5 204.0 L 151.1 167.0 L 153.4 139.5 L 147.0 117.3 ' +
+  'L 155.4 82.7 L 161.6 51.5 Z';
 
+/* Real MTA trunk lines projected from actual station lat/lon coordinates */
 const SUBWAY_LINES: SubwayLine[] = [
   {
     id: 'red-123',
     name: '1 2 3',
     color: '#EE352E',
-    d: 'M 195 48 Q 182 116 168 194 Q 156 262 149 298 Q 145 330 142 360 Q 137 404 132 444 Q 126 486 125 516',
+    d: 'M 191.6 53.6 L 171.7 111.5 L 158.8 190.2 L 144.7 233.1 L 131.6 314.5 L 139.1 340.0 L 138.5 374.1 L 134.6 388.6 L 126.4 425.0 L 123.0 450.9 L 125.3 485.0 L 126.5 519.5',
     delay: '0.3s',
     duration: '2.6s',
   },
@@ -49,7 +34,7 @@ const SUBWAY_LINES: SubwayLine[] = [
     id: 'blue-ace',
     name: 'A C E',
     color: '#0039A6',
-    d: 'M 201 56 Q 188 122 175 196 Q 163 260 155 298 Q 142 326 135 356 Q 128 394 130 416 Q 133 434 139 452 Q 139 480 134 504',
+    d: 'M 185.2 59.5 L 166.3 138.5 L 163.8 218.2 L 156.6 260.5 L 139.6 339.0 L 131.5 370.8 L 128.8 386.3 L 121.4 420.5 L 129.9 439.5 L 129.7 470.4 L 128.3 497.6',
     delay: '0.95s',
     duration: '2.6s',
   },
@@ -57,7 +42,7 @@ const SUBWAY_LINES: SubwayLine[] = [
     id: 'green-456',
     name: '4 5 6',
     color: '#00933C',
-    d: 'M 207 190 Q 198 248 188 302 Q 181 336 175 364 Q 168 400 163 432 Q 157 466 149 488 Q 141 506 134 517',
+    d: 'M 196.9 227.5 L 180.5 297.8 L 169.2 346.6 L 158.9 375.8 L 147.9 427.2 L 145.4 451.2 L 136.8 488.4 L 123.9 514.1',
     delay: '1.55s',
     duration: '2.4s',
   },
@@ -65,7 +50,7 @@ const SUBWAY_LINES: SubwayLine[] = [
     id: 'orange-bdfm',
     name: 'B D F M',
     color: '#FF6319',
-    d: 'M 185 156 Q 171 236 160 298 Q 157 332 153 360 Q 149 396 146 426 Q 146 440 160 447 Q 180 456 184 464 Q 182 474 173 482',
+    d: 'M 169.2 180.5 L 160.0 247.5 L 140.9 340.0 L 147.3 363.6 L 144.3 376.5 L 140.9 388.2 L 133.5 423.8 L 131.8 439.0 L 143.3 453.1 L 162.9 466.2 L 162.7 479.7',
     delay: '2.15s',
     duration: '2.4s',
   },
@@ -73,7 +58,7 @@ const SUBWAY_LINES: SubwayLine[] = [
     id: 'yellow-nqrw',
     name: 'N Q R W',
     color: '#FCCC0A',
-    d: 'M 202 232 Q 196 274 186 299 Q 180 309 166 310 Q 155 312 150 334 Q 149 358 156 392 Q 160 412 154 446 Q 148 476 130 518',
+    d: 'M 193.3 282.1 L 182.7 326.6 L 170.1 346.3 L 144.3 348.4 L 139.5 373.9 L 140.9 389.5 L 146.5 426.7 L 139.9 456.7 L 137.3 472.2 L 127.1 518.0',
     delay: '2.75s',
     duration: '2.4s',
   },
@@ -81,7 +66,7 @@ const SUBWAY_LINES: SubwayLine[] = [
     id: 'purple-7',
     name: '7',
     color: '#B933AD',
-    d: 'M 127 354 Q 134 339 148 337 Q 166 340 189 345',
+    d: 'M 111.4 381.9 L 138.5 374.1 L 145.2 376.2 L 159.4 376.2 L 174.9 377.1',
     delay: '3.45s',
     duration: '1.55s',
   },
@@ -89,22 +74,10 @@ const SUBWAY_LINES: SubwayLine[] = [
     id: 'grey-l',
     name: 'L',
     color: '#7C8286',
-    d: 'M 125 402 Q 156 406 188 411',
+    d: 'M 121.4 420.5 L 133.5 423.8 L 147.7 427.2 L 166.2 431.8 L 177.6 432.6',
     delay: '3.95s',
     duration: '1.45s',
   },
-];
-
-/* Mini Metro-inspired geometric stations popping in as lines reach them */
-const STATIONS: StationMarker[] = [
-  { id: 'harlem-125', shape: 'circle', cx: 174, cy: 194, delay: '1.15s' },
-  { id: 'columbus', shape: 'circle', cx: 152, cy: 298, delay: '1.85s' },
-  { id: 'times-sq', shape: 'square', cx: 147, cy: 337, delay: '2.35s' },
-  { id: 'grand-central', shape: 'triangle', cx: 179, cy: 343, delay: '2.95s' },
-  { id: 'union-sq', shape: 'square', cx: 164, cy: 407, delay: '3.55s' },
-  { id: 'west-4', shape: 'circle', cx: 144, cy: 432, delay: '3.95s' },
-  { id: 'les-delancey', shape: 'triangle', cx: 180, cy: 461, delay: '4.35s' },
-  { id: 'fulton', shape: 'circle', cx: 134, cy: 504, delay: '4.65s' },
 ];
 
 export const ManhattanSubwayMap: React.FC = () => {
@@ -112,35 +85,36 @@ export const ManhattanSubwayMap: React.FC = () => {
     <div className="onb-map-stage" aria-hidden="true">
       <svg
         className="onb-manhattan-svg"
-        viewBox="96 22 138 518"
+        viewBox="88 22 144 516"
         preserveAspectRatio="xMidYMid meet"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
           <filter id="manhattanShadow" x="-18%" y="-6%" width="136%" height="114%">
-            <feDropShadow dx="0" dy="10" stdDeviation="12" floodColor="#1D211D" floodOpacity="0.07" />
+            <feDropShadow dx="0" dy="10" stdDeviation="12" floodColor="#1D211D" floodOpacity="0.075" />
           </filter>
         </defs>
 
-        {/* Manhattan Island Silhouette */}
+        {/* Geographically Accurate Manhattan Island Silhouette */}
         <path
           className="onb-manhattan-island"
           d={MANHATTAN_PATH}
           fill="#FFFFFF"
-          stroke="rgba(29, 33, 29, 0.075)"
-          strokeWidth="1.2"
+          stroke="rgba(29, 33, 29, 0.08)"
+          strokeWidth="1.15"
+          strokeLinejoin="miter"
           filter="url(#manhattanShadow)"
         />
 
-        {/* Central Park */}
+        {/* Central Park (59th St to 110th St, CPW to 5th Ave) */}
         <polygon
           className="onb-central-park"
-          points="177,212 194,216 177,298 160,294"
+          points="160.5,247.0 179.9,251.7 158.5,344.6 139.2,340.2"
           fill="rgba(166, 178, 121, 0.36)"
         />
 
-        {/* Slowly Growing Mini Metro / MTA Trunk Lines */}
+        {/* Slowly Expanding MTA Subway Lines */}
         <g>
           {SUBWAY_LINES.map((line) => (
             <path
@@ -149,7 +123,7 @@ export const ManhattanSubwayMap: React.FC = () => {
               d={line.d}
               pathLength={1}
               stroke={line.color}
-              strokeWidth="3.3"
+              strokeWidth="3.1"
               strokeLinecap="round"
               strokeLinejoin="round"
               style={
@@ -160,56 +134,6 @@ export const ManhattanSubwayMap: React.FC = () => {
               }
             />
           ))}
-
-          {/* Mini Metro Geometric Station Markers */}
-          {STATIONS.map((s) => {
-            const style = { '--dot-delay': s.delay } as React.CSSProperties;
-            if (s.shape === 'square') {
-              return (
-                <rect
-                  key={s.id}
-                  className="onb-station-dot"
-                  x={s.cx - 3.1}
-                  y={s.cy - 3.1}
-                  width="6.2"
-                  height="6.2"
-                  rx="1.2"
-                  fill="#FFFFFF"
-                  stroke="#1D211D"
-                  strokeWidth="1.5"
-                  style={style}
-                />
-              );
-            }
-            if (s.shape === 'triangle') {
-              const pts = `${s.cx},${s.cy - 3.6} ${s.cx + 3.5},${s.cy + 2.8} ${s.cx - 3.5},${s.cy + 2.8}`;
-              return (
-                <polygon
-                  key={s.id}
-                  className="onb-station-dot"
-                  points={pts}
-                  fill="#FFFFFF"
-                  stroke="#1D211D"
-                  strokeWidth="1.45"
-                  strokeLinejoin="round"
-                  style={style}
-                />
-              );
-            }
-            return (
-              <circle
-                key={s.id}
-                className="onb-station-dot"
-                cx={s.cx}
-                cy={s.cy}
-                r="3.2"
-                fill="#FFFFFF"
-                stroke="#1D211D"
-                strokeWidth="1.5"
-                style={style}
-              />
-            );
-          })}
         </g>
       </svg>
     </div>

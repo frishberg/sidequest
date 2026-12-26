@@ -52,28 +52,36 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     setTyping(true);
     window.setTimeout(() => {
       setMessages([{ id: 'm1', sender: 'app', text: 'hey.' }]);
-    }, 260);
+    }, 620);
     window.setTimeout(() => {
       setMessages((prev) => [
         ...prev,
         { id: 'm2', sender: 'app', text: "what's your first name?" },
       ]);
       setTyping(false);
-    }, 760);
+    }, 1780);
   };
 
   const queueReplies = (lines: string[], nextStep: Step, after?: () => void) => {
-    setTyping(true);
-    lines.forEach((line, idx) => {
-      window.setTimeout(() => {
-        setMessages((prev) => [...prev, { id: `m_${Date.now()}_${idx}`, sender: 'app', text: line }]);
-        if (idx === lines.length - 1) {
-          setTyping(false);
-          setStep(nextStep);
-          after?.();
-        }
-      }, 420 + idx * 460);
-    });
+    // Natural human pause: read the user's message (~420ms), then type each reply based on length
+    window.setTimeout(() => {
+      setTyping(true);
+      let elapsed = 0;
+      lines.forEach((line, idx) => {
+        const typeMs = Math.min(1350, Math.max(760, 480 + line.length * 26));
+        elapsed += typeMs;
+        const pauseBetween = idx > 0 ? 340 : 0;
+        elapsed += pauseBetween;
+        window.setTimeout(() => {
+          setMessages((prev) => [...prev, { id: `m_${Date.now()}_${idx}`, sender: 'app', text: line }]);
+          if (idx === lines.length - 1) {
+            setTyping(false);
+            setStep(nextStep);
+            after?.();
+          }
+        }, elapsed);
+      });
+    }, 420);
   };
 
   const finishVerification = (codeUsed: string) => {
@@ -121,19 +129,19 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
         [`texted a code to ${formatted}.`],
         'code',
         () => {
-          window.setTimeout(() => setShowSmsBanner(true), 360);
+          window.setTimeout(() => setShowSmsBanner(true), 1150);
         }
       );
       return;
     }
 
     if (step === 'code') {
-      const digits = inputValue.replace(/\D/g, '');
-      if (digits.length < 4) {
-        setErrorHint('enter the 6-digit code');
+      const code = inputValue.trim();
+      if (!code) {
+        setErrorHint('enter any code to continue');
         return;
       }
-      finishVerification(digits);
+      finishVerification(code);
     }
   };
 
