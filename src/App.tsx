@@ -15,6 +15,7 @@ import { WAGER_MODES } from './palshi/types';
 import { createDemoNight, makePlayer } from './palshi/seedData';
 import { PubGolfApp } from './golf/PubGolfApp';
 import type { PubGolfCourse } from './golf/types';
+import { parForDrink } from './golf/par';
 import { createDemoPubGolf, planAiPubGolf } from './golf/seedData';
 import { GemsCrawlApp } from './gems/GemsCrawlApp';
 import type { GemCrawl } from './gems/types';
@@ -89,17 +90,26 @@ function loadPalshi(): PalshiNight {
   return createDemoNight();
 }
 
+function normalizeGolfCourse(course: PubGolfCourse): PubGolfCourse {
+  return {
+    ...course,
+    holes: course.holes.map((hole) => ({ ...hole, par: parForDrink(hole.drink) })),
+  };
+}
+
 function loadGolf(): PubGolfCourse {
   try {
     const raw = localStorage.getItem(STORAGE_GOLF_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.holes) && parsed.holes.length > 0) return parsed;
+      if (parsed && Array.isArray(parsed.holes) && parsed.holes.length > 0) {
+        return normalizeGolfCourse(parsed);
+      }
     }
   } catch {
     // ignore
   }
-  return createDemoPubGolf();
+  return normalizeGolfCourse(createDemoPubGolf());
 }
 
 function loadGems(): GemCrawl {
@@ -375,7 +385,7 @@ export function App() {
         : [merged, ...previous]);
       setActiveCrawlId(merged.id);
     } else if (shared && room.game === 'golf') {
-      const course = shared as PubGolfCourse;
+      const course = normalizeGolfCourse(shared as PubGolfCourse);
       const palette = ['#13294b', '#d94f4f', '#3a7ca5', '#e09f3e', '#2a7b4c', '#745296'];
       const rostered = {
         ...course,
@@ -797,7 +807,11 @@ export function App() {
               initials: name.slice(0, 2).toUpperCase(),
               color: palette[i % palette.length],
             })),
-        holes: room ? base.holes.map((hole) => ({ ...hole, scores: {} })) : base.holes,
+        holes: base.holes.map((hole) => ({
+          ...hole,
+          par: parForDrink(hole.drink),
+          ...(room ? { scores: {} } : {}),
+        })),
       };
       setGolfCourse(created);
       recordHistory({
@@ -872,14 +886,15 @@ export function App() {
       showToast('This Pub Golf round is immortalized. Unimmortalize it in Game History to edit.');
       return;
     }
-    setGolfCourse(next);
+    const normalizedNext = normalizeGolfCourse(next);
+    setGolfCourse(normalizedNext);
     if (liveRoom?.game === 'golf' && liveRoomCode) {
       const shared = {
-        ...next,
-        holes: next.holes.map((hole) => ({ ...hole, scores: {} })),
+        ...normalizedNext,
+        holes: normalizedNext.holes.map((hole) => ({ ...hole, scores: {} })),
       };
       const changedScores: Array<{ playerId: string; holeId: string; score: { strokes: number; penalty: number } }> = [];
-      next.holes.forEach((hole) => {
+      normalizedNext.holes.forEach((hole) => {
         Object.entries(hole.scores).forEach(([playerId, score]) => {
           const previous = golfCourse.holes.find((item) => item.id === hole.id)?.scores[playerId];
           if (JSON.stringify(previous) !== JSON.stringify(score)) {

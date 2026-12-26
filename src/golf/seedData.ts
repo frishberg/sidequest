@@ -1,4 +1,5 @@
 import type { ActivityMode, GolfHole, GolfPlayer, PubGolfCourse } from './types';
+import { parForDrink } from './par';
 
 const PLAYER_COLORS = ['#185a37', '#d9381e', '#2563eb', '#c4742a', '#9333ea', '#0d9488'];
 
@@ -139,7 +140,10 @@ function generateProceduralHoles(area: string, count: number): HoleTemplate[] {
     { barName: `Side Street Dive`, neighborhood: cap, drink: 'Cold Bottle Lager', par: 3, divey: true },
     { barName: `Last Call Social`, neighborhood: cap, drink: 'Margarita or Draft', par: 4 },
   ];
-  return Array.from({ length: count }, (_, i) => templates[i % templates.length]);
+  return Array.from({ length: count }, (_, i) => {
+    const template = templates[i % templates.length];
+    return { ...template, par: parForDrink(template.drink) };
+  });
 }
 
 export function pickRandom<T>(arr: T[], exclude?: T): T {
@@ -188,7 +192,7 @@ export function createDemoPubGolf(): PubGolfCourse {
     barName: t.barName,
     neighborhood: t.neighborhood,
     drink: t.drink,
-    par: t.par,
+    par: parForDrink(t.drink),
     hazardNote: t.hazardNote,
     randomActivity: PER_BAR_ACTIVITIES[idx % PER_BAR_ACTIVITIES.length],
     presetActivity: '',
@@ -249,7 +253,7 @@ export function planAiPubGolf(params: {
     barName: t.barName,
     neighborhood: t.neighborhood,
     drink: t.drink,
-    par: t.par,
+    par: parForDrink(t.drink),
     hazardNote: t.hazardNote,
     randomActivity: shuffledActivities[idx % shuffledActivities.length],
     presetActivity: '',
@@ -271,7 +275,10 @@ export function planAiPubGolf(params: {
 function getBackupHoles(course: PubGolfCourse): HoleTemplate[] {
   const key = matchAreaKey(course.city) || matchAreaKey(course.title);
   const curated = key ? AREA_COURSES[key] : [];
-  return [...curated, ...generateProceduralHoles(course.city, 12)];
+  return [...curated, ...generateProceduralHoles(course.city, 12)].map((template) => ({
+    ...template,
+    par: parForDrink(template.drink),
+  }));
 }
 
 export function swapGolfHole(
@@ -310,7 +317,7 @@ export function swapGolfHole(
           barName: pick.barName,
           neighborhood: pick.neighborhood,
           drink: pick.drink,
-          par: pick.par,
+          par: parForDrink(pick.drink),
           hazardNote: pick.hazardNote,
           scores: {},
         }
@@ -347,7 +354,7 @@ export function tweakGolfCourse(
       barName: pick.barName,
       neighborhood: pick.neighborhood,
       drink: pick.drink,
-      par: pick.par,
+      par: parForDrink(pick.drink),
       hazardNote: pick.hazardNote,
       randomActivity: pickRandom(PER_BAR_ACTIVITIES),
       presetActivity: '',
@@ -355,7 +362,7 @@ export function tweakGolfCourse(
     };
     return {
       updated: { ...course, holes: [...course.holes, newHole] },
-      reply: `Added Hole #${nextNum}: ${pick.barName} (${pick.neighborhood}, Par ${pick.par}).`,
+      reply: `Added Hole #${nextNum}: ${pick.barName} (${pick.neighborhood}, Par ${parForDrink(pick.drink)}).`,
     };
   }
 

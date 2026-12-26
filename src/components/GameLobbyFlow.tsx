@@ -23,6 +23,7 @@ import type { Criterion, FoodCrawl } from '../food/types';
 import { generateAiFoodCrawl, getCriteriaForCuisine, tweakFoodCrawl } from '../food/planner';
 import type { ActivityMode, PubGolfCourse } from '../golf/types';
 import { ACTIVITY_MODES } from '../golf/types';
+import { parForDrink } from '../golf/par';
 import { planAiPubGolf, tweakGolfCourse } from '../golf/seedData';
 import type { WagerModeId } from '../palshi/types';
 import { WAGER_MODES } from '../palshi/types';
@@ -549,7 +550,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     setNewCritHint('');
   };
 
-  const buildFreshPlan = async (bypassCache = false) => {
+  const buildFreshPlan = async (force = false) => {
     const reqId = ++planReqRef.current;
     if (game === 'food') setPlannedFood(null);
     else if (game === 'golf') setPlannedGolf(null);
@@ -591,7 +592,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         category: game === 'food' ? cuisine.trim() || 'Pizza' : 'Bars & Pubs',
         area: game === 'food' ? city.trim() || 'NYC' : golfArea.trim() || 'West Village to LES',
         count: game === 'food' ? stopCount : holeCount,
-        bypassCache,
+        bypassCache: force,
       });
       if (reqId !== planReqRef.current) return;
       if (!res) {
@@ -700,7 +701,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 name: h.barName,
                 neighborhood: h.neighborhood,
                 order: h.drink,
-                par: h.par,
               }))
             : [];
 
@@ -771,7 +771,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 barName: s.name,
                 neighborhood: s.neighborhood || plannedGolf.city,
                 drink: s.order,
-                par: s.par && s.par >= 2 && s.par <= 4 ? s.par : idx % 3 === 0 ? 4 : 3,
+                par: parForDrink(s.order),
                 randomActivity: plannedGolf.holes[idx]?.randomActivity || 'Cheers the whole table before the first sip.',
                 presetActivity: '',
                 scores: {},

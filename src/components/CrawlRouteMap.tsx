@@ -13,6 +13,12 @@ import {
   Flag,
 } from 'lucide-react';
 import { buildGoogleMapsUrl } from '../services/geminiPlanner';
+import {
+  distanceKm,
+  isReasonableRouteDistance,
+  medianPoint,
+  outlierIds,
+} from '../services/routeGeometry';
 
 export interface RouteMapStop {
   id: string;
@@ -62,25 +68,7 @@ function writeGeoCache(key: string, val: LatLng): void {
   }
 }
 
-function distanceKm(a: LatLng, b: LatLng): number {
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(h));
-}
-
-function medianPoint(pts: LatLng[]): LatLng | null {
-  if (!pts.length) return null;
-  const mid = (xs: number[]) => {
-    const sorted = [...xs].sort((x, y) => x - y);
-    const m = Math.floor(sorted.length / 2);
-    return sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
-  };
-  return { lat: mid(pts.map((p) => p.lat)), lng: mid(pts.map((p) => p.lng)) };
-}
-
-const MAX_STOP_SPREAD_KM = 30;
+const MAX_STOP_SPREAD_KM = 6;
 
 async function lookupPhoton(q: string, near?: LatLng | null): Promise<LatLng | null> {
   try {
@@ -242,36 +230,40 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
         missing.push(s);
       }
     }
-    setCoordsById(initial);
-
-    if (!missing.length) {
-      setResolving(false);
-      return;
-    }
-
+    const initiallyOutlyingIds = new Set(outlierIds(initial, MAX_STOP_SPREAD_KM));
+    const initialSafe = { ...initial };
+    for (const id of initiallyOutlyingIds) delete initialSafe[id];
+    setCoordsById(initialSafe);
     setResolving(true);
     (async () => {
-      const known = Object.values(initial);
+      const known = Object.values(initialSafe);
       const anchor = known.length >= 2 ? medianPoint(known) : null;
+      const outlierStops = stops.filter((stop) => initiallyOutlyingIds.has(stop.id));
       const results = await Promise.all(
-        missing.map(async (s) => ({ stop: s, pt: await geocodeStop(s, city, anchor) }))
+        [...missing, ...outlierStops].map(async (s) => ({ stop: s, pt: await geocodeStop(s, city, anchor) }))
       );
       if (cancelled) return;
-      const next = { ...initial };
+      const next = { ...initialSafe };
       for (const r of results) {
         if (r.pt) next[r.stop.id] = r.pt;
       }
-      // Re-resolve any stop that landed far from the rest of the route (e.g. same street name in another town)
       const center = medianPoint(Object.values(next));
-      if (center) {
-        const outliers = results.filter((r) => r.pt && distanceKm(r.pt, center) > MAX_STOP_SPREAD_KM);
-        const fixed = await Promise.all(
-          outliers.map(async (r) => ({ id: r.stop.id, pt: await geocodeStop(r.stop, city, center) }))
-        );
-        if (cancelled) return;
-        for (const f of fixed) {
-          if (f.pt) next[f.id] = f.pt;
-          else delete next[f.id];
+      const stopsById = new Map(stops.map((stop) => [stop.id, stop]));
+      const outliers = outlierIds(next, MAX_STOP_SPREAD_KM);
+      const fixed = center
+        ? await Promise.all(
+            outliers.map(async (id) => {
+              const stop = stopsById.get(id);
+              return { id, pt: stop ? await geocodeStop(stop, city, center) : null };
+            })
+          )
+        : [];
+      if (cancelled) return;
+      for (const result of fixed) {
+        if (result.pt && distanceKm(result.pt, center!) <= MAX_STOP_SPREAD_KM) {
+          next[result.id] = result.pt;
+        } else {
+          delete next[result.id];
         }
       }
       setCoordsById(next);
@@ -432,11 +424,13 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
       .then((data) => {
         if (cancelled || !data?.routes?.[0]?.geometry?.coordinates?.length) return;
         const route = data.routes[0];
+        const distanceMeters = Number(route.distance);
+        if (!isReasonableRouteDistance(distanceMeters, orderedPoints.map((point) => point.pt))) return;
         src.setData(routeFeature(route.geometry.coordinates as Array<[number, number]>));
         map.setPaintProperty('sq-route-line', 'line-dasharray', undefined);
-        const miles = Math.round((Number(route.distance || 0) / 1609.34) * 10) / 10;
+        const miles = Math.round((distanceMeters / 1609.34) * 10) / 10;
         // ~3.0 mph human walking pace (public OSRM durations aren't pedestrian-accurate)
-        const mins = Math.max(1, Math.round((Number(route.distance || 0) / 1609.34) * 20));
+        const mins = Math.max(1, Math.round((distanceMeters / 1609.34) * 20));
         setRouteMeta({ miles, mins });
       })
       .catch(() => {
@@ -542,6 +536,11 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
       <div className="sq-route-map-stage">
         <div ref={mapElRef} className="sq-route-map-canvas" />
       </div>
+      {orderedPoints.length < stops.length && (
+        <div className="sq-route-map-unmapped">
+          {stops.length - orderedPoints.length} {stops.length - orderedPoints.length === 1 ? 'stop' : 'stops'} not mapped
+        </div>
+      )}
 
       {selectedStop && (
         <div className="sq-route-map-card">

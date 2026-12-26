@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ACTIVITY_MODES } from './types';
 import type { ActivityMode, GolfHole, PubGolfCourse } from './types';
+import { parForDrink } from './par';
 import { TransitLeg } from '../components/TransitLeg';
 import { CrawlRouteMap } from '../components/RouteMap';
 import { useClosingTransition } from '../hooks/useClosingTransition';
@@ -362,7 +363,6 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                       name: h.barName,
                       neighborhood: h.neighborhood,
                       order: h.drink,
-                      par: h.par,
                     })),
                     instruction: prompt,
                     history: tweakHistory,
@@ -388,7 +388,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                           ? { lat: prev.lat, lng: prev.lng }
                           : {}),
                         drink: s.order,
-                        par: s.par && s.par >= 2 && s.par <= 4 ? s.par : prev?.par || (idx % 3 === 0 ? 4 : 3),
+                        par: parForDrink(s.order),
                         randomActivity: prev?.randomActivity || 'Cheers the whole table before the first sip.',
                         presetActivity: prev?.presetActivity || '',
                         scores: prev?.scores || {},

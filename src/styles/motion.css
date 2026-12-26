@@ -4139,6 +4139,13 @@ body.theme-sushi {
   background: #f3ece0;
 }
 
+.sq-route-map-unmapped {
+  padding: 5px 12px 0;
+  color: #667085;
+  font-size: 10px;
+  font-weight: 700;
+}
+
 .sq-route-map-shell.is-expanded .sq-route-map-stage {
   flex: 1 1 auto;
   height: auto;

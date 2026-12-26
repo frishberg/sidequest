@@ -1,11 +1,12 @@
 import type { Criterion, FoodCrawl } from '../food/types';
 import { getCriteriaForCuisine } from '../food/planner';
 import type { PubGolfCourse } from '../golf/types';
+import { parForDrink } from '../golf/par';
 import { AI_LIMIT_ENABLED, consumeAiQuota, getRateLimitStatus, loadUser } from './userIdentity';
 
 const GEMINI_KEY_STORAGE = 'sidequest_gemini_api_key';
 const PROXY_URL_STORAGE = 'sidequest_ai_proxy_url';
-const CACHE_STORAGE_KEY = 'sidequest_route_cache_v1';
+const CACHE_STORAGE_KEY = 'sidequest_route_cache_v2';
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-4-helium';
 
@@ -40,7 +41,6 @@ export interface AiRouteStop {
   lng?: number;
   order: string;
   walkToNextMins: number;
-  par?: number;
 }
 
 export function buildGoogleMapsUrl(
@@ -65,7 +65,6 @@ export interface AiRouteBackup {
   name: string;
   neighborhood: string;
   order: string;
-  par?: number;
 }
 
 export interface AiRouteResponse {
@@ -181,7 +180,7 @@ export async function generateRouteWithGemini(params: {
   const userPrompt =
     params.game === 'food'
       ? `Game: Two Bites (Food Crawl). Category: ${params.category}. Area: ${params.area}. EXACT stops required: ${params.count}. Return EXACTLY ${params.count} stops.`
-      : `Game: Pub Golf (Bar Crawl). Category: Bars, Dives & Cocktail Spots. Area: ${params.area}. EXACT stops required: ${params.count}. Return EXACTLY ${params.count} stops. Include realistic par (2, 3, or 4) for each stop.`;
+      : `Game: Pub Golf (Bar Crawl). Category: Bars, Dives & Cocktail Spots. Area: ${params.area}. EXACT stops required: ${params.count}. Return EXACTLY ${params.count} stops.`;
 
   if (proxyUrl) {
     const res = await fetch(`${proxyUrl}/plan`, {
@@ -274,7 +273,7 @@ export async function tweakRouteWithGemini(params: {
   game: 'food' | 'golf';
   category: string;
   area: string;
-  currentStops: Array<{ name: string; address?: string; neighborhood: string; order: string; par?: number }>;
+  currentStops: Array<{ name: string; address?: string; neighborhood: string; order: string }>;
   instruction: string;
   history?: AiChatTurn[];
 }): Promise<AiTweakResponse | null> {
@@ -304,7 +303,7 @@ export async function tweakRouteWithGemini(params: {
   const stopsList = params.currentStops
     .map((s, i) => `${i + 1}. ${s.name} (${s.neighborhood}) - ${s.order}`)
     .join('\n');
-  const prompt = `Edit this ${params.game === 'golf' ? 'Pub Golf bar crawl' : 'Two Bites food crawl'} (${params.category} in ${params.area}):\n${stopsList}\n\nRequest: "${params.instruction}"\nReturn ONLY JSON: {"reply":"1 sentence summary","stops":[{"number":1,"name":"","neighborhood":"","order":"","walkToNextMins":6,"par":3}]}`;
+  const prompt = `Edit this ${params.game === 'golf' ? 'Pub Golf bar crawl' : 'Two Bites food crawl'} (${params.category} in ${params.area}):\n${stopsList}\n\nRequest: "${params.instruction}"\nReturn ONLY JSON: {"reply":"1 sentence summary","stops":[{"number":1,"name":"","neighborhood":"","order":"","walkToNextMins":6}]}`;
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${DEFAULT_GEMINI_MODEL}:generateContent?key=${apiKey}`,
     {
@@ -469,7 +468,7 @@ export function aiResponseToPubGolf(
       address: (s.address || '').trim(),
       ...(typeof s.lat === 'number' && typeof s.lng === 'number' ? { lat: s.lat, lng: s.lng } : {}),
       drink: s.order,
-      par: s.par && s.par >= 2 && s.par <= 4 ? s.par : idx % 3 === 0 ? 4 : 3,
+      par: parForDrink(s.order),
       randomActivity: 'Cheers the whole table before the first sip.',
       presetActivity: '',
       scores: {},
