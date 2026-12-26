@@ -1175,23 +1175,90 @@
   color: #1f2937;
 }
 
-.golf-lb-head,
+.golf-lb-header,
 .golf-lb-row {
-  grid-template-columns: 28px minmax(0, 1fr) 42px 54px 52px !important;
+  grid-template-columns: 28px minmax(0, 1fr) 48px 54px 58px !important;
   gap: 6px !important;
   padding-left: 12px !important;
   padding-right: 12px !important;
   align-items: center !important;
 }
 
-.golf-lb-head > span:nth-child(3),
-.golf-lb-head > span:nth-child(4),
-.golf-lb-head > span:nth-child(5),
+.golf-lb-header > span:nth-child(3),
+.golf-lb-header > span:nth-child(4),
+.golf-lb-header > span:nth-child(5),
 .golf-lb-row > :nth-child(3),
 .golf-lb-row > :nth-child(4),
 .golf-lb-row > :nth-child(5) {
   justify-self: end;
   text-align: right;
+}
+
+.golf-lb-header > *,
+.golf-lb-row > * {
+  min-width: 0;
+}
+
+.golf-lb-row > :nth-child(3),
+.golf-lb-row > :nth-child(4),
+.golf-lb-row > :nth-child(5),
+.golf-lb-header > span:first-child {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 430px) {
+  .golf-lb-header,
+  .golf-lb-row {
+    grid-template-columns: 22px minmax(0, 1fr) 42px 40px 44px !important;
+    gap: 4px !important;
+    padding: 8px !important;
+  }
+
+  .golf-lb-header {
+    font-size: 9px !important;
+    letter-spacing: 0.02em !important;
+  }
+
+  .golf-lb-row {
+    font-size: 12.5px !important;
+  }
+
+  .golf-lb-header > span:first-child,
+  .golf-lb-header > span:nth-child(n + 3) {
+    justify-self: center;
+    text-align: center;
+  }
+
+  .golf-lb-header > span:nth-child(n + 3),
+  .golf-lb-row > :nth-child(3),
+  .golf-lb-row > :nth-child(4),
+  .golf-lb-row > :nth-child(5) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .golf-lb-row > .golf-pos {
+    justify-self: center;
+    text-align: center;
+  }
+
+  .golf-player-cell {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .golf-player-cell strong {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .golf-lb-row .to-par-pill {
+    min-width: 0;
+    padding: 3px 4px;
+    font-size: 12px;
+  }
 }
 
 /* Food Crawl: compact hero + sleek 3-column stat strip so stops appear immediately */

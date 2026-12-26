@@ -294,11 +294,11 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
 
           <div className="box golf-lb-card">
             <div className="golf-lb-header mono">
-              <span>POS</span>
-              <span>PLAYER</span>
-              <span>THRU</span>
-              <span>STROKES</span>
-              <span>TO PAR</span>
+              <span>#</span>
+              <span>Player</span>
+              <span>Thru</span>
+              <span>Stk</span>
+              <span>+/−</span>
             </div>
             {leaderboard.map((row, idx) => (
               <div
