@@ -19,12 +19,12 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
     return {
       emoji: '🍕',
       criteria: [
-        { key: 'sauce', label: 'Sauce', max: 10, step: 0.1, nudge: 0.1, hint: 'Tang, balance, brightness' },
-        { key: 'crust', label: 'Crust', max: 10, step: 0.1, nudge: 0.1, hint: 'Char, chew, flavor' },
-        { key: 'crispiness', label: 'Crispiness', max: 8, step: 0.1, nudge: 0.1, hint: 'Undercarriage and zero flop' },
-        { key: 'cheese', label: 'Cheese', max: 8, step: 0.1, nudge: 0.1, hint: 'Melt, pull, quality' },
-        { key: 'thin', label: 'Thin', max: 6, step: 0.1, nudge: 0.1, hint: 'Ratio and foldability' },
-        { key: 'overall', label: 'Overall', max: 38, step: 0.5, nudge: 0.5, hint: 'How much it all comes together' },
+        { key: 'sauce', label: 'Sauce', max: 12, step: 0.1, nudge: 0.1, hint: 'Tang, balance, brightness' },
+        { key: 'crust', label: 'Crust', max: 12, step: 0.1, nudge: 0.1, hint: 'Char, chew, flavor' },
+        { key: 'crispiness', label: 'Crispiness', max: 10, step: 0.1, nudge: 0.1, hint: 'Undercarriage and zero flop' },
+        { key: 'cheese', label: 'Cheese', max: 10, step: 0.1, nudge: 0.1, hint: 'Melt, pull, quality' },
+        { key: 'thin', label: 'Thin', max: 8, step: 0.1, nudge: 0.1, hint: 'Ratio and foldability' },
+        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bite comes together' },
       ],
     };
   }
@@ -33,11 +33,11 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
     return {
       emoji: '🌶️',
       criteria: [
-        { key: 'balance', label: 'Sweet / Sour / Salty', max: 10, step: 0.1, nudge: 0.1, hint: 'Classic Thai flavor harmony' },
-        { key: 'heat', label: 'Spice & Heat', max: 10, step: 0.1, nudge: 0.1, hint: 'Chili kick without masking flavor' },
-        { key: 'wok', label: 'Wok Hei & Texture', max: 8, step: 0.1, nudge: 0.1, hint: 'Smoky char and noodle bounce' },
-        { key: 'aromatics', label: 'Herbs & Aromatics', max: 8, step: 0.1, nudge: 0.1, hint: 'Thai basil, lime leaf, galangal' },
-        { key: 'overall', label: 'Overall', max: 34, step: 0.5, nudge: 0.5, hint: 'Would you cross town for this?' },
+        { key: 'balance', label: 'Sweet / Sour / Salty', max: 15, step: 0.1, nudge: 0.1, hint: 'Classic Thai flavor balance' },
+        { key: 'heat', label: 'Spice & Heat', max: 15, step: 0.1, nudge: 0.1, hint: 'Chili kick without masking flavor' },
+        { key: 'wok', label: 'Wok Hei & Texture', max: 12, step: 0.1, nudge: 0.1, hint: 'Smoky char and noodle bounce' },
+        { key: 'aromatics', label: 'Herbs & Aromatics', max: 12, step: 0.1, nudge: 0.1, hint: 'Thai basil, lime leaf, galangal' },
+        { key: 'overall', label: 'Harmony', max: 46, step: 0.5, nudge: 0.5, hint: 'How the whole dish comes together' },
       ],
     };
   }
@@ -46,11 +46,11 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
     return {
       emoji: '🍜',
       criteria: [
-        { key: 'broth', label: 'Broth Depth', max: 10, step: 0.1, nudge: 0.1, hint: 'Richness, umami, collagen body' },
-        { key: 'noodles', label: 'Noodle Chew', max: 10, step: 0.1, nudge: 0.1, hint: 'Snap, spring, broth cling' },
-        { key: 'toppings', label: 'Protein & Egg', max: 8, step: 0.1, nudge: 0.1, hint: 'Chashu tenderness and jammy yolk' },
-        { key: 'aroma', label: 'Tare & Aroma Oil', max: 6, step: 0.1, nudge: 0.1, hint: 'First-sip fragrance and seasoning' },
-        { key: 'overall', label: 'Overall', max: 36, step: 0.5, nudge: 0.5, hint: 'Full bowl satisfaction' },
+        { key: 'broth', label: 'Broth Depth', max: 16, step: 0.1, nudge: 0.1, hint: 'Richness, umami, collagen body' },
+        { key: 'noodles', label: 'Noodle Chew', max: 14, step: 0.1, nudge: 0.1, hint: 'Snap, spring, broth cling' },
+        { key: 'toppings', label: 'Protein & Egg', max: 12, step: 0.1, nudge: 0.1, hint: 'Chashu tenderness and jammy yolk' },
+        { key: 'aroma', label: 'Tare & Aroma Oil', max: 10, step: 0.1, nudge: 0.1, hint: 'First-sip fragrance and seasoning' },
+        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bowl comes together' },
       ],
     };
   }
@@ -59,11 +59,11 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
     return {
       emoji: '🌮',
       criteria: [
-        { key: 'tortilla', label: 'Tortilla', max: 10, step: 0.1, nudge: 0.1, hint: 'Fresh nixtamal corn or pillowy flour' },
-        { key: 'filling', label: 'Meat & Sear', max: 10, step: 0.1, nudge: 0.1, hint: 'Juiciness, crispy edges, seasoning' },
-        { key: 'salsa', label: 'Salsa & Heat', max: 8, step: 0.1, nudge: 0.1, hint: 'Brightness, smoke, kick' },
-        { key: 'ratio', label: 'Bite Ratio', max: 6, step: 0.1, nudge: 0.1, hint: 'Structural integrity to the last bite' },
-        { key: 'overall', label: 'Overall', max: 36, step: 0.5, nudge: 0.5, hint: 'Pure taco joy' },
+        { key: 'tortilla', label: 'Tortilla', max: 15, step: 0.1, nudge: 0.1, hint: 'Fresh nixtamal corn or pillowy flour' },
+        { key: 'filling', label: 'Meat & Sear', max: 15, step: 0.1, nudge: 0.1, hint: 'Juiciness, crispy edges, seasoning' },
+        { key: 'salsa', label: 'Salsa & Heat', max: 12, step: 0.1, nudge: 0.1, hint: 'Brightness, smoke, kick' },
+        { key: 'ratio', label: 'Bite Ratio', max: 10, step: 0.1, nudge: 0.1, hint: 'Structural integrity to the last bite' },
+        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole taco comes together' },
       ],
     };
   }
@@ -72,11 +72,11 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
     return {
       emoji: '🥯',
       criteria: [
-        { key: 'crust', label: 'Exterior Blister', max: 10, step: 0.1, nudge: 0.1, hint: 'Kettle-boiled gloss and crackle' },
-        { key: 'chew', label: 'Crumb & Chew', max: 10, step: 0.1, nudge: 0.1, hint: 'Dense, malty interior pull' },
-        { key: 'schmear', label: 'Schmear / Filling', max: 8, step: 0.1, nudge: 0.1, hint: 'Freshness, generous ratio' },
-        { key: 'warmth', label: 'Freshness', max: 6, step: 0.1, nudge: 0.1, hint: 'Straight-out-of-the-oven factor' },
-        { key: 'overall', label: 'Overall', max: 36, step: 0.5, nudge: 0.5, hint: 'Sunday morning perfection' },
+        { key: 'crust', label: 'Exterior Blister', max: 15, step: 0.1, nudge: 0.1, hint: 'Kettle-boiled gloss and crackle' },
+        { key: 'chew', label: 'Crumb & Chew', max: 15, step: 0.1, nudge: 0.1, hint: 'Dense, malty interior pull' },
+        { key: 'schmear', label: 'Schmear / Filling', max: 12, step: 0.1, nudge: 0.1, hint: 'Freshness, generous ratio' },
+        { key: 'warmth', label: 'Freshness', max: 10, step: 0.1, nudge: 0.1, hint: 'Straight-out-of-the-oven factor' },
+        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bite comes together' },
       ],
     };
   }
@@ -85,11 +85,11 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
     return {
       emoji: '🍦',
       criteria: [
-        { key: 'texture', label: 'Texture & Scoop', max: 10, step: 0.1, nudge: 0.1, hint: 'Creaminess, density, zero ice crystals' },
-        { key: 'flavor', label: 'Flavor Clarity', max: 10, step: 0.1, nudge: 0.1, hint: 'True ingredients, not just sugar' },
-        { key: 'sweetness', label: 'Sweetness Balance', max: 8, step: 0.1, nudge: 0.1, hint: 'Rich without being cloying' },
-        { key: 'vessel', label: 'Cone / Mix-ins', max: 6, step: 0.1, nudge: 0.1, hint: 'Crunch, contrast, finish' },
-        { key: 'overall', label: 'Overall', max: 36, step: 0.5, nudge: 0.5, hint: 'Worth the brain freeze' },
+        { key: 'texture', label: 'Texture & Scoop', max: 15, step: 0.1, nudge: 0.1, hint: 'Creaminess, density, zero ice crystals' },
+        { key: 'flavor', label: 'Flavor Clarity', max: 15, step: 0.1, nudge: 0.1, hint: 'True ingredients, not just sugar' },
+        { key: 'sweetness', label: 'Sweetness Balance', max: 12, step: 0.1, nudge: 0.1, hint: 'Rich without being cloying' },
+        { key: 'vessel', label: 'Cone / Mix-ins', max: 10, step: 0.1, nudge: 0.1, hint: 'Crunch, contrast, finish' },
+        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole scoop comes together' },
       ],
     };
   }
@@ -98,11 +98,11 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
     return {
       emoji: '🍔',
       criteria: [
-        { key: 'patty', label: 'Patty & Lace', max: 10, step: 0.1, nudge: 0.1, hint: 'Maillard crust and beef flavor' },
-        { key: 'bun', label: 'Bun', max: 8, step: 0.1, nudge: 0.1, hint: 'Toasted potato roll squish' },
-        { key: 'cheese', label: 'Cheese & Sauce', max: 8, step: 0.1, nudge: 0.1, hint: 'Melt and tangy-savory drip' },
-        { key: 'fries', label: 'Side / Fries', max: 6, step: 0.1, nudge: 0.1, hint: 'Crispness and salt' },
-        { key: 'overall', label: 'Overall', max: 38, step: 0.5, nudge: 0.5, hint: 'Total burger dominance' },
+        { key: 'patty', label: 'Patty & Lace', max: 16, step: 0.1, nudge: 0.1, hint: 'Maillard crust and beef flavor' },
+        { key: 'bun', label: 'Bun', max: 12, step: 0.1, nudge: 0.1, hint: 'Toasted potato roll squish' },
+        { key: 'cheese', label: 'Cheese & Sauce', max: 14, step: 0.1, nudge: 0.1, hint: 'Melt and tangy-savory drip' },
+        { key: 'fries', label: 'Side / Fries', max: 10, step: 0.1, nudge: 0.1, hint: 'Crispness and salt' },
+        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole burger comes together' },
       ],
     };
   }
@@ -111,11 +111,11 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
     return {
       emoji: '☕',
       criteria: [
-        { key: 'extraction', label: 'Extraction & Body', max: 10, step: 0.1, nudge: 0.1, hint: 'Syrupy crema, zero bitterness' },
-        { key: 'notes', label: 'Tasting Notes', max: 10, step: 0.1, nudge: 0.1, hint: 'Clarity, sweetness, acidity' },
-        { key: 'milk', label: 'Microfoam / Temp', max: 8, step: 0.1, nudge: 0.1, hint: 'Silky texture and drinkable heat' },
-        { key: 'vibe', label: 'Cafe Vibe', max: 6, step: 0.1, nudge: 0.1, hint: 'Seating, playlist, baristas' },
-        { key: 'overall', label: 'Overall', max: 36, step: 0.5, nudge: 0.5, hint: 'New daily regular material' },
+        { key: 'extraction', label: 'Extraction & Body', max: 15, step: 0.1, nudge: 0.1, hint: 'Syrupy crema, zero bitterness' },
+        { key: 'notes', label: 'Tasting Notes', max: 15, step: 0.1, nudge: 0.1, hint: 'Clarity, sweetness, acidity' },
+        { key: 'milk', label: 'Microfoam / Temp', max: 12, step: 0.1, nudge: 0.1, hint: 'Silky texture and drinkable heat' },
+        { key: 'vibe', label: 'Cafe Vibe', max: 10, step: 0.1, nudge: 0.1, hint: 'Seating, playlist, baristas' },
+        { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole cup comes together' },
       ],
     };
   }
@@ -123,11 +123,11 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
   return {
     emoji: '🍽️',
     criteria: [
-      { key: 'flavor', label: 'Flavor Depth', max: 10, step: 0.1, nudge: 0.1, hint: 'Seasoning, balance, punch' },
-      { key: 'texture', label: 'Texture & Execution', max: 10, step: 0.1, nudge: 0.1, hint: 'Cook, contrast, craft' },
-      { key: 'signature', label: 'Signature Factor', max: 8, step: 0.1, nudge: 0.1, hint: 'Memorable dish identity' },
-      { key: 'vibe', label: 'Vibe & Pace', max: 6, step: 0.1, nudge: 0.1, hint: 'Energy, hospitality, value' },
-      { key: 'overall', label: 'Overall', max: 36, step: 0.5, nudge: 0.5, hint: 'How much it all comes together' },
+      { key: 'flavor', label: 'Flavor Depth', max: 15, step: 0.1, nudge: 0.1, hint: 'Seasoning, balance, punch' },
+      { key: 'texture', label: 'Texture & Execution', max: 15, step: 0.1, nudge: 0.1, hint: 'Cook, contrast, craft' },
+      { key: 'signature', label: 'Signature Factor', max: 12, step: 0.1, nudge: 0.1, hint: 'Memorable dish identity' },
+      { key: 'vibe', label: 'Vibe & Pace', max: 10, step: 0.1, nudge: 0.1, hint: 'Energy, hospitality, value' },
+      { key: 'overall', label: 'Harmony', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bite comes together' },
     ],
   };
 }
