@@ -150,7 +150,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [plannedGolf, setPlannedGolf] = useState<PubGolfCourse | null>(null);
   const [aiBackups, setAiBackups] = useState<AiRouteBackup[]>([]);
   const [aiLoading, setAiLoading] = useState(false);
-  const [aiSourceTag, setAiSourceTag] = useState<'gemini' | 'proxy' | 'cache' | 'curated'>('curated');
   const [routeBump, setRouteBump] = useState(0);
   const [confirmReplan, setConfirmReplan] = useState(false);
 
@@ -276,7 +275,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const buildFreshPlan = async (bypassCache = false) => {
     const runFallback = () => {
       setAiBackups([]);
-      setAiSourceTag('curated');
       if (game === 'food') {
         const draft = generateAiFoodCrawl({
           cuisine: cuisine.trim() || 'Pizza',
@@ -317,7 +315,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         return;
       }
       setAiBackups(res.backups || []);
-      setAiSourceTag(res.source);
       if (game === 'food') {
         setPlannedFood(aiResponseToFoodCrawl(res, cuisine.trim() || 'Pizza', city.trim() || 'NYC', players));
       } else {
@@ -325,7 +322,10 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       }
       setRouteBump((n) => n + 1);
     } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Using curated route fallback.');
+      const msg = err instanceof Error ? err.message : '';
+      if (/daily ai limit/i.test(msg)) {
+        onToast(msg);
+      }
       runFallback();
     } finally {
       setAiLoading(false);
@@ -379,7 +379,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         setPlannedFood({ ...plannedFood, stops: nextStops });
         setAiBackups(restBackups);
         setRouteBump((n) => n + 1);
-        return `Swapped ${prevName} for ${nextBackup.name} (instant backup).`;
+        return `Swapped ${prevName} for ${nextBackup.name}.`;
       }
       if (game === 'golf' && plannedGolf && idx >= 0 && idx < plannedGolf.holes.length) {
         const prevName = plannedGolf.holes[idx].barName;
@@ -389,7 +389,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         setPlannedGolf({ ...plannedGolf, holes: nextHoles });
         setAiBackups(restBackups);
         setRouteBump((n) => n + 1);
-        return `Swapped ${prevName} for ${nextBackup.name} (instant backup).`;
+        return `Swapped ${prevName} for ${nextBackup.name}.`;
       }
     }
     if (game === 'food' && plannedFood) {
@@ -836,11 +836,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 <div className="lobby-roster-title">
                   <MapPin size={16} />
                   <strong>{planBorough} Route</strong>
-                  {aiSourceTag !== 'curated' && (
-                    <span className="ai-route-badge mono">
-                      {aiSourceTag === 'cache' ? 'CACHED' : 'HELIUM'}
-                    </span>
-                  )}
                 </div>
                 <button
                   type="button"
@@ -864,6 +859,15 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               </div>
 
               <div key={routeBump} className="plan-route-list">
+                {aiLoading && ((game === 'food' && !plannedFood) || (game === 'golf' && !plannedGolf)) && (
+                  <div className="plan-stop-row" style={{ opacity: 0.65 }}>
+                    <span className="plan-stop-num mono">·</span>
+                    <div className="plan-stop-info">
+                      <strong>Planning your route...</strong>
+                      <span className="plan-stop-order">Finding the best walkable spots nearby</span>
+                    </div>
+                  </div>
+                )}
                 {game === 'food' &&
                   plannedFood?.stops.map((stop, idx) => {
                     const isLast = idx === plannedFood.stops.length - 1;
