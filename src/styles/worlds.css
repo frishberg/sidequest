@@ -22,7 +22,8 @@
 .crew-chip-name,
 .lobby-player-chip strong,
 .score-cell-name,
-.sushi-player-left strong {
+.sushi-player-left strong,
+.golf-player-cell strong {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -38,6 +39,28 @@
   max-width: 170px;
 }
 
+.golf-player-cell strong {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.golf-player-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.golf-player-cell .avatar-dot {
+  flex: 0 0 24px;
+}
+
+.golf-player-cell strong {
+  display: block;
+  flex: 1 1 auto;
+}
+
 .live-room-note {
   margin: 10px 0 0;
   color: var(--muted, #7c8790);
@@ -51,10 +74,11 @@
   }
 
   .lobby-player-chip strong {
-    max-width: calc(100vw - 150px);
+    max-width: clamp(90px, 30vw, 120px);
   }
 
   .score-cell-name,
+  .golf-player-cell strong,
   .sushi-player-left strong {
     max-width: 92px;
   }
@@ -1445,6 +1469,15 @@ body.theme-sushi {
   font-family: var(--font-display);
   font-size: 24px;
   font-weight: 800;
+}
+
+.sushi-fs-who {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sushi-counter-row {

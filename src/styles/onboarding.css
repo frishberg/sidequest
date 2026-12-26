@@ -441,6 +441,13 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.onb-screen.is-auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  height: 100dvh;
+}
+
 @media (max-width: 640px) {
   .onb-splash,
   .onb-done-screen,
@@ -688,6 +695,23 @@
 
 .onb-gatsby-input-row input:disabled {
   opacity: 0.35;
+}
+
+.onb-single-phone-link {
+  align-self: center;
+  margin: 10px 0 16px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: #5e7040;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.onb-single-phone-link:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .onb-gatsby-send {

@@ -29,8 +29,7 @@ import { WAGER_MODES } from '../palshi/types';
 import type { SushiUnit } from '../sushi/types';
 import { RouteTweakerBar } from './RouteTweakerBar';
 import { CrawlRouteMap } from './RouteMap';
-import { findRoom, saveRoom } from '../utils/roomStore';
-import { PALSHI_ENABLED } from '../services/featureFlags';
+import { saveRoom } from '../utils/roomStore';
 import { firebaseAuth } from '../services/firebase';
 import { loadUser } from '../services/userIdentity';
 import {
@@ -91,6 +90,9 @@ interface GameLobbyFlowProps {
   onResumeActive: () => void;
   onStartGame: (config: GameLaunchConfig, room?: LiveGameRoom) => void;
   onLiveRoomChange?: (room: LiveGameRoom | null) => void;
+  onRequireAuth?: (resume: (verified: boolean) => void, allowSinglePhone: boolean) => void;
+  authReady?: boolean;
+  authUserId?: string | null;
   onToast: (msg: string) => void;
 }
 
@@ -199,6 +201,9 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   onBackHome,
   onStartGame,
   onLiveRoomChange,
+  onRequireAuth,
+  authReady = true,
+  authUserId,
   onToast,
 }) => {
   const meta = game === 'palshi' ? undefined : GAME_META[game];
@@ -210,9 +215,9 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [roomCode, setRoomCode] = useState<string>(() => generateRoomCode());
   const [liveRoom, setLiveRoom] = useState<LiveGameRoom | null>(initialRoom);
   const [joinCode, setJoinCode] = useState('');
-  const [joinName, setJoinName] = useState(currentUserName || '');
   const [joinedAs, setJoinedAs] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [singlePhoneMode, setSinglePhoneMode] = useState(false);
 
   // Saved AI-planned routes (for Food Crawl & Pub Golf)
   const [plannedFood, setPlannedFood] = useState<FoodCrawl | null>(null);
@@ -232,12 +237,14 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
 
   // Shared Lobby Roster
   const [players, setPlayers] = useState<string[]>(() => {
-    const base = ['Aron', 'Josh', 'Ken', 'Brandon', 'Maya'];
-    if (!currentUserName) return base;
-    if (firebaseAuth.currentUser) return [currentUserName];
-    const rest = base.filter((p) => p.toLowerCase() !== currentUserName.toLowerCase());
-    return [currentUserName, ...rest.slice(0, 4)];
+    return currentUserName ? [currentUserName] : [];
   });
+  const authRosterInitializedRef = useRef(false);
+  useEffect(() => {
+    if (!authReady || !authUserId || authRosterInitializedRef.current) return;
+    authRosterInitializedRef.current = true;
+    setPlayers((current) => current.length ? current : currentUserName ? [currentUserName] : []);
+  }, [authReady, authUserId, currentUserName]);
   const [newPlayer, setNewPlayer] = useState('');
 
   // Food Crawl Setup
@@ -363,12 +370,19 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     });
   };
 
-  const openRoomLobby = async () => {
+  const openRoomLobby = async (mode?: 'live' | 'local') => {
     const config = buildCurrentConfig();
-    const authUser = firebaseAuth.currentUser;
+    const authUser = mode === 'local' ? null : firebaseAuth.currentUser;
+    if (!authUser && mode !== 'local') {
+      onRequireAuth?.((verified) => {
+        void openRoomLobby(verified ? 'live' : 'local');
+      }, true);
+      return;
+    }
     if (!authUser) {
       saveRoom(config);
       setLiveRoom(null);
+      setSinglePhoneMode(true);
       setStep('lobby');
       return;
     }
@@ -400,6 +414,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       });
       setRoomCode(room.code);
       setLiveRoom(room);
+      setSinglePhoneMode(false);
       setPlayers(room.players.map((player) => player.name));
       setStep('lobby');
       handlersRef.current.onLiveRoomChange?.(room);
@@ -411,93 +426,54 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     }
   };
 
-  const handleJoinByCode = async (e: React.FormEvent) => {
+  const joinLiveByCode = async (code: string) => {
+    const authUser = firebaseAuth.currentUser;
+    if (!authUser) {
+      onToast('Sign in to join a live room.');
+      return;
+    }
+    const identity = loadUser();
+    if (!identity?.firstName) {
+      onToast('Finish signing in before joining a live room.');
+      return;
+    }
+    try {
+      const joinedRoom = await joinLiveGameRoom(code, {
+        id: authUser.uid,
+        name: identity.firstName.slice(0, 25),
+      });
+      void persistActiveRoom(joinedRoom.code, authUser.uid).catch((error) => {
+        handlersRef.current.onToast(liveRoomErrorMessage(error));
+      });
+      if (joinedRoom.game !== game) {
+        onSwitchGame?.(joinedRoom.game, joinedRoom);
+        return;
+      }
+      setLiveRoom(joinedRoom);
+      setSinglePhoneMode(false);
+      setRoomCode(joinedRoom.code);
+      setJoinedAs(identity.firstName);
+      setStep('lobby');
+      handlersRef.current.onLiveRoomChange?.(joinedRoom);
+    } catch (error) {
+      onToast(liveRoomErrorMessage(error));
+    }
+  };
+
+  const handleJoinByCode = (e: React.FormEvent) => {
     e.preventDefault();
     const code = joinCode.trim().toUpperCase();
-    const name = joinName.trim();
     if (code.length < 4 || code.length > 5) {
       onToast('Enter a 4–5 character room code to join.');
       return;
     }
-    const authUser = firebaseAuth.currentUser;
-    if (authUser) {
-      const identity = loadUser();
-      if (!identity?.firstName) {
-        onToast('Finish signing in before joining a live room.');
-        return;
-      }
-      try {
-        const joinedRoom = await joinLiveGameRoom(code, {
-          id: authUser.uid,
-          name: identity.firstName.slice(0, 25),
-        });
-        void persistActiveRoom(joinedRoom.code, authUser.uid).catch((error) => {
-          handlersRef.current.onToast(liveRoomErrorMessage(error));
-        });
-        if (joinedRoom.game !== game) {
-          onSwitchGame?.(joinedRoom.game, joinedRoom);
-          return;
-        }
-        setLiveRoom(joinedRoom);
-        setRoomCode(joinedRoom.code);
-        setJoinedAs(identity.firstName);
-        setStep('lobby');
-        handlersRef.current.onLiveRoomChange?.(joinedRoom);
-        return;
-      } catch (error) {
-        onToast(liveRoomErrorMessage(error));
-        return;
-      }
-    }
-    if (!name) {
-      onToast('Enter your name first.');
+    if (!firebaseAuth.currentUser) {
+      onRequireAuth?.((verified) => {
+        if (verified) void joinLiveByCode(code);
+      }, false);
       return;
     }
-    const existing = findRoom(code);
-    if (existing) {
-      const cfg = existing.config;
-      if (!PALSHI_ENABLED && cfg.game === 'palshi') {
-        onBackHome();
-        return;
-      }
-      const gameMeta = GAME_META[cfg.game as Exclude<LobbyGameId, 'palshi'>];
-      if (!gameMeta) {
-        onBackHome();
-        return;
-      }
-      if (cfg.game !== game && onSwitchGame) {
-        onSwitchGame(cfg.game);
-      }
-      if (cfg.cuisine) setCuisine(cfg.cuisine);
-      if (cfg.city) setCity(cfg.city);
-      if (cfg.stopCount) setStopCount(cfg.stopCount);
-      if (cfg.plannedFoodCrawl) setPlannedFood(cfg.plannedFoodCrawl);
-      if (cfg.nightTitle) setNightTitle(cfg.nightTitle);
-      if (cfg.wagerMode) setWagerMode(cfg.wagerMode);
-      if (cfg.golfArea) setGolfArea(cfg.golfArea);
-      if (cfg.holeCount) setHoleCount(cfg.holeCount);
-      if (cfg.activityMode) setActivityMode(cfg.activityMode);
-      if (cfg.plannedGolfCourse) setPlannedGolf(cfg.plannedGolfCourse);
-      if (cfg.restaurant) setRestaurant(cfg.restaurant);
-      if (cfg.sushiPrice) setSushiPriceInput(String(cfg.sushiPrice));
-      if (cfg.sushiUnit) setSushiUnit(cfg.sushiUnit);
-      const nextPlayers = cfg.players.some((p) => p.toLowerCase() === name.toLowerCase())
-        ? cfg.players
-        : [...cfg.players, name];
-      setPlayers(nextPlayers);
-      setRoomCode(code);
-      setJoinedAs(name);
-      setStep('lobby');
-      onToast(`Joined ${gameMeta.name} room ${code} as ${name}!`);
-      return;
-    }
-    setRoomCode(code);
-    setJoinedAs(name);
-    setPlayers((prev) =>
-      prev.some((p) => p.toLowerCase() === name.toLowerCase()) ? prev : [...prev, name]
-    );
-    setStep('lobby');
-    onToast(`Joined room ${code} as ${name}!`);
+    void joinLiveByCode(code);
   };
 
   const loadAiCriteria = async (force = false) => {
@@ -840,6 +816,14 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       }
       return;
     }
+    if (!singlePhoneMode) {
+      onRequireAuth?.((verified) => {
+        if (verified) {
+          void openRoomLobby('live');
+        }
+      }, true);
+      return;
+    }
     const cfg = buildCurrentConfig();
     saveRoom(cfg);
     logSidequestEvent({
@@ -985,29 +969,15 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         required
                       />
                     </div>
-                    <div className="setup-group">
-                      <label htmlFor="join-name-input">Your Name</label>
-                      <input
-                        id="join-name-input"
-                        type="text"
-                        className="text-input setup-big-input"
-                        value={joinName}
-                        onChange={(e) => setJoinName(e.target.value)}
-                        placeholder="e.g. Alex"
-                        disabled={Boolean(firebaseAuth.currentUser)}
-                        required
-                      />
-                    </div>
                   </div>
                 </div>
 
                 <button
                   type="submit"
                   className="btn big full-width lobby-primary-cta"
-                  disabled={
+                  disabled={!authReady ||
                     joinCode.trim().length < 4 ||
-                    joinCode.trim().length > 5 ||
-                    (!firebaseAuth.currentUser && !joinName.trim())
+                    joinCode.trim().length > 5
                   }
                 >
                   <KeyRound size={18} />
@@ -1605,27 +1575,33 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
           /* STEP 2: JACKBOX-STYLE ROOM CODE LOBBY */
           <section key="step-lobby" className="lobby-stage tab-panel-enter">
             <div className="room-code-hero">
-              <span className="lobby-eyebrow mono">JOIN AT SIDEQUEST · ROOM CODE</span>
-              <button
-                type="button"
-                className="room-code-tiles"
-                onClick={handleCopyCode}
-                title="Tap to copy room code"
-              >
-                {roomCode.split('').map((ch, idx) => (
-                  <span
-                    key={`${ch}-${idx}`}
-                    className="code-tile mono"
-                    style={{ animationDelay: `${idx * 65}ms` }}
+              {singlePhoneMode ? (
+                <span className="lobby-eyebrow mono">ONE PHONE · LOCAL GAME</span>
+              ) : (
+                <>
+                  <span className="lobby-eyebrow mono">JOIN AT SIDEQUEST · ROOM CODE</span>
+                  <button
+                    type="button"
+                    className="room-code-tiles"
+                    onClick={handleCopyCode}
+                    title="Tap to copy room code"
                   >
-                    {ch}
-                  </span>
-                ))}
-              </button>
-              <button type="button" className="copy-code-pill" onClick={handleCopyCode}>
-                {copied ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copied ? 'Code Copied' : 'Tap to Copy Code'}</span>
-              </button>
+                    {roomCode.split('').map((ch, idx) => (
+                      <span
+                        key={`${ch}-${idx}`}
+                        className="code-tile mono"
+                        style={{ animationDelay: `${idx * 65}ms` }}
+                      >
+                        {ch}
+                      </span>
+                    ))}
+                  </button>
+                  <button type="button" className="copy-code-pill" onClick={handleCopyCode}>
+                    {copied ? <Check size={14} /> : <Copy size={14} />}
+                    <span>{copied ? 'Code Copied' : 'Tap to Copy Code'}</span>
+                  </button>
+                </>
+              )}
 
               <div className="lobby-summary-pills">
                 {summaryPills.map((pill) => (
@@ -1639,7 +1615,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             <div className="lobby-card">
               <div className="lobby-roster-head">
                 <h2>
-                  <Users size={18} /> Crew Ready ({players.length})
+                  <Users size={18} /> Crew Ready ({lobbyPlayers.length})
                 </h2>
                 <span className="mono waiting-dot">
                   <span className="dot" />
@@ -1713,10 +1689,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 </form>
               )}
             </div>
-
-            {!firebaseAuth.currentUser && (
-              <p className="live-room-note">Sign in to play live across phones.</p>
-            )}
 
             <button
               type="button"

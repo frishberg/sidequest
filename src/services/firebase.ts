@@ -25,6 +25,9 @@ const firebaseConfig = {
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 export const firebaseAuth = getAuth(app);
 export const firebaseDb = getFirestore(app);
+if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+  firebaseAuth.settings.appVerificationDisabledForTesting = true;
+}
 
 let analyticsPromise: Promise<ReturnType<typeof getAnalytics> | null> | null = null;
 
@@ -66,18 +69,8 @@ export function clearRecaptchaVerifier(): void {
 export interface SendSmsResult {
   ok: boolean;
   confirmation?: ConfirmationResult;
-  fallbackAllowed?: boolean;
   errorCode?: string;
 }
-
-const FALLBACK_ERROR_CODES = new Set([
-  'auth/operation-not-allowed',
-  'auth/billing-not-enabled',
-  'auth/unauthorized-domain',
-  'auth/captcha-check-failed',
-  'auth/invalid-app-credential',
-  'auth/missing-app-credential',
-]);
 
 export async function sendPhoneSmsCode(
   phoneE164: string,
@@ -97,7 +90,6 @@ export async function sendPhoneSmsCode(
     return {
       ok: false,
       errorCode: code,
-      fallbackAllowed: FALLBACK_ERROR_CODES.has(code),
     };
   }
 }

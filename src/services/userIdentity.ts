@@ -19,7 +19,11 @@ export const DAILY_AI_PLAN_LIMIT = 10;
 export const AI_LIMIT_ENABLED = false; // TODO: revert to true after testing
 
 export function formatPhoneDisplay(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 10);
+  const allDigits = raw.replace(/\D/g, '');
+  const digits = (allDigits.length === 11 && allDigits.startsWith('1')
+    ? allDigits.slice(1)
+    : allDigits
+  ).slice(0, 10);
   if (digits.length <= 3) return digits;
   if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
   return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;

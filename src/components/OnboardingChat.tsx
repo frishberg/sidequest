@@ -3,6 +3,7 @@ import { ArrowRight, MessageSquare, X } from 'lucide-react';
 import { ClinkSplash } from './ClinkSplash';
 import {
   formatPhoneDisplay,
+  isValidPhone,
   normalizePhoneE164,
   saveUser,
   type SidequestUser,
@@ -32,7 +33,12 @@ interface InputConfig {
 
 interface OnboardingChatProps {
   onComplete: (user: SidequestUser) => void;
-  onSkipGuest?: () => void;
+  onSkipGuest?: (user: SidequestUser) => void;
+  verifyOnly?: boolean;
+  initialName?: string;
+  initialPhone?: string;
+  allowSinglePhone?: boolean;
+  onCancel?: () => void;
 }
 
 const TYPING_MS = 1600;
@@ -40,31 +46,44 @@ const MSG_DELAY = 250;
 
 const sanitizeName = (raw: string) => raw.replace(/[^a-zA-Z\s'-]/g, '').slice(0, 40);
 
-export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSkipGuest }) => {
-  const [phase, setPhase] = useState<'splash' | 'chat'>('splash');
-  const [messages, setMessages] = useState<ChatMsg[]>([]);
+export const OnboardingChat: React.FC<OnboardingChatProps> = ({
+  onComplete,
+  onSkipGuest,
+  verifyOnly = false,
+  initialName = '',
+  initialPhone = '',
+  allowSinglePhone = true,
+  onCancel,
+}) => {
+  const initialPhoneValue = initialPhone
+    ? initialPhone.includes('(') ? initialPhone : formatPhoneDisplay(initialPhone)
+    : '';
+  const [phase, setPhase] = useState<'splash' | 'chat'>(verifyOnly ? 'chat' : 'splash');
+  const [messages, setMessages] = useState<ChatMsg[]>(() =>
+    verifyOnly ? [{ id: 1, sender: 'bot', text: 'Verify your phone to play together.' }] : []
+  );
   const [typing, setTyping] = useState(false);
-  const [inputVisible, setInputVisible] = useState(false);
+  const [inputVisible, setInputVisible] = useState(verifyOnly);
   const [inputConfig, setInputConfig] = useState<InputConfig>({
-    kind: 'name',
-    placeholder: 'Aron',
-    maxLength: 40,
-    inputMode: 'text',
-    autoComplete: 'given-name',
+    kind: verifyOnly ? 'phone' : 'name',
+    placeholder: verifyOnly ? '(555) 000-0000' : 'Aron',
+    maxLength: verifyOnly ? 14 : 40,
+    inputMode: verifyOnly ? 'tel' : 'text',
+    autoComplete: verifyOnly ? 'tel' : 'given-name',
   });
-  const [inputValue, setInputValue] = useState('');
+  const [inputValue, setInputValue] = useState(initialPhoneValue);
   const [busy, setBusy] = useState(false);
   const [smsCode] = useState(() => String(Math.floor(100000 + Math.random() * 900000)));
   const [showSmsBanner, setShowSmsBanner] = useState(false);
 
-  const stepRef = useRef(0);
-  const userDataRef = useRef({ firstName: '', phone: '' });
-  const msgCounterRef = useRef(0);
+  const stepRef = useRef(verifyOnly ? 1 : 0);
+  const userDataRef = useRef({ firstName: initialName, phone: initialPhone });
+  const msgCounterRef = useRef(verifyOnly ? 1 : 0);
   const busyRef = useRef(false);
   const cancelledRef = useRef(false);
   const confirmationRef = useRef<ConfirmationResult | null>(null);
   const isLiveFirebaseSmsRef = useRef(false);
-  const inputValueRef = useRef('');
+  const inputValueRef = useRef(initialPhoneValue);
   const threadEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -210,6 +229,10 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     setShowSmsBanner(false);
     dismissInput();
     const saved = saveUser(userDataRef.current.firstName, userDataRef.current.phone, firebaseUid);
+    if (verifyOnly) {
+      onComplete(saved);
+      return;
+    }
 
     // Gatsby WaitlistSheet MySpace gag right after code verification
     await delay(400);
@@ -240,6 +263,12 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     if (!cancelledRef.current) {
       onComplete(saved);
     }
+  };
+
+  const handleSkipOnePhone = () => {
+    if (!allowSinglePhone || !onSkipGuest || !isValidPhone(userDataRef.current.phone)) return;
+    const saved = saveUser(userDataRef.current.firstName, userDataRef.current.phone);
+    onSkipGuest(saved);
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {
@@ -308,13 +337,10 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
       if (smsRes.ok && smsRes.confirmation) {
         confirmationRef.current = smsRes.confirmation;
         isLiveFirebaseSmsRef.current = true;
-      } else if (smsRes.fallbackAllowed) {
-        confirmationRef.current = null;
-        isLiveFirebaseSmsRef.current = false;
       } else {
         await delay(300);
-        await showTypingThen(1000);
-        addMessage("couldn't text that number right now, try again?", 'bot');
+        await showTypingThen(700);
+        addMessage("Couldn't send a code. Check the number and try again.", 'bot');
         await delay(MSG_DELAY);
         showInput({
           kind: 'phone',
@@ -323,6 +349,8 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
           inputMode: 'tel',
           autoComplete: 'tel',
         });
+        setInputValue(formatPhoneDisplay(val));
+        inputValueRef.current = formatPhoneDisplay(val);
         busyRef.current = false;
         setBusy(false);
         return;
@@ -347,6 +375,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     let next = raw;
     if (inputConfig.kind === 'phone') {
       next = formatPhoneDisplay(raw);
+      userDataRef.current.phone = next;
     } else if (inputConfig.kind === 'code') {
       next = raw.replace(/\D/g, '').slice(0, 6);
     } else if (inputConfig.kind === 'name') {
@@ -390,7 +419,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
 
   /* 2. GATSBY-FAITHFUL TEXTING SHEET (TOP-DOWN THREAD, HAIRLINE COMPOSER) */
   return (
-    <div className="onb-screen">
+    <div className={`onb-screen ${verifyOnly ? 'is-auth-gate' : ''}`}>
       {showSmsBanner && stepRef.current === 2 && (
         <button
           type="button"
@@ -412,13 +441,8 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
 
       <header className="onb-header onb-header-centered">
         <span className="onb-wordmark-centered">sidequest</span>
-        {onSkipGuest && (
-          <button
-            type="button"
-            className="onb-close-btn"
-            onClick={onSkipGuest}
-            aria-label="Skip signup"
-          >
+        {verifyOnly && onCancel && (
+          <button type="button" className="onb-close-btn" onClick={onCancel} aria-label="Close">
             <X size={20} strokeWidth={1.8} />
           </button>
         )}
@@ -470,6 +494,16 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
             <ArrowRight size={19} strokeWidth={2} />
           </button>
         </form>
+      )}
+      {inputVisible && inputConfig.kind === 'phone' && allowSinglePhone && onSkipGuest && (
+        <button
+          type="button"
+          className="onb-single-phone-link"
+          onClick={handleSkipOnePhone}
+          disabled={!isValidPhone(inputValue) || busy}
+        >
+          Skip, play on one phone
+        </button>
       )}
       <div id="sq-recaptcha-container" style={{ display: 'none' }} />
     </div>

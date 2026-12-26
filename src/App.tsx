@@ -278,6 +278,10 @@ export function App() {
   const [liveRoom, setLiveRoom] = useState<LiveGameRoom | null>(null);
   const [initialLiveRoom, setInitialLiveRoom] = useState<LiveGameRoom | null>(null);
   const [cloudHistory, setCloudHistory] = useState<HistoryEntry[]>([]);
+  const [authReady, setAuthReady] = useState<boolean>(() => Boolean(firebaseAuth.currentUser));
+  const [authGateOpen, setAuthGateOpen] = useState(false);
+  const [authGateAllowSinglePhone, setAuthGateAllowSinglePhone] = useState(false);
+  const pendingAuthResumeRef = useRef<((verified: boolean) => void) | null>(null);
 
   const mergedHistory = [...cloudHistory, ...history].reduce<HistoryEntry[]>((entries, entry) => {
     const key = entry.roomCode ? `room:${entry.roomCode}` : `entry:${entry.id}`;
@@ -410,7 +414,38 @@ export function App() {
 
   useEffect(() => subscribeFirebaseAuth((authUser) => {
     setFirebaseUid(authUser?.uid || null);
+    setAuthReady(true);
   }), []);
+
+  const finishAuthGate = (verified: boolean) => {
+    const resume = pendingAuthResumeRef.current;
+    pendingAuthResumeRef.current = null;
+    setAuthGateOpen(false);
+    resume?.(verified);
+  };
+
+  const requestLiveAuth = (
+    resume: (verified: boolean) => void,
+    allowSinglePhone: boolean
+  ) => {
+    pendingAuthResumeRef.current = resume;
+    setAuthGateAllowSinglePhone(allowSinglePhone);
+    if (!authReady) return;
+    if (firebaseAuth.currentUser) {
+      finishAuthGate(true);
+      return;
+    }
+    setAuthGateOpen(true);
+  };
+
+  useEffect(() => {
+    if (!authReady || !pendingAuthResumeRef.current) return;
+    if (firebaseAuth.currentUser) {
+      finishAuthGate(true);
+    } else {
+      setAuthGateOpen(true);
+    }
+  }, [authReady, firebaseUid]);
 
   useEffect(() => {
     if (!firebaseUid) {
@@ -1041,7 +1076,8 @@ export function App() {
             setShowOnboarding(false);
             showToast(`Welcome, ${nextUser.firstName}!`);
           }}
-          onSkipGuest={() => {
+          onSkipGuest={(localUser) => {
+            setUser(localUser);
             setShowOnboarding(false);
           }}
         />
@@ -1089,6 +1125,9 @@ export function App() {
             setLiveRoom(room);
             setInitialLiveRoom(room.status === 'lobby' ? room : null);
           }}
+          authReady={authReady}
+          authUserId={firebaseUid}
+          onRequireAuth={requestLiveAuth}
           onToast={showToast}
         />
       )}
@@ -1363,6 +1402,27 @@ export function App() {
             setAccountSheetOpen(false);
             setShowOnboarding(true);
             showToast('Signed out.');
+          }}
+        />
+      )}
+      {authGateOpen && !showOnboarding && (
+        <OnboardingChat
+          key="live-room-auth-gate"
+          verifyOnly
+          initialName={user?.firstName || ''}
+          initialPhone={user?.phoneDisplay || user?.phoneE164 || ''}
+          allowSinglePhone={authGateAllowSinglePhone}
+          onCancel={() => {
+            pendingAuthResumeRef.current = null;
+            setAuthGateOpen(false);
+          }}
+          onComplete={(verifiedUser) => {
+            setUser(verifiedUser);
+            finishAuthGate(true);
+          }}
+          onSkipGuest={(localUser) => {
+            setUser(localUser);
+            finishAuthGate(false);
           }}
         />
       )}
