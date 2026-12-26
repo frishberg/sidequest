@@ -378,7 +378,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                     </div>
 
                     <div className="stop-order-box">
-                      <span className="order-tag">MUST ORDER</span>
+                      <span className="order-tag">RECOMMENDED</span>
                       <strong>{stop.order}</strong>
                     </div>
                     <p className="stop-vibe">{stop.vibeNote}</p>
@@ -418,6 +418,11 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                                 </small>
                               </span>
                             </div>
+                            {r.actualDish && (
+                              <p className="rev-actual-dish">
+                                <span>Got:</span> {r.actualDish}
+                              </p>
+                            )}
                             {r.notes && <p className="rev-note">&ldquo;{r.notes}&rdquo;</p>}
                             {r.photoDataUrl && (
                               <img src={r.photoDataUrl} alt={stop.name} className="rev-photo" />

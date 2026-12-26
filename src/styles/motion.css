@@ -3807,6 +3807,169 @@ body.theme-sushi {
   font-size: 14px !important;
 }
 
+/* =========================================================================
+   TWO BITES — /PIZZA BIBLE MOBILE PARITY + ACTUAL DISH ORDERED
+   ========================================================================= */
+.food-shell {
+  background: #fbf5e9;
+  color: #1b1714;
+}
+
+.food-shell .food-hero-title {
+  font-family: "Bricolage Grotesque", var(--display), sans-serif;
+  font-style: normal !important;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+}
+
+.food-shell .food-hero-title em {
+  font-style: normal !important;
+  background: none !important;
+}
+
+.food-shell .food-hero-title em::before,
+.food-shell .food-hero-title em::after {
+  display: none !important;
+  content: none !important;
+}
+
+.food-shell .stat-card,
+.food-shell .lb-empty,
+.food-shell .lb-row,
+.food-shell .stop-card {
+  background: #fffdf8;
+  border: 2px solid #1b1714 !important;
+  border-radius: 16px !important;
+  box-shadow: 4px 4px 0 #1b1714 !important;
+}
+
+.food-shell .stat-card.stat-leader {
+  background: #fef8e4;
+}
+
+.food-shell .lb-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+}
+
+.food-shell .lb-empty .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.food-shell .lb-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "rank info total"
+    "splits splits splits";
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px 16px;
+}
+
+.food-shell .lb-rank {
+  grid-area: rank;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  border: 2px solid #1b1714;
+  background: #fbf5e9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.food-shell .lb-row.rank-1 .lb-rank {
+  background: #f7c234;
+}
+
+.food-shell .lb-info {
+  grid-area: info;
+  min-width: 0;
+}
+
+.food-shell .lb-name {
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.food-shell .lb-sub {
+  font-size: 12.5px;
+  color: #6c6154;
+  margin-top: 2px;
+}
+
+.food-shell .lb-total {
+  grid-area: total;
+  background: #1b1714;
+  color: #f7c234;
+  font-weight: 800;
+  font-size: 18px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  min-width: 58px;
+  text-align: center;
+}
+
+.food-shell .lb-splits {
+  grid-area: splits;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.food-shell .split-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #1b1714;
+  background: #fbf5e9;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rev-actual-dish {
+  margin: 6px 0 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1b1714;
+}
+
+.rev-actual-dish span {
+  font-weight: 800;
+  color: #6c6154;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  margin-right: 4px;
+}
+
+.rate-sheet .sheet-score-badge {
+  background: #f7c234;
+  color: #1b1714;
+  border: 2px solid #1b1714;
+  box-shadow: 3px 3px 0 #1b1714;
+  border-radius: 12px;
+  padding: 6px 12px;
+}
+
+.rate-sheet .slider-row {
+  background: #fbf7ef;
+  border: 2px solid #1b1714;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -26,6 +26,7 @@ export const RateModal: React.FC<RateModalProps> = ({
     initialReviewerId || crawl.crew[0]?.id || ''
   );
   const [scores, setScores] = useState<Record<string, number>>({});
+  const [actualDish, setActualDish] = useState('');
   const [notes, setNotes] = useState('');
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(undefined);
   const { closing, requestClose } = useClosingTransition(onClose, 190, isOpen);
@@ -44,6 +45,7 @@ export const RateModal: React.FC<RateModalProps> = ({
     const existing = stop?.ratings[reviewerId];
     if (existing) {
       setScores({ ...existing.scores });
+      setActualDish(existing.actualDish || '');
       setNotes(existing.notes);
       setPhotoDataUrl(existing.photoDataUrl);
     } else {
@@ -52,6 +54,7 @@ export const RateModal: React.FC<RateModalProps> = ({
         defaults[c.key] = Math.round(c.max * 0.8 * 10) / 10;
       });
       setScores(defaults);
+      setActualDish('');
       setNotes('');
       setPhotoDataUrl(undefined);
     }
@@ -86,6 +89,7 @@ export const RateModal: React.FC<RateModalProps> = ({
       raw,
       maxPossible,
       score10,
+      actualDish: actualDish.trim() || undefined,
       notes: notes.trim(),
       photoDataUrl,
       updatedAt: new Date().toISOString(),
@@ -110,7 +114,7 @@ export const RateModal: React.FC<RateModalProps> = ({
               STOP #{activeStop?.number ?? 1} · {activeStop?.neighborhood}
             </span>
             <h3 id="rate-title">{activeStop?.name || 'Rate a Stop'}</h3>
-            {activeStop && <p className="sheet-sub">{activeStop.order}</p>}
+            {activeStop && <p className="sheet-sub">Rec: {activeStop.order}</p>}
           </div>
           <div className="sheet-score-badge">
             <span className="mono sheet-score-big">{score10.toFixed(1)}</span>
@@ -157,6 +161,18 @@ export const RateModal: React.FC<RateModalProps> = ({
                   </option>
                 ))}
               </select>
+            </div>
+            <div className="field-group">
+              <label htmlFor="rate-actual-dish">What did you actually get?</label>
+              <input
+                id="rate-actual-dish"
+                type="text"
+                className="text-input"
+                value={actualDish}
+                onChange={(e) => setActualDish(e.target.value)}
+                placeholder={activeStop?.order ? `e.g. ${activeStop.order}` : 'Actual dish ordered...'}
+                maxLength={80}
+              />
             </div>
           </div>
 

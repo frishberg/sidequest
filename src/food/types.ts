@@ -19,6 +19,7 @@ export interface StopRating {
   raw: number;
   maxPossible: number;
   score10: number;
+  actualDish?: string;
   notes: string;
   photoDataUrl?: string;
   updatedAt: string;
