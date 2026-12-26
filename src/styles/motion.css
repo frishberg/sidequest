@@ -3970,6 +3970,24 @@ body.theme-sushi {
   padding: 12px 14px;
 }
 
+.maps-stealth {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.maps-stealth:hover h3,
+.maps-stealth:active h3 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.maps-stealth:hover .stop-meta,
+.maps-stealth:active .stop-meta {
+  color: #1b1714;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

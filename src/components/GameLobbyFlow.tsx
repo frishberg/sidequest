@@ -499,6 +499,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
           game === 'food' && plannedFood
             ? plannedFood.stops.map((s) => ({
                 name: s.name,
+                address: s.address,
                 neighborhood: s.neighborhood,
                 order: s.order,
               }))
@@ -540,21 +541,24 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               return aiRes.warning?.trim() || aiRes.reply || 'Not enough verified spots found.';
             }
             if (game === 'food' && plannedFood) {
-              const nextStops = aiRes.stops.map((s, idx) => ({
-                id: `stop_${Date.now()}_${idx}`,
-                number: idx + 1,
-                time: `${5 + Math.floor(idx * 0.7)}:${idx % 2 === 0 ? '00' : '30'} PM`,
-                name: s.name,
-                neighborhood: s.neighborhood || plannedFood.city,
-                address: '',
-                order: s.order,
-                vibeNote: '',
-                transitToNext:
-                  idx < aiRes.stops.length - 1
-                    ? [{ mode: 'walk' as const, text: `${Math.max(2, s.walkToNextMins || 6)} min walk` }]
-                    : [],
-                ratings: {},
-              }));
+              const nextStops = aiRes.stops.map((s, idx) => {
+                const prev = plannedFood.stops.find((p) => p.name.toLowerCase() === s.name.toLowerCase());
+                return {
+                  id: `stop_${Date.now()}_${idx}`,
+                  number: idx + 1,
+                  time: `${5 + Math.floor(idx * 0.7)}:${idx % 2 === 0 ? '00' : '30'} PM`,
+                  name: s.name,
+                  neighborhood: s.neighborhood || plannedFood.city,
+                  address: (s.address || '').trim() || prev?.address || '',
+                  order: s.order,
+                  vibeNote: '',
+                  transitToNext:
+                    idx < aiRes.stops.length - 1
+                      ? [{ mode: 'walk' as const, text: `${Math.max(2, s.walkToNextMins || 6)} min walk` }]
+                      : [],
+                  ratings: {},
+                };
+              });
               setPlannedFood({
                 ...plannedFood,
                 title: aiRes.title?.trim() || plannedFood.title,

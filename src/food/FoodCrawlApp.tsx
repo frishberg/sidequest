@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import type { FoodCrawl, StopRating } from './types';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
-import { hasLiveAiConfigured, tweakRouteWithGemini, type AiChatTurn } from '../services/geminiPlanner';
+import { buildGoogleMapsUrl, hasLiveAiConfigured, tweakRouteWithGemini, type AiChatTurn } from '../services/geminiPlanner';
 import { TransitLeg } from '../components/TransitLeg';
 import { tweakFoodCrawl } from './planner';
 import { PlannerModal } from './PlannerModal';
@@ -283,6 +283,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                     area: crawl.city || 'NYC',
                     currentStops: crawl.stops.map((s) => ({
                       name: s.name,
+                      address: s.address,
                       neighborhood: s.neighborhood,
                       order: s.order,
                     })),
@@ -304,7 +305,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                         time: prev?.time || `${5 + Math.floor(idx * 0.7)}:${idx % 2 === 0 ? '00' : '30'} PM`,
                         name: s.name,
                         neighborhood: s.neighborhood || crawl.city,
-                        address: prev?.address || '',
+                        address: (s.address || '').trim() || prev?.address || '',
                         order: s.order,
                         vibeNote: prev?.vibeNote || '',
                         transitToNext:
@@ -356,10 +357,21 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
 
                     <div className="stop-main">
                       <div>
-                        <h3>{stop.name}</h3>
-                        <p className="stop-meta">
-                          <MapPin size={13} /> {stop.neighborhood}
-                        </p>
+                        <a
+                          className="maps-stealth"
+                          href={buildGoogleMapsUrl(stop.name, stop.address, stop.neighborhood, crawl.city)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open ${stop.name} in Google Maps`}
+                        >
+                          <h3>{stop.name}</h3>
+                          <p className="stop-meta">
+                            <MapPin size={13} />{' '}
+                            {stop.address
+                              ? `${stop.address} · ${stop.neighborhood}`
+                              : stop.neighborhood}
+                          </p>
+                        </a>
                       </div>
                       <div className="stop-card-actions">
                         <button

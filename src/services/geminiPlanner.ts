@@ -34,10 +34,25 @@ Return ONLY valid JSON:
 export interface AiRouteStop {
   number: number;
   name: string;
+  address?: string;
   neighborhood: string;
   order: string;
   walkToNextMins: number;
   par?: number;
+}
+
+export function buildGoogleMapsUrl(
+  name: string,
+  address?: string,
+  neighborhood?: string,
+  city?: string
+): string {
+  const parts = [name.trim(), (address || '').trim(), (neighborhood || '').trim(), (city || '').trim()].filter(Boolean);
+  // Deduplicate redundant city/neighborhood if already inside address
+  const query = address?.trim()
+    ? `${name.trim()} ${address.trim()}`
+    : parts.join(' ');
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
 export interface AiRouteBackup {
@@ -253,7 +268,7 @@ export async function tweakRouteWithGemini(params: {
   game: 'food' | 'golf';
   category: string;
   area: string;
-  currentStops: Array<{ name: string; neighborhood: string; order: string; par?: number }>;
+  currentStops: Array<{ name: string; address?: string; neighborhood: string; order: string; par?: number }>;
   instruction: string;
   history?: AiChatTurn[];
 }): Promise<AiTweakResponse | null> {
@@ -408,7 +423,7 @@ export function aiResponseToFoodCrawl(
       time: `${5 + Math.floor(idx * 0.7)}:${idx % 2 === 0 ? '00' : '30'} PM`,
       name: s.name,
       neighborhood: s.neighborhood || ai.borough || city,
-      address: '',
+      address: (s.address || '').trim(),
       order: s.order,
       vibeNote: '',
       transitToNext:
