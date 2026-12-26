@@ -10,7 +10,7 @@ import type { FoodCrawl, StopRating } from './types';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
 import { buildGoogleMapsUrl, hasLiveAiConfigured, tweakRouteWithGemini, type AiChatTurn } from '../services/geminiPlanner';
 import { TransitLeg } from '../components/TransitLeg';
-import { CrawlRouteMap } from '../components/CrawlRouteMap';
+import { CrawlRouteMap } from '../components/RouteMap';
 import { tweakFoodCrawl } from './planner';
 import { PlannerModal } from './PlannerModal';
 import { RateModal } from './RateModal';

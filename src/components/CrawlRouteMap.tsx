@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import maplibregl from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   Crosshair,
   Maximize2,
@@ -27,15 +27,16 @@ export interface RouteMapStop {
   lng?: number;
 }
 
-interface CrawlRouteMapProps {
+export interface CrawlRouteMapProps {
   stops: RouteMapStop[];
   city: string;
   theme: 'food' | 'golf';
   actionLabel?: string;
   onStopAction?: (stopId: string) => void;
+  compact?: boolean;
 }
 
-const GEOCODE_CACHE_KEY = 'sidequest_geocode_v1';
+const GEOCODE_CACHE_KEY = 'sidequest_geocode_v2';
 
 interface LatLng {
   lat: number;
@@ -61,81 +62,131 @@ function writeGeoCache(key: string, val: LatLng): void {
   }
 }
 
-async function geocodeStop(stop: RouteMapStop, city: string): Promise<LatLng | null> {
+function distanceKm(a: LatLng, b: LatLng): number {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+
+function medianPoint(pts: LatLng[]): LatLng | null {
+  if (!pts.length) return null;
+  const mid = (xs: number[]) => {
+    const sorted = [...xs].sort((x, y) => x - y);
+    const m = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
+  };
+  return { lat: mid(pts.map((p) => p.lat)), lng: mid(pts.map((p) => p.lng)) };
+}
+
+const MAX_STOP_SPREAD_KM = 30;
+
+async function lookupPhoton(q: string, near?: LatLng | null): Promise<LatLng | null> {
+  try {
+    const bias = near ? `&lat=${near.lat}&lon=${near.lng}` : '';
+    const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1${bias}`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { features?: Array<{ geometry?: { coordinates?: [number, number] } }> };
+    const c = data?.features?.[0]?.geometry?.coordinates;
+    return c && Number.isFinite(c[0]) && Number.isFinite(c[1]) ? { lat: c[1], lng: c[0] } : null;
+  } catch {
+    return null;
+  }
+}
+
+async function lookupNominatim(q: string): Promise<LatLng | null> {
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`,
+      { headers: { Accept: 'application/json' } }
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Array<{ lat?: string; lon?: string }>;
+    const lat = Number(rows?.[0]?.lat);
+    const lng = Number(rows?.[0]?.lon);
+    return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+  } catch {
+    return null;
+  }
+}
+
+// Geocode with full neighborhood/city context; when `near` is known, reject matches in the wrong town
+async function geocodeStop(stop: RouteMapStop, city: string, near?: LatLng | null): Promise<LatLng | null> {
+  const addr = (stop.address || '').trim();
   const queries = [
-    stop.address ? `${stop.address}` : '',
+    addr ? `${addr}, ${stop.neighborhood}, ${city}` : '',
+    addr ? `${stop.name}, ${addr}, ${city}` : '',
     `${stop.name}, ${stop.neighborhood}, ${city}`,
     `${stop.name}, ${city}`,
   ].filter(Boolean);
+  const accept = (pt: LatLng | null) => Boolean(pt && (!near || distanceKm(pt, near) <= MAX_STOP_SPREAD_KM));
 
   const cache = readGeoCache();
   for (const q of queries) {
-    const ck = q.toLowerCase().trim();
-    if (cache[ck]) return cache[ck];
+    const hit = cache[q.toLowerCase().trim()];
+    if (hit && accept(hit)) return hit;
   }
 
   for (const q of queries) {
-    // Fast OSM-based Photon geocoder first (no strict 1 req/s throttle)
-    try {
-      const pUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`;
-      const pRes = await fetch(pUrl, { headers: { Accept: 'application/json' } });
-      if (pRes.ok) {
-        const pData = (await pRes.json()) as {
-          features?: Array<{ geometry?: { coordinates?: [number, number] } }>;
-        };
-        const coords = pData?.features?.[0]?.geometry?.coordinates;
-        if (coords && Number.isFinite(coords[1]) && Number.isFinite(coords[0])) {
-          const pt = { lat: coords[1], lng: coords[0] };
-          writeGeoCache(q.toLowerCase().trim(), pt);
-          return pt;
-        }
-      }
-    } catch {
-      // fall through to Nominatim
-    }
-
-    try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
-      const res = await fetch(url, {
-        headers: { Accept: 'application/json' },
-      });
-      if (!res.ok) continue;
-      const rows = (await res.json()) as Array<{ lat?: string; lon?: string }>;
-      const first = rows?.[0];
-      const lat = Number(first?.lat);
-      const lng = Number(first?.lon);
-      if (Number.isFinite(lat) && Number.isFinite(lng)) {
-        const pt = { lat, lng };
-        writeGeoCache(q.toLowerCase().trim(), pt);
-        return pt;
-      }
-    } catch {
-      // try next query
+    let pt = await lookupPhoton(q, near);
+    if (!accept(pt)) pt = await lookupNominatim(q);
+    if (pt && accept(pt)) {
+      writeGeoCache(q.toLowerCase().trim(), pt);
+      return pt;
     }
   }
   return null;
 }
 
-function makePinIcon(
-  num: number,
-  theme: 'food' | 'golf',
-  isSelected: boolean,
-  isCompleted: boolean
-): L.DivIcon {
-  const cls = [
-    'sq-map-pin',
-    `sq-map-pin-${theme}`,
-    isCompleted ? 'is-done' : '',
-    isSelected ? 'is-selected' : '',
-  ]
+const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+const ROUTE_SOURCE = 'sq-route';
+
+const THEME_PALETTE = {
+  food: { land: '#fbf5e9', water: '#cfe3ea', park: '#e4ecd2', building: '#efe6d6', line: '#1b1714' },
+  golf: { land: '#f4f7f2', water: '#cde3e6', park: '#d6e8d0', building: '#e7ece4', line: '#0b4a2b' },
+} as const;
+
+function makePinEl(num: number, theme: 'food' | 'golf', isSelected: boolean, isCompleted: boolean): HTMLDivElement {
+  const el = document.createElement('div');
+  el.className = 'sq-map-pin-wrap';
+  const pin = document.createElement('div');
+  pin.className = ['sq-map-pin', `sq-map-pin-${theme}`, isCompleted ? 'is-done' : '', isSelected ? 'is-selected' : '']
     .filter(Boolean)
     .join(' ');
-  return L.divIcon({
-    className: 'sq-map-pin-wrap',
-    html: `<div class="${cls}"><span>${num}</span></div>`,
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
-  });
+  const label = document.createElement('span');
+  label.textContent = String(num);
+  pin.appendChild(label);
+  el.appendChild(pin);
+  return el;
+}
+
+function applyThemePalette(map: maplibregl.Map, theme: 'food' | 'golf'): void {
+  const pal = THEME_PALETTE[theme];
+  const set = (id: string, prop: string, val: string) => {
+    if (map.getLayer(id)) map.setPaintProperty(id, prop, val);
+  };
+  set('background', 'background-color', pal.land);
+  set('water', 'fill-color', pal.water);
+  set('park', 'fill-color', pal.park);
+  set('landcover_wood', 'fill-color', pal.park);
+  set('landuse_residential', 'fill-color', pal.land);
+  set('building', 'fill-color', pal.building);
+  ['label_city', 'label_city_capital', 'label_town', 'label_state', 'label_country_1', 'label_country_2', 'label_country_3'].forEach(
+    (id) => {
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
+    }
+  );
+}
+
+function routeFeature(coords: Array<[number, number]>) {
+  return {
+    type: 'Feature' as const,
+    properties: {},
+    geometry: { type: 'LineString' as const, coordinates: coords },
+  };
 }
 
 export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
@@ -144,13 +195,14 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
   theme,
   actionLabel,
   onStopAction,
+  compact = false,
 }) => {
   const mapElRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const markersRef = useRef<Map<string, L.Marker>>(new Map());
-  const routeLayerRef = useRef<L.Polyline | null>(null);
-  const userMarkerRef = useRef<L.CircleMarker | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const markersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
+  const userMarkerRef = useRef<maplibregl.Marker | null>(null);
 
+  const [mapReady, setMapReady] = useState(false);
   const [coordsById, setCoordsById] = useState<Record<string, LatLng>>({});
   const [selectedId, setSelectedId] = useState<string | null>(stops[0]?.id || null);
   const [expanded, setExpanded] = useState(false);
@@ -158,7 +210,6 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
   const [routeMeta, setRouteMeta] = useState<{ miles: number; mins: number } | null>(null);
   const [resolving, setResolving] = useState(false);
 
-  // Sync selectedId when stops change
   useEffect(() => {
     if (!stops.length) {
       setSelectedId(null);
@@ -169,7 +220,6 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
     }
   }, [stops, selectedId]);
 
-  // Resolve coordinates (use Gemini lat/lng first, geocode fallback for any missing)
   const stopsSig = useMemo(
     () => stops.map((s) => `${s.id}:${s.name}:${s.address || ''}:${s.lat ?? ''}:${s.lng ?? ''}`).join('|'),
     [stops]
@@ -201,13 +251,28 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
 
     setResolving(true);
     (async () => {
+      const known = Object.values(initial);
+      const anchor = known.length >= 2 ? medianPoint(known) : null;
       const results = await Promise.all(
-        missing.map(async (s) => ({ id: s.id, pt: await geocodeStop(s, city) }))
+        missing.map(async (s) => ({ stop: s, pt: await geocodeStop(s, city, anchor) }))
       );
       if (cancelled) return;
       const next = { ...initial };
       for (const r of results) {
-        if (r.pt) next[r.id] = r.pt;
+        if (r.pt) next[r.stop.id] = r.pt;
+      }
+      // Re-resolve any stop that landed far from the rest of the route (e.g. same street name in another town)
+      const center = medianPoint(Object.values(next));
+      if (center) {
+        const outliers = results.filter((r) => r.pt && distanceKm(r.pt, center) > MAX_STOP_SPREAD_KM);
+        const fixed = await Promise.all(
+          outliers.map(async (r) => ({ id: r.stop.id, pt: await geocodeStop(r.stop, city, center) }))
+        );
+        if (cancelled) return;
+        for (const f of fixed) {
+          if (f.pt) next[f.id] = f.pt;
+          else delete next[f.id];
+        }
       }
       setCoordsById(next);
       setResolving(false);
@@ -216,40 +281,72 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stopsSig, city]);
 
-  // Initialize Leaflet map once
+  // Initialize crisp vector map once
   useEffect(() => {
     if (!mapElRef.current || mapRef.current) return;
-    const map = L.map(mapElRef.current, {
-      center: [40.7306, -73.997],
-      zoom: 14,
-      zoomControl: false,
-      attributionControl: false,
+    const map = new maplibregl.Map({
+      container: mapElRef.current,
+      style: MAP_STYLE_URL,
+      center: [-73.997, 40.7306],
+      zoom: 13,
+      maxZoom: 18,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
+      cooperativeGestures: true,
+      attributionControl: { compact: true },
+    });
+    map.touchZoomRotate.disableRotation();
+    map.keyboard.disableRotation();
+
+    map.on('load', () => {
+      applyThemePalette(map, theme);
+      map.addSource(ROUTE_SOURCE, { type: 'geojson', data: routeFeature([]) });
+      map.addLayer({
+        id: 'sq-route-casing',
+        type: 'line',
+        source: ROUTE_SOURCE,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#ffffff', 'line-width': 7, 'line-opacity': 0.9 },
+      });
+      map.addLayer({
+        id: 'sq-route-line',
+        type: 'line',
+        source: ROUTE_SOURCE,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': THEME_PALETTE[theme].line, 'line-width': 3.5, 'line-opacity': 0.9 },
+      });
+      mapElRef.current
+        ?.querySelector('.maplibregl-ctrl-attrib')
+        ?.classList.remove('maplibregl-compact-show');
+      setMapReady(true);
     });
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-    }).addTo(map);
-
     mapRef.current = map;
+    const markers = markersRef.current;
 
     return () => {
+      markers.forEach((m) => m.remove());
+      markers.clear();
+      userMarkerRef.current?.remove();
+      userMarkerRef.current = null;
       map.remove();
       mapRef.current = null;
-      markersRef.current.clear();
-      routeLayerRef.current = null;
-      userMarkerRef.current = null;
+      setMapReady(false);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Recalculate size on expand/collapse
+  // Single-finger page scroll stays free inline; full map gestures when expanded
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    const timer = setTimeout(() => {
-      map.invalidateSize({ animate: false });
-    }, 180);
+    if (expanded) map.cooperativeGestures.disable();
+    else map.cooperativeGestures.enable();
+    const timer = setTimeout(() => map.resize(), 180);
     return () => clearTimeout(timer);
   }, [expanded]);
 
@@ -261,70 +358,66 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
     [stops, coordsById]
   );
 
-  // Sync markers + walking polyline whenever coordinates or selection change
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || !mapReady) return;
 
-    // Clear old markers
     markersRef.current.forEach((m) => m.remove());
     markersRef.current.clear();
 
     orderedPoints.forEach(({ stop, pt }) => {
       const isSelected = stop.id === selectedId;
-      const marker = L.marker([pt.lat, pt.lng], {
-        icon: makePinIcon(stop.number, theme, isSelected, Boolean(stop.isCompleted)),
-        zIndexOffset: isSelected ? 500 : stop.number * 10,
-      }).addTo(map);
-
-      marker.on('click', () => {
+      const el = makePinEl(stop.number, theme, isSelected, Boolean(stop.isCompleted));
+      el.style.zIndex = String(isSelected ? 500 : stop.number);
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
         setSelectedId(stop.id);
-        map.panTo([pt.lat, pt.lng], { animate: true, duration: 0.35 });
+        map.easeTo({ center: [pt.lng, pt.lat], duration: 350 });
       });
-
+      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([pt.lng, pt.lat])
+        .addTo(map);
       markersRef.current.set(stop.id, marker);
     });
-  }, [orderedPoints, selectedId, theme]);
+  }, [orderedPoints, selectedId, theme, mapReady]);
 
-  // Fit bounds + fetch real street-level walking route via OSRM
   const pointsSig = useMemo(
     () => orderedPoints.map((x) => `${x.pt.lat.toFixed(5)},${x.pt.lng.toFixed(5)}`).join(';'),
     [orderedPoints]
   );
 
-  useEffect(() => {
+  const fitToPoints = (animate: boolean) => {
     const map = mapRef.current;
     if (!map || !orderedPoints.length) return;
-
     if (orderedPoints.length === 1) {
-      map.setView([orderedPoints[0].pt.lat, orderedPoints[0].pt.lng], 15, { animate: false });
-    } else {
-      const bounds = L.latLngBounds(orderedPoints.map((x) => [x.pt.lat, x.pt.lng] as [number, number]));
-      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 16, animate: false });
+      const { lat, lng } = orderedPoints[0].pt;
+      map.easeTo({ center: [lng, lat], zoom: 15, duration: animate ? 450 : 0 });
+      return;
     }
+    const bounds = new maplibregl.LngLatBounds();
+    orderedPoints.forEach((x) => bounds.extend([x.pt.lng, x.pt.lat]));
+    map.fitBounds(bounds, { padding: 40, maxZoom: 16, duration: animate ? 450 : 0 });
+  };
 
-    if (routeLayerRef.current) {
-      routeLayerRef.current.remove();
-      routeLayerRef.current = null;
-    }
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || !orderedPoints.length) return;
+
+    fitToPoints(true);
+
+    const src = map.getSource(ROUTE_SOURCE) as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
 
     if (orderedPoints.length < 2) {
+      src.setData(routeFeature([]));
       setRouteMeta(null);
       return;
     }
 
-    const lineColor = theme === 'golf' ? '#0b4a2b' : '#1b1714';
-    // Immediate dashed fallback line while OSRM street route loads
-    const fallbackCoords = orderedPoints.map((x) => [x.pt.lat, x.pt.lng] as [number, number]);
-    const fallbackLine = L.polyline(fallbackCoords, {
-      color: lineColor,
-      weight: 3.5,
-      opacity: 0.72,
-      dashArray: '7 7',
-      lineCap: 'round',
-      lineJoin: 'round',
-    }).addTo(map);
-    routeLayerRef.current = fallbackLine;
+    const straight = orderedPoints.map((x) => [x.pt.lng, x.pt.lat] as [number, number]);
+    src.setData(routeFeature(straight));
+    map.setPaintProperty('sq-route-line', 'line-dasharray', [2, 2]);
+    setRouteMeta(null);
 
     let cancelled = false;
     const controller = new AbortController();
@@ -339,25 +432,15 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
       .then((data) => {
         if (cancelled || !data?.routes?.[0]?.geometry?.coordinates?.length) return;
         const route = data.routes[0];
-        const latLngs = route.geometry.coordinates.map(
-          (c: [number, number]) => [c[1], c[0]] as [number, number]
-        );
-        if (routeLayerRef.current) routeLayerRef.current.remove();
-        const streetLine = L.polyline(latLngs, {
-          color: lineColor,
-          weight: 4,
-          opacity: 0.88,
-          lineCap: 'round',
-          lineJoin: 'round',
-        }).addTo(map);
-        routeLayerRef.current = streetLine;
+        src.setData(routeFeature(route.geometry.coordinates as Array<[number, number]>));
+        map.setPaintProperty('sq-route-line', 'line-dasharray', undefined);
         const miles = Math.round((Number(route.distance || 0) / 1609.34) * 10) / 10;
-        // Real human walking pace (~3.0 mph = 20 min/mi), since public OSRM demo uses driving speeds
+        // ~3.0 mph human walking pace (public OSRM durations aren't pedestrian-accurate)
         const mins = Math.max(1, Math.round((Number(route.distance || 0) / 1609.34) * 20));
         setRouteMeta({ miles, mins });
       })
       .catch(() => {
-        // keep clean dashed fallback polyline
+        // keep dashed straight-line fallback
       })
       .finally(() => clearTimeout(timer));
 
@@ -366,18 +449,10 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [pointsSig, theme]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pointsSig, mapReady]);
 
-  const handleFitRoute = () => {
-    const map = mapRef.current;
-    if (!map || !orderedPoints.length) return;
-    if (orderedPoints.length === 1) {
-      map.flyTo([orderedPoints[0].pt.lat, orderedPoints[0].pt.lng], 15, { duration: 0.4 });
-      return;
-    }
-    const bounds = L.latLngBounds(orderedPoints.map((x) => [x.pt.lat, x.pt.lng] as [number, number]));
-    map.flyToBounds(bounds, { padding: [36, 36], maxZoom: 16, duration: 0.45 });
-  };
+  const handleFitRoute = () => fitToPoints(true);
 
   const handleLocateMe = () => {
     const map = mapRef.current;
@@ -387,19 +462,15 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
       (pos) => {
         setLocating(false);
         const { latitude, longitude } = pos.coords;
-        if (userMarkerRef.current) userMarkerRef.current.remove();
-        userMarkerRef.current = L.circleMarker([latitude, longitude], {
-          radius: 8,
-          color: '#ffffff',
-          weight: 3,
-          fillColor: '#2563eb',
-          fillOpacity: 1,
-        }).addTo(map);
-        map.flyTo([latitude, longitude], 15, { duration: 0.5 });
+        userMarkerRef.current?.remove();
+        const dot = document.createElement('div');
+        dot.className = 'sq-map-user-dot';
+        userMarkerRef.current = new maplibregl.Marker({ element: dot })
+          .setLngLat([longitude, latitude])
+          .addTo(map);
+        map.easeTo({ center: [longitude, latitude], zoom: 15, duration: 500 });
       },
-      () => {
-        setLocating(false);
-      },
+      () => setLocating(false),
       { enableHighAccuracy: true, timeout: 6000 }
     );
   };
@@ -414,20 +485,26 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
     setSelectedId(nextStop.id);
     const pt = coordsById[nextStop.id];
     if (pt && mapRef.current) {
-      mapRef.current.panTo([pt.lat, pt.lng], { animate: true, duration: 0.35 });
+      mapRef.current.easeTo({ center: [pt.lng, pt.lat], duration: 350 });
     }
   };
 
   if (!stops.length) return null;
 
   return (
-    <div className={`sq-route-map-shell sq-route-map-${theme} ${expanded ? 'is-expanded' : ''}`}>
+    <div className={`sq-route-map-shell sq-route-map-${theme} ${compact ? 'is-compact' : ''} ${expanded ? 'is-expanded' : ''}`}>
       <div className="sq-route-map-topbar">
         <div className="sq-route-map-meta">
           <span className="sq-route-map-dot" />
           <span>
-            {orderedPoints.length}/{stops.length} pinned
-            {routeMeta ? ` · ${routeMeta.miles} mi (~${routeMeta.mins} min walk)` : resolving ? ' · locating...' : ''}
+            {orderedPoints.length === stops.length
+              ? `${stops.length} ${theme === 'golf' ? 'holes' : 'stops'}`
+              : `${orderedPoints.length}/${stops.length} pinned`}
+            {routeMeta
+              ? ` · ${routeMeta.miles} mi${routeMeta.mins <= 60 ? ` · ${routeMeta.mins} min walk` : ''}`
+              : resolving
+                ? ' · locating...'
+                : ''}
           </span>
         </div>
         <div className="sq-route-map-controls">

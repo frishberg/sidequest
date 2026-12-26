@@ -29,6 +29,7 @@ import type { WagerModeId } from '../palshi/types';
 import { WAGER_MODES } from '../palshi/types';
 import type { SushiUnit } from '../sushi/types';
 import { RouteTweakerBar } from './RouteTweakerBar';
+import { CrawlRouteMap } from './RouteMap';
 import { findRoom, saveRoom } from '../utils/roomStore';
 import {
   aiResponseToFoodCrawl,
@@ -1233,6 +1234,41 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                   <span>{aiLoading ? 'Planning...' : confirmReplan ? 'Confirm?' : 'Re-plan'}</span>
                 </button>
               </div>
+
+              {game === 'food' && plannedFood && plannedFood.stops.length > 0 && (
+                <CrawlRouteMap
+                  compact
+                  theme="food"
+                  city={plannedFood.city || city}
+                  stops={plannedFood.stops.map((s) => ({
+                    id: s.id,
+                    number: s.number,
+                    name: s.name,
+                    address: s.address,
+                    neighborhood: s.neighborhood,
+                    subtitle: `Rec: ${s.order}`,
+                    lat: s.lat,
+                    lng: s.lng,
+                  }))}
+                />
+              )}
+              {game === 'golf' && plannedGolf && plannedGolf.holes.length > 0 && (
+                <CrawlRouteMap
+                  compact
+                  theme="golf"
+                  city={plannedGolf.city || 'NYC'}
+                  stops={plannedGolf.holes.map((h) => ({
+                    id: h.id,
+                    number: h.number,
+                    name: h.barName,
+                    address: h.address,
+                    neighborhood: h.neighborhood,
+                    subtitle: `${h.drink} · Par ${h.par}`,
+                    lat: h.lat,
+                    lng: h.lng,
+                  }))}
+                />
+              )}
 
               <div key={routeBump} className="plan-route-list">
                 {aiLoading && ((game === 'food' && !plannedFood) || (game === 'golf' && !plannedGolf)) && (

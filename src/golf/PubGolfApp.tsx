@@ -16,7 +16,7 @@ import {
 import { ACTIVITY_MODES } from './types';
 import type { ActivityMode, GolfHole, PubGolfCourse } from './types';
 import { TransitLeg } from '../components/TransitLeg';
-import { CrawlRouteMap } from '../components/CrawlRouteMap';
+import { CrawlRouteMap } from '../components/RouteMap';
 import { useClosingTransition } from '../hooks/useClosingTransition';
 import {
   CONSTANT_RULES,

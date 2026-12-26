@@ -4143,17 +4143,37 @@ body.theme-sushi {
   z-index: 1;
 }
 
-.sq-route-map-food .leaflet-tile-pane {
-  filter: sepia(0.28) saturate(0.72) contrast(1.04) brightness(1.03);
+.sq-route-map-shell.is-compact {
+  margin: 4px 0 14px;
 }
 
-.sq-route-map-golf .leaflet-tile-pane {
-  filter: sepia(0.08) hue-rotate(8deg) saturate(0.85) contrast(1.04);
+.sq-route-map-shell.is-compact .sq-route-map-stage {
+  height: 210px;
+}
+
+.sq-route-map-shell .maplibregl-ctrl-attrib {
+  font-size: 9px;
+  background: rgba(255, 253, 248, 0.85);
+}
+
+.sq-route-map-shell .maplibregl-cooperative-gesture-screen {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sq-map-user-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #2563eb;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.18);
 }
 
 .sq-map-pin-wrap {
   background: transparent !important;
   border: none !important;
+  cursor: pointer;
 }
 
 .sq-map-pin {
@@ -4350,4 +4370,10 @@ body.theme-sushi {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.sq-route-map-shell.is-compact .sq-map-pin {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
 }
