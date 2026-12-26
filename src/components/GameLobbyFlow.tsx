@@ -437,15 +437,25 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             instruction: prompt,
             history: aiHistory,
           });
-          if (aiRes && aiRes.stops?.length) {
-            const nextSummary = aiRes.stops
+          if (aiRes && (aiRes.stops?.length || aiRes.warning?.trim())) {
+            setAiWarning(aiRes.warning?.trim() || null);
+            const nextSummary = (aiRes.stops || [])
               .map((s, i) => `${i + 1}. ${s.name} (${s.neighborhood}) - ${s.order}`)
               .join('\n');
             setAiHistory((prev) => [
               ...prev.slice(-10),
               { role: 'user', text: prompt },
-              { role: 'model', text: `${aiRes.reply || 'Updated route.'}\n${nextSummary}` },
+              { role: 'model', text: `${aiRes.reply || aiRes.warning || 'Updated route.'}\n${nextSummary}` },
             ]);
+            if (!aiRes.stops?.length) {
+              if (game === 'food' && plannedFood) {
+                setPlannedFood({ ...plannedFood, stops: [] });
+              } else if (game === 'golf' && plannedGolf) {
+                setPlannedGolf({ ...plannedGolf, holes: [] });
+              }
+              setRouteBump((n) => n + 1);
+              return aiRes.warning?.trim() || aiRes.reply || 'Not enough verified spots found.';
+            }
             if (game === 'food' && plannedFood) {
               const nextStops = aiRes.stops.map((s, idx) => ({
                 id: `stop_${Date.now()}_${idx}`,
@@ -1053,19 +1063,30 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               </div>
             </div>
 
-            <button
-              type="button"
-              className="btn big full-width lobby-primary-cta"
-              onClick={() => {
-                saveRoom(buildCurrentConfig());
-                setStep('lobby');
-                onToast('Route saved! Share your room code.');
-              }}
-            >
-              <Check size={18} />
-              <span>Save Route &amp; Open Lobby</span>
-              <ArrowRight size={18} />
-            </button>
+            {(game === 'food' ? plannedFood?.stops.length || 0 : plannedGolf?.holes.length || 0) > 0 ? (
+              <button
+                type="button"
+                className="btn big full-width lobby-primary-cta"
+                onClick={() => {
+                  saveRoom(buildCurrentConfig());
+                  setStep('lobby');
+                  onToast('Route saved! Share your room code.');
+                }}
+              >
+                <Check size={18} />
+                <span>Save Route &amp; Open Lobby</span>
+                <ArrowRight size={18} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn big full-width lobby-primary-cta"
+                onClick={() => setStep('setup')}
+              >
+                <ArrowLeft size={18} />
+                <span>Edit Cuisine or Area</span>
+              </button>
+            )}
           </section>
           );
         })() : (
