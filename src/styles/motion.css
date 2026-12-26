@@ -3988,6 +3988,17 @@ body.theme-sushi {
   color: #1b1714;
 }
 
+.food-shell .sec-head {
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.food-shell .sec-head h2 {
+  font-size: clamp(21px, 5.8vw, 28px);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
 .lb-filter-wrap {
   flex-shrink: 0;
 }
@@ -3995,17 +4006,17 @@ body.theme-sushi {
 .lb-view-select {
   appearance: none;
   -webkit-appearance: none;
-  background: #fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231b1714' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 11px center;
+  background: #fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231b1714' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 10px center;
   border: 2px solid #1b1714;
   border-radius: 999px;
   box-shadow: 2px 2px 0 #1b1714;
   color: #1b1714;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
-  padding: 7px 30px 7px 13px;
+  padding: 6px 26px 6px 11px;
   cursor: pointer;
-  max-width: 165px;
+  max-width: 152px;
 }
 
 .lb-view-select:focus {
