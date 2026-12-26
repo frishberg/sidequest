@@ -57,12 +57,12 @@ export function loadUser(): SidequestUser | null {
   }
 }
 
-export function saveUser(firstName: string, rawPhone: string): SidequestUser {
+export function saveUser(firstName: string, rawPhone: string, firebaseUid?: string): SidequestUser {
   const cleanName = firstName.trim().split(/\s+/)[0] || 'Friend';
   const phoneE164 = normalizePhoneE164(rawPhone);
   const phoneDisplay = formatPhoneDisplay(rawPhone);
   const user: SidequestUser = {
-    userId: stableIdFromPhone(phoneE164),
+    userId: firebaseUid || stableIdFromPhone(phoneE164),
     firstName: cleanName,
     phoneE164,
     phoneDisplay,

@@ -25,6 +25,7 @@ import { createSeedSushiSession, makeSushiPlayer } from './sushi/types';
 import { OnboardingChat } from './components/OnboardingChat';
 import { AccountSheet } from './components/AccountSheet';
 import { clearUser, loadUser, type SidequestUser } from './services/userIdentity';
+import { signOutFirebase } from './services/firebase';
 
 type AppTab = 'home' | 'food' | 'palshi' | 'golf' | 'gems' | 'sushi';
 
@@ -863,6 +864,7 @@ export function App() {
           }}
           onSignOut={() => {
             clearUser();
+            void signOutFirebase();
             setUser(null);
             setAccountSheetOpen(false);
             setShowOnboarding(true);

@@ -3,9 +3,16 @@ import { ArrowRight, MessageSquare, X } from 'lucide-react';
 import { ClinkSplash } from './ClinkSplash';
 import {
   formatPhoneDisplay,
+  normalizePhoneE164,
   saveUser,
   type SidequestUser,
 } from '../services/userIdentity';
+import {
+  clearRecaptchaVerifier,
+  confirmPhoneSmsCode,
+  sendPhoneSmsCode,
+} from '../services/firebase';
+import type { ConfirmationResult } from 'firebase/auth';
 
 interface ChatMsg {
   id: number;
@@ -55,6 +62,8 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
   const msgCounterRef = useRef(0);
   const busyRef = useRef(false);
   const cancelledRef = useRef(false);
+  const confirmationRef = useRef<ConfirmationResult | null>(null);
+  const isLiveFirebaseSmsRef = useRef(false);
   const inputValueRef = useRef('');
   const threadEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -62,6 +71,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
   useEffect(() => {
     return () => {
       cancelledRef.current = true;
+      clearRecaptchaVerifier();
     };
   }, []);
 
@@ -152,11 +162,13 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
         inputMode: 'numeric',
         autoComplete: 'one-time-code',
       });
-      window.setTimeout(() => {
-        if (!cancelledRef.current && stepRef.current === 2) {
-          setShowSmsBanner(true);
-        }
-      }, 900);
+      if (!isLiveFirebaseSmsRef.current) {
+        window.setTimeout(() => {
+          if (!cancelledRef.current && stepRef.current === 2) {
+            setShowSmsBanner(true);
+          }
+        }, 900);
+      }
     }
   };
 
@@ -166,11 +178,37 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     void runStep(0);
   };
 
-  const completeVerification = async () => {
+  const completeVerification = async (enteredCode: string) => {
+    let firebaseUid: string | undefined;
+
+    if (confirmationRef.current) {
+      const check = await confirmPhoneSmsCode(
+        confirmationRef.current,
+        enteredCode,
+        userDataRef.current.firstName,
+        formatPhoneDisplay(userDataRef.current.phone)
+      );
+      if (!check.ok) {
+        await delay(250);
+        await showTypingThen(900);
+        addMessage("that code didn't work, try again", 'bot');
+        await delay(MSG_DELAY);
+        showInput({
+          kind: 'code',
+          placeholder: '6-digit code',
+          maxLength: 6,
+          inputMode: 'numeric',
+          autoComplete: 'one-time-code',
+        });
+        return;
+      }
+      firebaseUid = check.uid;
+    }
+
     stepRef.current = 3;
     setShowSmsBanner(false);
     dismissInput();
-    const saved = saveUser(userDataRef.current.firstName, userDataRef.current.phone);
+    const saved = saveUser(userDataRef.current.firstName, userDataRef.current.phone, firebaseUid);
 
     // Gatsby WaitlistSheet MySpace gag right after code verification
     await delay(400);
@@ -264,7 +302,31 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
         return;
       }
       userDataRef.current.phone = val;
-      await delay(500);
+      const phoneE164 = normalizePhoneE164(val);
+      const smsRes = await sendPhoneSmsCode(phoneE164, 'sq-recaptcha-container');
+      if (smsRes.ok && smsRes.confirmation) {
+        confirmationRef.current = smsRes.confirmation;
+        isLiveFirebaseSmsRef.current = true;
+      } else if (smsRes.fallbackAllowed) {
+        confirmationRef.current = null;
+        isLiveFirebaseSmsRef.current = false;
+      } else {
+        await delay(300);
+        await showTypingThen(1000);
+        addMessage("couldn't text that number right now, try again?", 'bot');
+        await delay(MSG_DELAY);
+        showInput({
+          kind: 'phone',
+          placeholder: '(555) 000-0000',
+          maxLength: 14,
+          inputMode: 'tel',
+          autoComplete: 'tel',
+        });
+        busyRef.current = false;
+        setBusy(false);
+        return;
+      }
+      await delay(300);
       await runStep(2);
       busyRef.current = false;
       setBusy(false);
@@ -273,7 +335,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
 
     if (step === 2) {
       addMessage('••••••', 'user');
-      await completeVerification();
+      await completeVerification(val);
       busyRef.current = false;
       setBusy(false);
     }
@@ -292,14 +354,14 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     setInputValue(next);
     inputValueRef.current = next;
 
-    // Auto-submit on 6 digits just like Gatsby's WaitlistSheet (any code works for now)
+    // Auto-submit on 6 digits just like Gatsby's WaitlistSheet
     if (inputConfig.kind === 'code' && next.length === 6 && !busyRef.current) {
       busyRef.current = true;
       setBusy(true);
       setInputValue('');
       addMessage('••••••', 'user');
       window.setTimeout(() => {
-        void completeVerification().finally(() => {
+        void completeVerification(next).finally(() => {
           busyRef.current = false;
           setBusy(false);
         });
@@ -314,7 +376,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
     setInputValue('');
     inputValueRef.current = '';
     addMessage('••••••', 'user');
-    void completeVerification().finally(() => {
+    void completeVerification(smsCode).finally(() => {
       busyRef.current = false;
       setBusy(false);
     });
@@ -408,6 +470,7 @@ export const OnboardingChat: React.FC<OnboardingChatProps> = ({ onComplete, onSk
           </button>
         </form>
       )}
+      <div id="sq-recaptcha-container" style={{ display: 'none' }} />
     </div>
   );
 };
