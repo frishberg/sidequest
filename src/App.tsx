@@ -26,7 +26,6 @@ import { OnboardingChat } from './components/OnboardingChat';
 import { AccountSheet } from './components/AccountSheet';
 import { clearUser, loadUser, type SidequestUser } from './services/userIdentity';
 import { signOutFirebase } from './services/firebase';
-import { firebaseAuth } from './services/firebase';
 
 type AppTab = 'home' | 'food' | 'palshi' | 'golf' | 'gems' | 'sushi';
 
@@ -111,7 +110,6 @@ export function App() {
   const [crawls, setCrawls] = useState<FoodCrawl[]>(loadCrawls);
   const [activeCrawlId, setActiveCrawlId] = useState<string>(() => loadCrawls()[0].id);
   const [palshiNight, setPalshiNight] = useState<PalshiNight>(loadPalshi);
-  const [livePalshiRoomCode, setLivePalshiRoomCode] = useState<string | null>(null);
   const [golfCourse, setGolfCourse] = useState<PubGolfCourse>(loadGolf);
   const [gemCrawl, setGemCrawl] = useState<GemCrawl>(loadGems);
   const [sushiSession, setSushiSession] = useState<SushiSession>(loadSushi);
@@ -388,12 +386,9 @@ export function App() {
         id: `night-${Date.now()}`,
         title: cfg.nightTitle?.trim() || 'Palshi Night',
         wagerMode: mode,
-        phase: cfg.liveRoom ? 'propose' : demo.phase,
-        players: cfg.liveRoom ? players : players.length >= 3 ? players : demo.players,
-        ...(cfg.liveRoom ? { markets: [], trades: [], proposals: [] } : {}),
+        players: players.length >= 3 ? players : demo.players,
       };
-      setLivePalshiRoomCode(cfg.liveRoom ? cfg.roomCode : null);
-      if (!cfg.liveRoom) setPalshiNight(nextNight);
+      setPalshiNight(nextNight);
       recordHistory({
         id: nextNight.id,
         game: 'palshi',
@@ -577,7 +572,6 @@ export function App() {
     setNavDir('pop');
     setLobbyGame(null);
     setLobbyInitialMode('host');
-    setLivePalshiRoomCode(null);
     setHomeDockFocus(backToHomeViewRef.current);
     setTab('home');
     window.setTimeout(() => {
@@ -760,8 +754,6 @@ export function App() {
       {!lobbyGame && tab === 'palshi' && (
         <PalshiApp
           night={palshiNight}
-          liveRoomCode={livePalshiRoomCode}
-          playerId={livePalshiRoomCode ? firebaseAuth.currentUser?.uid : undefined}
           immortalized={isGameImmortalized('palshi')}
           onUpdateNight={guardedUpdatePalshi}
           onBackHome={handleBackToRoot}

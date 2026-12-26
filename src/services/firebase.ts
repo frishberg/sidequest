@@ -24,7 +24,7 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 export const firebaseAuth = getAuth(app);
-export const firebaseDb = getFirestore(app);
+const firestore = getFirestore(app);
 
 let analyticsPromise: Promise<ReturnType<typeof getAnalytics> | null> | null = null;
 
@@ -118,7 +118,7 @@ export async function confirmPhoneSmsCode(
     }
     // Best-effort Firestore profile sync
     void setDoc(
-      doc(firebaseDb, 'users', fbUser.uid),
+      doc(firestore, 'users', fbUser.uid),
       {
         uid: fbUser.uid,
         firstName,
