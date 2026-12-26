@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import type { FoodCrawl, StopRating } from './types';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
-import { hasLiveAiConfigured, tweakRouteWithGemini } from '../services/geminiPlanner';
+import { hasLiveAiConfigured, tweakRouteWithGemini, type AiChatTurn } from '../services/geminiPlanner';
 import { TransitLeg } from '../components/TransitLeg';
 import { tweakFoodCrawl } from './planner';
 import { PlannerModal } from './PlannerModal';
@@ -35,6 +35,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
   onToast,
 }) => {
   const [plannerOpen, setPlannerOpen] = useState(false);
+  const [tweakHistory, setTweakHistory] = useState<AiChatTurn[]>([]);
   const [rateTarget, setRateTarget] = useState<{
     stopId: string | null;
     reviewerId: string | null;
@@ -286,8 +287,15 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                       order: s.order,
                     })),
                     instruction: prompt,
+                    history: tweakHistory,
                   });
                   if (aiRes && aiRes.stops?.length) {
+                    const summary = aiRes.stops.map((s, i) => `${i + 1}. ${s.name} (${s.neighborhood})`).join('\n');
+                    setTweakHistory((prev) => [
+                      ...prev.slice(-10),
+                      { role: 'user', text: prompt },
+                      { role: 'model', text: `${aiRes.reply || 'Updated.'}\n${summary}` },
+                    ]);
                     const nextStops = aiRes.stops.map((s, idx) => {
                       const prev = crawl.stops.find((p) => p.name.toLowerCase() === s.name.toLowerCase());
                       return {

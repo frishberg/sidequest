@@ -212,10 +212,37 @@ export async function generateRouteWithGemini(params: {
   return result;
 }
 
+export interface AiChatTurn {
+  role: 'user' | 'model';
+  text: string;
+}
+
 export interface AiTweakResponse {
   reply: string;
   stops: AiRouteStop[];
   backups?: AiRouteBackup[];
+}
+
+export function logSidequestEvent(payload: {
+  event: string;
+  game?: string;
+  playersCount?: number;
+  meta?: Record<string, unknown>;
+}): void {
+  const proxyUrl = getAiProxyUrl();
+  if (!proxyUrl) return;
+  const user = loadUser();
+  fetch(`${proxyUrl}/event`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Sidequest-User': user?.userId || 'guest',
+      ...(user?.phoneE164 ? { 'X-Sidequest-Phone': user.phoneE164 } : {}),
+    },
+    body: JSON.stringify({ ...payload, action: 'event' }),
+  }).catch(() => {
+    // non-blocking analytics
+  });
 }
 
 export async function tweakRouteWithGemini(params: {
@@ -224,6 +251,7 @@ export async function tweakRouteWithGemini(params: {
   area: string;
   currentStops: Array<{ name: string; neighborhood: string; order: string; par?: number }>;
   instruction: string;
+  history?: AiChatTurn[];
 }): Promise<AiTweakResponse | null> {
   const proxyUrl = getAiProxyUrl();
   const apiKey = getGeminiApiKey();

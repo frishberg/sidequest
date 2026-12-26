@@ -26,7 +26,7 @@ import {
   scoreTerm,
 } from './seedData';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
-import { hasLiveAiConfigured, tweakRouteWithGemini } from '../services/geminiPlanner';
+import { hasLiveAiConfigured, tweakRouteWithGemini, type AiChatTurn } from '../services/geminiPlanner';
 
 interface PubGolfAppProps {
   course: PubGolfCourse;
@@ -68,6 +68,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
   const [newPlayers, setNewPlayers] = useState('Aron, Josh, Ken, Maya');
   const [newMode, setNewMode] = useState<ActivityMode>('constant_random');
   const [planning, setPlanning] = useState(false);
+  const [tweakHistory, setTweakHistory] = useState<AiChatTurn[]>([]);
 
   const totalCoursePar = useMemo(
     () => course.holes.reduce((sum, h) => sum + h.par, 0),
@@ -348,8 +349,15 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                       par: h.par,
                     })),
                     instruction: prompt,
+                    history: tweakHistory,
                   });
                   if (aiRes && aiRes.stops?.length) {
+                    const summary = aiRes.stops.map((s, i) => `${i + 1}. ${s.name} (${s.neighborhood})`).join('\n');
+                    setTweakHistory((prev) => [
+                      ...prev.slice(-10),
+                      { role: 'user', text: prompt },
+                      { role: 'model', text: `${aiRes.reply || 'Updated.'}\n${summary}` },
+                    ]);
                     const nextHoles = aiRes.stops.map((s, idx) => {
                       const prev = course.holes.find((p) => p.barName.toLowerCase() === s.name.toLowerCase());
                       return {

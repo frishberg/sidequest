@@ -35,7 +35,9 @@ import {
   aiResponseToPubGolf,
   generateRouteWithGemini,
   hasLiveAiConfigured,
+  logSidequestEvent,
   tweakRouteWithGemini,
+  type AiChatTurn,
 } from '../services/geminiPlanner';
 
 export type LobbyGameId = 'food' | 'palshi' | 'golf' | 'sushi';
@@ -149,6 +151,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [plannedFood, setPlannedFood] = useState<FoodCrawl | null>(null);
   const [plannedGolf, setPlannedGolf] = useState<PubGolfCourse | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
+  const [aiHistory, setAiHistory] = useState<AiChatTurn[]>([]);
   const [routeBump, setRouteBump] = useState(0);
   const [confirmReplan, setConfirmReplan] = useState(false);
   const planReqRef = useRef(0);
@@ -276,6 +279,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     const reqId = ++planReqRef.current;
     if (game === 'food') setPlannedFood(null);
     else if (game === 'golf') setPlannedGolf(null);
+    setAiHistory([]);
 
     const runFallback = () => {
       if (reqId !== planReqRef.current) return;
@@ -324,6 +328,22 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       } else {
         setPlannedGolf(aiResponseToPubGolf(res, golfArea.trim() || 'West Village to LES', players));
       }
+      const planSummary = (res.stops || [])
+        .map((s, i) => `${i + 1}. ${s.name} (${s.neighborhood}) - ${s.order}`)
+        .join('\n');
+      setAiHistory([
+        {
+          role: 'user',
+          text:
+            game === 'food'
+              ? `Plan a ${stopCount}-stop ${cuisine.trim() || 'Pizza'} crawl in ${city.trim() || 'NYC'}.`
+              : `Plan a ${holeCount}-hole Pub Golf bar crawl in ${golfArea.trim() || 'West Village to LES'}.`,
+        },
+        {
+          role: 'model',
+          text: `${res.title || 'Planned Route'}:\n${planSummary}`,
+        },
+      ]);
       setRouteBump((n) => n + 1);
     } catch (err) {
       if (reqId !== planReqRef.current) return;
@@ -399,8 +419,17 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             area: game === 'food' ? city.trim() || 'NYC' : golfArea.trim() || 'West Village to LES',
             currentStops,
             instruction: prompt,
+            history: aiHistory,
           });
           if (aiRes && aiRes.stops?.length) {
+            const nextSummary = aiRes.stops
+              .map((s, i) => `${i + 1}. ${s.name} (${s.neighborhood}) - ${s.order}`)
+              .join('\n');
+            setAiHistory((prev) => [
+              ...prev.slice(-10),
+              { role: 'user', text: prompt },
+              { role: 'model', text: `${aiRes.reply || 'Updated route.'}\n${nextSummary}` },
+            ]);
             if (game === 'food' && plannedFood) {
               const nextStops = aiRes.stops.map((s, idx) => ({
                 id: `stop_${Date.now()}_${idx}`,
@@ -462,6 +491,18 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const handleLaunch = () => {
     const cfg = buildCurrentConfig();
     saveRoom(cfg);
+    logSidequestEvent({
+      event: 'game_start',
+      game,
+      playersCount: players.length,
+      meta: {
+        roomCode,
+        ...(game === 'food' ? { cuisine, city, stopCount: plannedFood?.stops.length || stopCount } : {}),
+        ...(game === 'palshi' ? { wagerMode } : {}),
+        ...(game === 'golf' ? { golfArea, holeCount: plannedGolf?.holes.length || holeCount } : {}),
+        ...(game === 'sushi' ? { restaurant, sushiUnit } : {}),
+      },
+    });
     onStartGame(cfg);
   };
 
