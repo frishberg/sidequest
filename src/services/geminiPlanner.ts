@@ -1,4 +1,5 @@
-import type { FoodCrawl } from '../food/types';
+import type { Criterion, FoodCrawl } from '../food/types';
+import { getCriteriaForCuisine } from '../food/planner';
 import type { PubGolfCourse } from '../golf/types';
 import { AI_LIMIT_ENABLED, consumeAiQuota, getRateLimitStatus, loadUser } from './userIdentity';
 
@@ -344,11 +345,42 @@ export async function testGeminiConnection(): Promise<{ ok: boolean; model: stri
   }
 }
 
+export async function generateCriteriaWithGemini(params: {
+  cuisine: string;
+  area?: string;
+}): Promise<Criterion[] | null> {
+  const proxyUrl = getAiProxyUrl();
+  if (!proxyUrl) return null;
+  const user = loadUser();
+  const userId = user?.userId || 'guest';
+  try {
+    const res = await fetch(`${proxyUrl}/criteria`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Sidequest-User': userId,
+        ...(user?.phoneE164 ? { 'X-Sidequest-Phone': user.phoneE164 } : {}),
+      },
+      body: JSON.stringify({
+        cuisine: params.cuisine,
+        area: params.area || '',
+      }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { criteria?: Criterion[] };
+    if (!Array.isArray(data?.criteria) || data.criteria.length < 2) return null;
+    return data.criteria;
+  } catch {
+    return null;
+  }
+}
+
 export function aiResponseToFoodCrawl(
   ai: AiRouteResponse,
   cuisine: string,
   city: string,
-  players: string[]
+  players: string[],
+  customCriteria?: Criterion[]
 ): FoodCrawl {
   const colors = ['#E14C2E', '#1F8A5B', '#2563EB', '#D97706', '#9333EA', '#0D9488'];
   const crew = players.map((name, i) => ({
@@ -356,6 +388,8 @@ export function aiResponseToFoodCrawl(
     name,
     color: colors[i % colors.length],
   }));
+  const fallbackMeta = getCriteriaForCuisine(cuisine);
+  const criteria = customCriteria && customCriteria.length > 0 ? customCriteria : fallbackMeta.criteria;
 
   return {
     id: `crawl_${Date.now()}`,
@@ -363,17 +397,11 @@ export function aiResponseToFoodCrawl(
     city: ai.borough || city,
     subtitle: `Curated ${cuisine} route in ${ai.corridor || ai.borough || city}.`,
     cuisine,
-    emoji: '🍽️',
+    emoji: fallbackMeta.emoji || '🍽️',
     createdAt: new Date().toISOString(),
     isAiPlanned: true,
     crew,
-    criteria: [
-      { key: 'taste', label: 'Flavor', max: 30, step: 1, nudge: 1, hint: 'Overall taste & balance' },
-      { key: 'texture', label: 'Texture', max: 25, step: 1, nudge: 1, hint: 'Crispness, chew & craft' },
-      { key: 'vibe', label: 'Vibe', max: 20, step: 1, nudge: 1, hint: 'Energy & crew factor' },
-      { key: 'value', label: 'Value', max: 15, step: 1, nudge: 1, hint: 'Worth the price' },
-      { key: 'crave', label: 'Craveability', max: 10, step: 1, nudge: 1, hint: 'Would come back tomorrow' },
-    ],
+    criteria,
     stops: ai.stops.map((s, idx) => ({
       id: `stop_${Date.now()}_${idx}`,
       number: idx + 1,

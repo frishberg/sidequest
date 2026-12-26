@@ -3631,6 +3631,182 @@ body.theme-sushi {
   font-weight: 800 !important;
 }
 
+/* =========================================================================
+   AI CUISINE SCORING RUBRIC EDITOR (Two Bites Step 2)
+   ========================================================================= */
+.criteria-scale-note {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6c6154;
+}
+
+.criteria-editor-list,
+.criteria-loading-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.criteria-skeleton-row {
+  height: 58px;
+  border-radius: 13px;
+  background: linear-gradient(90deg, #f3ebdd 25%, #fbf5e9 50%, #f3ebdd 75%);
+  background-size: 200% 100%;
+  animation: sqShimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes sqShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.criteria-editor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1.5px solid #e4d6be;
+  background: #fbf7ef;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.criteria-editor-row.is-overall {
+  border-color: #1b1714;
+  background: #fff4d6;
+}
+
+.criteria-editor-info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.criteria-editor-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.criteria-editor-title-line strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1b1714;
+  line-height: 1.2;
+}
+
+.criteria-pct-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6c6154;
+  background: rgba(27, 23, 20, 0.06);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.criteria-lock-pill {
+  font-size: 10px;
+  font-weight: 700;
+  color: #7c4a03;
+  background: rgba(247, 194, 52, 0.35);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.criteria-editor-hint {
+  font-size: 12px;
+  color: #6c6154;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.criteria-editor-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.criteria-step-btn,
+.criteria-del-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1.5px solid #1b1714;
+  background: #fffdf8;
+  color: #1b1714;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.criteria-step-btn:active,
+.criteria-del-btn:active {
+  transform: scale(0.92);
+}
+
+.criteria-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.criteria-del-btn {
+  border-color: #d9c8ae;
+  color: #8a7b6c;
+  background: transparent;
+}
+
+.criteria-del-btn:hover {
+  border-color: #d9381e;
+  color: #d9381e;
+  background: #fdeae5;
+}
+
+.criteria-del-spacer {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.criteria-weight-val {
+  min-width: 26px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #1b1714;
+}
+
+.criteria-add-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  min-width: 0;
+}
+
+.criteria-add-input {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 9px 12px !important;
+  font-size: 14px !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

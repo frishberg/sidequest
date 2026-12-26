@@ -20,8 +20,8 @@ import {
   X,
 } from 'lucide-react';
 import { TransitLeg } from './TransitLeg';
-import type { FoodCrawl } from '../food/types';
-import { generateAiFoodCrawl, tweakFoodCrawl } from '../food/planner';
+import type { Criterion, FoodCrawl } from '../food/types';
+import { generateAiFoodCrawl, getCriteriaForCuisine, tweakFoodCrawl } from '../food/planner';
 import type { ActivityMode, PubGolfCourse } from '../golf/types';
 import { ACTIVITY_MODES } from '../golf/types';
 import { planAiPubGolf, tweakGolfCourse } from '../golf/seedData';
@@ -33,6 +33,7 @@ import { findRoom, saveRoom } from '../utils/roomStore';
 import {
   aiResponseToFoodCrawl,
   aiResponseToPubGolf,
+  generateCriteriaWithGemini,
   generateRouteWithGemini,
   hasLiveAiConfigured,
   logSidequestEvent,
@@ -139,7 +140,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
 }) => {
   const meta = GAME_META[game];
   const hasRoutePlanner = game === 'food' || game === 'golf';
-  const [step, setStep] = useState<'setup' | 'plan' | 'lobby'>('setup');
+  const [step, setStep] = useState<'setup' | 'criteria' | 'plan' | 'lobby'>('setup');
   const [entryMode, setEntryMode] = useState<'host' | 'join'>(initialMode);
   const [roomCode, setRoomCode] = useState<string>(() => generateRoomCode());
   const [joinCode, setJoinCode] = useState('');
@@ -156,6 +157,12 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [routeBump, setRouteBump] = useState(0);
   const [confirmReplan, setConfirmReplan] = useState(false);
   const planReqRef = useRef(0);
+  const [foodCriteria, setFoodCriteria] = useState<Criterion[]>(() => getCriteriaForCuisine('Pizza').criteria);
+  const [criteriaCuisineLoaded, setCriteriaCuisineLoaded] = useState<string>('');
+  const [criteriaLoading, setCriteriaLoading] = useState(false);
+  const [newCritLabel, setNewCritLabel] = useState('');
+  const [newCritHint, setNewCritHint] = useState('');
+  const criteriaReqRef = useRef(0);
 
   // Shared Lobby Roster
   const [players, setPlayers] = useState<string[]>(() => {
@@ -276,6 +283,79 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     onToast(`Joined room ${code} as ${name}!`);
   };
 
+  const loadAiCriteria = async (force = false) => {
+    const activeCuisine = cuisine.trim() || 'Pizza';
+    const key = activeCuisine.toLowerCase();
+    if (!force && criteriaCuisineLoaded === key && foodCriteria.length >= 2) {
+      return;
+    }
+    const reqId = ++criteriaReqRef.current;
+    setCriteriaLoading(true);
+    try {
+      const aiList = hasLiveAiConfigured()
+        ? await generateCriteriaWithGemini({ cuisine: activeCuisine, area: city.trim() || 'NYC' })
+        : null;
+      if (reqId !== criteriaReqRef.current) return;
+      if (aiList && aiList.length >= 2) {
+        setFoodCriteria(aiList);
+      } else {
+        setFoodCriteria(getCriteriaForCuisine(activeCuisine).criteria);
+      }
+      setCriteriaCuisineLoaded(key);
+    } catch {
+      if (reqId !== criteriaReqRef.current) return;
+      setFoodCriteria(getCriteriaForCuisine(activeCuisine).criteria);
+      setCriteriaCuisineLoaded(key);
+    } finally {
+      if (reqId === criteriaReqRef.current) setCriteriaLoading(false);
+    }
+  };
+
+  const adjustCriterionWeight = (key: string, delta: number) => {
+    setFoodCriteria((prev) =>
+      prev.map((c) => {
+        if (c.key !== key) return c;
+        const nextMax = Math.max(2, Math.min(60, c.max + delta));
+        const nextStep = nextMax >= 20 ? 0.5 : 0.1;
+        return { ...c, max: nextMax, step: nextStep, nudge: nextStep };
+      })
+    );
+  };
+
+  const removeCriterion = (key: string) => {
+    if (key === 'overall') return;
+    setFoodCriteria((prev) => prev.filter((c) => c.key !== key));
+  };
+
+  const addCustomCriterion = () => {
+    const label = newCritLabel.trim().slice(0, 28);
+    if (!label) return;
+    const key =
+      label
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '') || `custom_${Date.now()}`;
+    if (foodCriteria.some((c) => c.key === key || c.label.toLowerCase() === label.toLowerCase())) {
+      onToast(`${label} is already in the rubric.`);
+      return;
+    }
+    const added: Criterion = {
+      key,
+      label,
+      max: 8,
+      step: 0.1,
+      nudge: 0.1,
+      hint: newCritHint.trim().slice(0, 60) || 'Taste & execution',
+    };
+    setFoodCriteria((prev) => {
+      const overallIdx = prev.findIndex((c) => c.key === 'overall');
+      if (overallIdx === -1) return [...prev, added];
+      return [...prev.slice(0, overallIdx), added, ...prev.slice(overallIdx)];
+    });
+    setNewCritLabel('');
+    setNewCritHint('');
+  };
+
   const buildFreshPlan = async (bypassCache = false) => {
     const reqId = ++planReqRef.current;
     if (game === 'food') setPlannedFood(null);
@@ -292,7 +372,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
           stopCount,
           crewNames: players,
         });
-        setPlannedFood(draft);
+        setPlannedFood({ ...draft, criteria: foodCriteria.length ? foodCriteria : draft.criteria });
         setRouteBump((n) => n + 1);
       } else if (game === 'golf') {
         const draft = planAiPubGolf({
@@ -329,7 +409,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       if (!res.stops?.length) {
         if (res.warning?.trim()) {
           if (game === 'food') {
-            setPlannedFood(aiResponseToFoodCrawl(res, cuisine.trim() || 'Pizza', city.trim() || 'NYC', players));
+            setPlannedFood(aiResponseToFoodCrawl(res, cuisine.trim() || 'Pizza', city.trim() || 'NYC', players, foodCriteria));
           } else {
             setPlannedGolf(aiResponseToPubGolf(res, golfArea.trim() || 'West Village to LES', players));
           }
@@ -340,7 +420,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         return;
       }
       if (game === 'food') {
-        setPlannedFood(aiResponseToFoodCrawl(res, cuisine.trim() || 'Pizza', city.trim() || 'NYC', players));
+        setPlannedFood(aiResponseToFoodCrawl(res, cuisine.trim() || 'Pizza', city.trim() || 'NYC', players, foodCriteria));
       } else {
         setPlannedGolf(aiResponseToPubGolf(res, golfArea.trim() || 'West Village to LES', players));
       }
@@ -399,7 +479,10 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       onToast('Enter the AYCE price per person.');
       return;
     }
-    if (hasRoutePlanner) {
+    if (game === 'food') {
+      setStep('criteria');
+      void loadAiCriteria(false);
+    } else if (hasRoutePlanner) {
       setStep('plan');
       void buildFreshPlan(false);
     } else {
@@ -551,6 +634,10 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                   ? 'Back to Edit Route'
                   : 'Back to Settings'
                 : step === 'plan'
+                ? game === 'food'
+                  ? 'Back to Scoring Rubric'
+                  : 'Back to Settings'
+                : step === 'criteria'
                 ? 'Back to Settings'
                 : 'Back to Sidequest Home'
             }
@@ -558,6 +645,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               if (step === 'lobby') {
                 setStep(hasRoutePlanner && entryMode === 'host' ? 'plan' : 'setup');
               } else if (step === 'plan') {
+                setStep(game === 'food' ? 'criteria' : 'setup');
+              } else if (step === 'criteria') {
                 setStep('setup');
               } else {
                 onBackHome();
@@ -903,13 +992,154 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               onClick={handleSetupContinue}
             >
               <Sparkles size={18} />
-              <span>{hasRoutePlanner ? 'Plan Route with AI' : 'Create Room Lobby'}</span>
+              <span>
+                {game === 'food'
+                  ? 'Customize Scoring Rubric'
+                  : hasRoutePlanner
+                  ? 'Plan Route with AI'
+                  : 'Create Room Lobby'}
+              </span>
               <ArrowRight size={18} />
             </button>
             </>
             )}
           </section>
-        ) : step === 'plan' ? (() => {
+        ) : step === 'criteria' ? (() => {
+          const totalPts = foodCriteria.reduce((sum, c) => sum + c.max, 0) || 1;
+          return (
+            <section key="step-criteria" className="lobby-stage tab-panel-enter">
+              <div className="lobby-stage-head">
+                <span className="lobby-eyebrow mono">
+                  SCORING RUBRIC · {(cuisine.trim() || 'Pizza').toUpperCase()}
+                </span>
+                <h1>How are we judging?</h1>
+              </div>
+
+              <div className="lobby-card">
+                <div className="lobby-roster-head">
+                  <div className="lobby-roster-title">
+                    <Sparkles size={16} />
+                    <strong>{totalPts} pts</strong>
+                    <span className="criteria-scale-note mono">→ 10.0 scale</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn small ghost"
+                    onClick={() => void loadAiCriteria(true)}
+                    disabled={criteriaLoading}
+                  >
+                    <RefreshCw size={13} className={criteriaLoading ? 'spin' : ''} />
+                    <span>{criteriaLoading ? 'Generating...' : 'Regenerate'}</span>
+                  </button>
+                </div>
+
+                {criteriaLoading ? (
+                  <div className="criteria-loading-list">
+                    {[1, 2, 3, 4, 5, 6].map((n) => (
+                      <div key={n} className="criteria-skeleton-row" />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="criteria-editor-list">
+                    {foodCriteria.map((c) => {
+                      const isOverall = c.key === 'overall';
+                      const pct = Math.round((c.max / totalPts) * 100);
+                      return (
+                        <div
+                          key={c.key}
+                          className={`criteria-editor-row ${isOverall ? 'is-overall' : ''}`}
+                        >
+                          <div className="criteria-editor-info">
+                            <div className="criteria-editor-title-line">
+                              <strong>{c.label}</strong>
+                              <span className="criteria-pct-pill mono">{pct}%</span>
+                              {isOverall && <span className="criteria-lock-pill mono">Always on</span>}
+                            </div>
+                            <span className="criteria-editor-hint">{c.hint}</span>
+                          </div>
+
+                          <div className="criteria-editor-controls">
+                            <button
+                              type="button"
+                              className="criteria-step-btn"
+                              aria-label={`Decrease ${c.label} weight`}
+                              onClick={() => adjustCriterionWeight(c.key, -2)}
+                              disabled={c.max <= 2}
+                            >
+                              <Minus size={13} />
+                            </button>
+                            <span className="criteria-weight-val mono">{c.max}</span>
+                            <button
+                              type="button"
+                              className="criteria-step-btn"
+                              aria-label={`Increase ${c.label} weight`}
+                              onClick={() => adjustCriterionWeight(c.key, 2)}
+                              disabled={c.max >= 60}
+                            >
+                              <Plus size={13} />
+                            </button>
+                            {!isOverall ? (
+                              <button
+                                type="button"
+                                className="criteria-del-btn"
+                                aria-label={`Remove ${c.label}`}
+                                onClick={() => removeCriterion(c.key)}
+                              >
+                                <X size={13} />
+                              </button>
+                            ) : (
+                              <span className="criteria-del-spacer" aria-hidden="true" />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="criteria-add-form">
+                  <input
+                    type="text"
+                    className="text-input criteria-add-input"
+                    value={newCritLabel}
+                    onChange={(e) => setNewCritLabel(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addCustomCriterion();
+                      }
+                    }}
+                    placeholder="Add category (e.g. Char, Heat, Portion)..."
+                    maxLength={28}
+                  />
+                  <button
+                    type="button"
+                    className="btn small"
+                    onClick={addCustomCriterion}
+                    disabled={!newCritLabel.trim()}
+                  >
+                    <Plus size={14} />
+                    <span>Add</span>
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="btn big full-width lobby-primary-cta"
+                disabled={criteriaLoading}
+                onClick={() => {
+                  setStep('plan');
+                  void buildFreshPlan(false);
+                }}
+              >
+                <Sparkles size={18} />
+                <span>Plan Route with AI</span>
+                <ArrowRight size={18} />
+              </button>
+            </section>
+          );
+        })() : step === 'plan' ? (() => {
           const resolveBorough = (neighborhoods: string[], fallbackCity: string) => {
             const joined = neighborhoods.join(' ').toLowerCase();
             if (/williamsburg|bushwick|greenpoint|brooklyn|park slope|dumbo|cobble|carroll|bed-stuy|fort greene|red hook|crown heights|boerum/.test(joined)) return 'Brooklyn';
