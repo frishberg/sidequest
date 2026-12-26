@@ -1319,6 +1319,48 @@
   flex-shrink: 0;
 }
 
+.rating-details-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.rating-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 40px;
+  font-size: 12px;
+}
+
+.rating-detail-row > .swatch {
+  flex: 0 0 10px;
+}
+
+.rating-detail-name {
+  flex: 0 0 auto;
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rating-detail-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.rating-detail-photo {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
 .rev-card {
   padding: 12px 14px;
   border-radius: 13px;
@@ -2302,7 +2344,10 @@
   margin: 0 0 5px;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
   font-size: 19px;
   line-height: 1.15;
 }
@@ -2315,7 +2360,13 @@
   font-weight: 700;
   line-height: 1.2;
   color: var(--muted);
-  white-space: nowrap;
+  white-space: normal;
+}
+
+.rate-pickers {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .rate-sheet .rate-form {
@@ -3003,10 +3054,6 @@
   display: flex;
   flex-direction: column;
   padding-top: 28px;
-}
-
-.golf-your-hole-section {
-  order: -1;
 }
 
 .golf-section {

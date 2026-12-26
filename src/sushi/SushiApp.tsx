@@ -244,10 +244,8 @@ export const SushiApp: React.FC<SushiAppProps> = ({
       <section className="sushi-hero">
         <div className="wrap sushi-hero-inner">
           <div>
-            <span className="sushi-kicker mono">
-              AYCE SUSHI · {session.neighborhood.toUpperCase()} · ${session.pricePerPerson}/PP · {session.unit.toUpperCase()}
-            </span>
             <h1>{session.restaurant}</h1>
+            <p className="sushi-subline">${session.pricePerPerson} · {session.neighborhood}</p>
           </div>
         </div>
       </section>

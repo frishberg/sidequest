@@ -292,11 +292,10 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
       {/* Hero Band */}
       <section className="golf-hero">
         <div className="wrap">
-          <div className="golf-kicker mono">
-            {course.holes.length} HOLES · PAR {totalCoursePar} · {course.city.toUpperCase()}
-          </div>
-
           <h1>{course.title}</h1>
+          <p className="golf-sub">
+            {course.holes.length} holes · par {totalCoursePar}
+          </p>
 
           {course.activityMode === 'constant_random' && (
             <div className="golf-rule-card">
@@ -337,77 +336,6 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
       </section>
 
       <main className="wrap golf-main">
-        {/* Masters-Style Live Leaderboard */}
-        <section className="golf-section">
-          <div className="sec-head">
-            <div>
-              <span className="eyebrow">CLUBHOUSE STANDINGS</span>
-              <h2>Live Leaderboard</h2>
-            </div>
-          </div>
-
-          <div className="box golf-lb-card">
-            <div className="golf-lb-header mono">
-              <span>#</span>
-              <span>Player</span>
-              <span>Thru</span>
-              <span>Stk</span>
-              <span>+/−</span>
-            </div>
-            {leaderboard.map((row, idx) => {
-              const canSelect = !readOnly && (
-                !liveMode || (liveIsHost && liveGuestIds.includes(row.player.id))
-              );
-              const selected = row.player.id === activePlayerId;
-              const rowClass = `golf-lb-row ${idx === 0 && row.holesPlayed > 0 ? 'leader' : ''} ${selected ? 'is-active' : ''} ${canSelect ? 'is-selectable' : ''}`;
-              const contents = (
-                <>
-                <span className="mono golf-pos">
-                  {idx === 0 && row.holesPlayed > 0 ? <Trophy size={15} /> : idx + 1}
-                </span>
-                <span className="golf-player-cell">
-                  <span className="avatar-dot" style={{ background: row.player.color }}>
-                    {row.player.initials}
-                  </span>
-                  <strong>{row.player.name}</strong>
-                </span>
-                <span className="mono">{row.holesPlayed}/{course.holes.length}</span>
-                <span className="mono">{row.holesPlayed > 0 ? row.totalStrokes : '—'}</span>
-                <span
-                  className={`mono to-par-pill ${
-                    row.holesPlayed === 0
-                      ? 'even'
-                      : row.toPar < 0
-                        ? 'under'
-                        : row.toPar > 0
-                          ? 'over'
-                          : 'even'
-                  }`}
-                >
-                  {row.holesPlayed > 0 ? formatToPar(row.toPar) : 'E'}
-                </span>
-                </>
-              );
-              return canSelect ? (
-                <button
-                  key={row.player.id}
-                  type="button"
-                  className={rowClass}
-                  aria-pressed={selected}
-                  onClick={() => {
-                    setSelectedPlayerId(row.player.id);
-                    setSelectedHoleId(null);
-                  }}
-                >
-                  {contents}
-                </button>
-              ) : (
-                <div key={row.player.id} className={rowClass}>{contents}</div>
-              );
-            })}
-          </div>
-        </section>
-
         {!readOnly && (
           <section className="golf-section golf-your-hole-section">
             <div className="sec-head">
@@ -542,6 +470,77 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
             )}
           </section>
         )}
+
+        {/* Masters-Style Live Leaderboard */}
+        <section className="golf-section">
+          <div className="sec-head">
+            <div>
+              <span className="eyebrow">CLUBHOUSE STANDINGS</span>
+              <h2>Live Leaderboard</h2>
+            </div>
+          </div>
+
+          <div className="box golf-lb-card">
+            <div className="golf-lb-header mono">
+              <span>#</span>
+              <span>Player</span>
+              <span>Thru</span>
+              <span>Stk</span>
+              <span>+/−</span>
+            </div>
+            {leaderboard.map((row, idx) => {
+              const canSelect = !readOnly && (
+                !liveMode || (liveIsHost && liveGuestIds.includes(row.player.id))
+              );
+              const selected = row.player.id === activePlayerId;
+              const rowClass = `golf-lb-row ${idx === 0 && row.holesPlayed > 0 ? 'leader' : ''} ${selected ? 'is-active' : ''} ${canSelect ? 'is-selectable' : ''}`;
+              const contents = (
+                <>
+                <span className="mono golf-pos">
+                  {idx === 0 && row.holesPlayed > 0 ? <Trophy size={15} /> : idx + 1}
+                </span>
+                <span className="golf-player-cell">
+                  <span className="avatar-dot" style={{ background: row.player.color }}>
+                    {row.player.initials}
+                  </span>
+                  <strong>{row.player.name}</strong>
+                </span>
+                <span className="mono">{row.holesPlayed}/{course.holes.length}</span>
+                <span className="mono">{row.holesPlayed > 0 ? row.totalStrokes : '—'}</span>
+                <span
+                  className={`mono to-par-pill ${
+                    row.holesPlayed === 0
+                      ? 'even'
+                      : row.toPar < 0
+                        ? 'under'
+                        : row.toPar > 0
+                          ? 'over'
+                          : 'even'
+                  }`}
+                >
+                  {row.holesPlayed > 0 ? formatToPar(row.toPar) : 'E'}
+                </span>
+                </>
+              );
+              return canSelect ? (
+                <button
+                  key={row.player.id}
+                  type="button"
+                  className={rowClass}
+                  aria-pressed={selected}
+                  onClick={() => {
+                    setSelectedPlayerId(row.player.id);
+                    setSelectedHoleId(null);
+                  }}
+                >
+                  {contents}
+                </button>
+              ) : (
+                <div key={row.player.id} className={rowClass}>{contents}</div>
+              );
+            })}
+          </div>
+        </section>
 
         {/* Hole-by-Hole Scorecard */}
         <section className="golf-section">

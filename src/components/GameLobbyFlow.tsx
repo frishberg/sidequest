@@ -1560,9 +1560,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
           /* STEP 2: JACKBOX-STYLE ROOM CODE LOBBY */
           <section key="step-lobby" className="lobby-stage tab-panel-enter">
             <div className="room-code-hero">
-              {singlePhoneMode ? (
-                <span className="lobby-eyebrow mono">ONE PHONE · LOCAL GAME</span>
-              ) : (
+              {!singlePhoneMode && (
                 <>
                   <span className="lobby-eyebrow mono">Room code</span>
                   <button
@@ -1589,6 +1587,9 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               )}
 
               <div className="lobby-summary-pills">
+                {singlePhoneMode && (
+                  <span className="lobby-summary-pill mono">One phone</span>
+                )}
                 {summaryPills.map((pill) => (
                   <span key={pill} className="lobby-summary-pill mono">
                     {pill}

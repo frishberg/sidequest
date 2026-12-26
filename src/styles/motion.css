@@ -992,7 +992,7 @@
 }
 
 .lobby-add-form .text-input {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 0;
   height: 44px !important;
   font-size: 14.5px !important;
@@ -1003,7 +1003,7 @@
   height: 44px;
   padding: 0 14px !important;
   border-radius: 12px !important;
-  flex-shrink: 0;
+  flex: 0 0 auto;
 }
 
 .lobby-topbar-spacer {
@@ -1102,14 +1102,6 @@
   background-image: none !important;
   background-color: #f8f5ec !important;
   padding: 18px 0 16px !important;
-}
-
-.golf-kicker {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #5b677d;
-  margin-bottom: 6px;
 }
 
 .golf-hero h1 {

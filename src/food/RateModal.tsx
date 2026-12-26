@@ -131,9 +131,6 @@ export const RateModal: React.FC<RateModalProps> = ({
               Stop {activeStop?.number ?? 1} · {activeStop?.neighborhood}
             </span>
           </div>
-          <div className="sheet-score-badge">
-            <span className="mono sheet-score-big">{score10.toFixed(1)}</span>
-          </div>
           <button type="button" className="icon-close-btn" onClick={requestClose} aria-label="Close">
             <X size={18} />
           </button>

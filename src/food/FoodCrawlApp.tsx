@@ -199,12 +199,6 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
               </strong>
             </div>
             <div className="box stat-card">
-              <span className="stat-label">Crawl Avg</span>
-              <strong className="stat-val mono">
-                {stats.avgScore !== null ? `${stats.avgScore.toFixed(1)} / 10` : '—'}
-              </strong>
-            </div>
-            <div className="box stat-card">
               <span className="stat-label">Next Up</span>
               <strong className="stat-val">
                 {stats.nextStop
@@ -464,6 +458,32 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                             <span className="swatch" style={{ background: member.color }} />
                             {member.name} {r ? r.score10.toFixed(1) : '…'}
                           </span>
+                        );
+                      })}
+                    </div>
+                    <div className="rating-details-list">
+                      {crawl.crew.map((member) => {
+                        const rating = stop.ratings[member.id];
+                        const actualDish = rating?.actualDish?.trim();
+                        const note = rating?.notes?.trim();
+                        if (!rating || (!actualDish && !note && !rating.photoDataUrl)) return null;
+                        const detailText = [
+                          actualDish ? `Got: ${actualDish}` : '',
+                          note ? `“${note}”` : '',
+                        ].filter(Boolean).join(' · ');
+                        return (
+                          <div key={member.id} className="rating-detail-row">
+                            <span className="swatch" style={{ background: member.color }} />
+                            <strong className="rating-detail-name">{member.name}</strong>
+                            {detailText && <span className="rating-detail-text">{detailText}</span>}
+                            {rating.photoDataUrl && (
+                              <img
+                                className="rating-detail-photo"
+                                src={rating.photoDataUrl}
+                                alt={`${member.name}'s dish`}
+                              />
+                            )}
+                          </div>
                         );
                       })}
                     </div>
