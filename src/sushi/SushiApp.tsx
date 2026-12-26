@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Fish,
@@ -20,6 +20,9 @@ interface SushiAppProps {
   onToast: (msg: string) => void;
   liveMode?: boolean;
   livePlayerCount?: number;
+  livePlayerId?: string;
+  liveIsHost?: boolean;
+  liveGuestIds?: string[];
   readOnly?: boolean;
   onAdjustCount?: (playerId: string, delta: number) => void;
   onResetCounts?: () => void;
@@ -32,11 +35,16 @@ export const SushiApp: React.FC<SushiAppProps> = ({
   onToast,
   liveMode = false,
   livePlayerCount = 0,
+  livePlayerId,
+  liveIsHost = false,
+  liveGuestIds = [],
   readOnly = false,
   onAdjustCount,
   onResetCounts,
 }) => {
-  const [activePlayerId, setActivePlayerId] = useState<string>(session.players[0]?.id || '');
+  const [activePlayerId, setActivePlayerId] = useState<string>(
+    livePlayerId || session.players[0]?.id || ''
+  );
   const [fullscreen, setFullscreen] = useState(false);
   const [bumpKey, setBumpKey] = useState(0);
   const [setupOpen, setSetupOpen] = useState(false);
@@ -50,6 +58,21 @@ export const SushiApp: React.FC<SushiAppProps> = ({
 
   const activePlayer =
     session.players.find((p) => p.id === activePlayerId) || session.players[0];
+
+  useEffect(() => {
+    if (liveMode && livePlayerId) setActivePlayerId(livePlayerId);
+  }, [liveMode, livePlayerId]);
+
+  useEffect(() => {
+    if (!session.players.some((player) => player.id === activePlayerId)) {
+      setActivePlayerId(liveMode && livePlayerId
+        ? livePlayerId
+        : session.players[0]?.id || '');
+    }
+  }, [activePlayerId, liveMode, livePlayerId, session.players]);
+
+  const canSelectPlayer = (playerId: string) =>
+    !readOnly && (!liveMode || (liveIsHost && liveGuestIds.includes(playerId)));
 
   const sorted = useMemo(
     () => [...session.players].sort((a, b) => b.count - a.count),
@@ -76,6 +99,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
   };
 
   const handleResetCounts = () => {
+    if (readOnly || (liveMode && !liveIsHost)) return;
     if (!confirmReset) {
       setConfirmReset(true);
       onToast('Tap Reset again to zero all counts');
@@ -132,13 +156,16 @@ export const SushiApp: React.FC<SushiAppProps> = ({
     return (
       <div className="sushi-fullscreen fade-in" role="region" aria-label="Fullscreen sushi counter">
         <div className="sushi-fs-top">
-          <div className="sushi-fs-players">
-            {session.players.map((p) => (
+        <div className="sushi-fs-players">
+            {session.players
+              .filter((p) => p.id === activePlayer.id || canSelectPlayer(p.id))
+              .map((p) => (
               <button
                 key={p.id}
                 type="button"
                 className={`sushi-fs-pill ${p.id === activePlayer.id ? 'active' : ''}`}
-                onClick={() => setActivePlayerId(p.id)}
+                onClick={() => canSelectPlayer(p.id) && setActivePlayerId(p.id)}
+                disabled={p.id === activePlayer.id || !canSelectPlayer(p.id)}
               >
                 <span>{p.name}</span>
                 <strong className="mono">{p.count}</strong>
@@ -295,15 +322,17 @@ export const SushiApp: React.FC<SushiAppProps> = ({
               <span className="mono">
                 {totalTable} total {session.unit}
               </span>
-              <button
-                type="button"
-                className="sushi-reset-btn"
-                onClick={handleResetCounts}
-                disabled={readOnly}
-                title="Reset all counts to 0"
-              >
-                <RotateCcw size={12} /> Reset
-              </button>
+              {(!liveMode || liveIsHost) && (
+                <button
+                  type="button"
+                  className="sushi-reset-btn"
+                  onClick={handleResetCounts}
+                  disabled={readOnly}
+                  title="Reset all counts to 0"
+                >
+                  <RotateCcw size={12} /> Reset
+                </button>
+              )}
             </div>
           </div>
 
@@ -316,11 +345,22 @@ export const SushiApp: React.FC<SushiAppProps> = ({
                       session.unit === 'pieces' ? 'pc' : 'pl'
                     }`
                   : '—';
+              const canSelect = canSelectPlayer(pl.id);
               return (
                 <div
                   key={pl.id}
-                  className={`sushi-player-row ${isSelected ? 'selected' : ''}`}
-                  onClick={() => setActivePlayerId(pl.id)}
+                  className={`sushi-player-row ${isSelected ? 'selected' : ''} ${
+                    canSelect ? 'is-selectable' : ''
+                  }`}
+                  onClick={canSelect ? () => setActivePlayerId(pl.id) : undefined}
+                  role={canSelect ? 'button' : undefined}
+                  tabIndex={canSelect ? 0 : undefined}
+                  onKeyDown={canSelect ? (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      setActivePlayerId(pl.id);
+                    }
+                  } : undefined}
                 >
                   <div className="sushi-player-left">
                     <span className="sushi-rank mono">#{idx + 1}</span>
@@ -333,41 +373,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
                     </div>
                   </div>
 
-                  <div
-                    className="sushi-row-controls"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      className="sushi-mini-btn"
-                      onClick={() => adjustCount(pl.id, -1)}
-                      disabled={readOnly || pl.count <= 0}
-                      aria-label={`Minus 1 for ${pl.name}`}
-                    >
-                      <Minus size={14} />
-                    </button>
-                    <strong className="sushi-row-count mono">{pl.count}</strong>
-                    <button
-                      type="button"
-                      className="sushi-mini-btn plus"
-                      onClick={() => adjustCount(pl.id, 1)}
-                      disabled={readOnly}
-                      aria-label={`Plus 1 for ${pl.name}`}
-                    >
-                      <Plus size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      className="sushi-mini-btn fs"
-                      title={`Fullscreen counter for ${pl.name}`}
-                      onClick={() => {
-                        setActivePlayerId(pl.id);
-                        setFullscreen(true);
-                      }}
-                    >
-                      <Maximize2 size={13} />
-                    </button>
-                  </div>
+                  <strong className="sushi-row-count mono">{pl.count}</strong>
                 </div>
               );
             })}

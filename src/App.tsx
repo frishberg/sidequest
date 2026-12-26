@@ -1305,6 +1305,9 @@ export function App() {
           onToast={showToast}
           liveMode={liveRoom?.game === 'sushi'}
           livePlayerCount={liveRoom?.players.length}
+          livePlayerId={firebaseUid || undefined}
+          liveIsHost={liveRoom?.hostId === firebaseUid}
+          liveGuestIds={liveRoom?.players.filter((player) => player.isGuest).map((player) => player.id)}
           readOnly={liveRoom?.status === 'ended' && liveRoom.game === 'sushi'}
           onAdjustCount={handleAdjustSushiCount}
           onResetCounts={handleResetSushiCounts}

@@ -165,6 +165,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <p className="launcher-desc">Plan a neighborhood food route and rate every stop together.</p>
           </button>
 
+          {/* App 4: Roll Call (AYCE Sushi) — Hidden Gems archived in code for now */}
+          <button
+            type="button"
+            className="box launcher-card launcher-sushi"
+            onClick={onOpenSushi}
+            data-testid="launch-sushi"
+          >
+            <div className="launcher-inline-head">
+              <h2>Roll Call</h2>
+              <div className="launcher-icon-tile sushi-tile" aria-hidden="true">
+                <Fish size={19} strokeWidth={2.3} />
+              </div>
+            </div>
+            <p className="launcher-desc">All-you-can-eat sushi tally with a fullscreen table counter.</p>
+          </button>
           {/* App 3: Pub Golf */}
           <button
             type="button"
@@ -181,21 +196,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <p className="launcher-desc">Bar crawl scorecard with pars, penalties, and house rules.</p>
           </button>
 
-          {/* App 4: Roll Call (AYCE Sushi) — Hidden Gems archived in code for now */}
-          <button
-            type="button"
-            className="box launcher-card launcher-sushi"
-            onClick={onOpenSushi}
-            data-testid="launch-sushi"
-          >
-            <div className="launcher-inline-head">
-              <h2>Roll Call</h2>
-              <div className="launcher-icon-tile sushi-tile" aria-hidden="true">
-                <Fish size={19} strokeWidth={2.3} />
-              </div>
-            </div>
-            <p className="launcher-desc">All-you-can-eat sushi tally with a fullscreen table counter.</p>
-          </button>
             </section>
           </>
         ) : (

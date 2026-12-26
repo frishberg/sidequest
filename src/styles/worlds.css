@@ -1432,7 +1432,7 @@ body.theme-sushi {
   border: 2px solid #161917;
   border-radius: 20px;
   box-shadow: 0 5px 0 #161917;
-  padding: 18px;
+  padding: 14px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
@@ -1581,7 +1581,7 @@ body.theme-sushi {
   background: #fffcf7;
   border: 2px solid #161917;
   border-radius: 20px;
-  padding: 12px;
+  padding: 10px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
@@ -1631,7 +1631,7 @@ body.theme-sushi {
 .sushi-player-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -1639,17 +1639,17 @@ body.theme-sushi {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   width: 100%;
   box-sizing: border-box;
-  padding: 10px;
+  padding: 7px 9px;
   border-radius: 14px;
   border: 1.5px solid #e5d8c5;
   background: #faf7f0;
-  cursor: pointer;
+  cursor: default;
   overflow: hidden;
-  transition: border-color 0.16s ease, background 0.16s ease;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
 }
 
 .sushi-player-row.selected {
@@ -1657,11 +1657,28 @@ body.theme-sushi {
   background: #ffe6df;
 }
 
+.sushi-player-row.is-selectable {
+  cursor: pointer;
+}
+
+.sushi-player-row.is-selectable:hover:not(.selected) {
+  border-color: #bba98e;
+}
+
+.sushi-player-row.is-selectable:active {
+  transform: scale(0.995);
+}
+
+.sushi-player-row.is-selectable:focus-visible {
+  outline: 2px solid #d94a2b;
+  outline-offset: 2px;
+}
+
 .sushi-player-left {
   display: flex;
   align-items: center;
   gap: 7px;
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
 }
@@ -1704,49 +1721,14 @@ body.theme-sushi {
   flex-shrink: 0;
 }
 
-.sushi-row-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
 .sushi-row-count {
-  min-width: 24px;
-  text-align: center;
-  font-size: 16px;
+  min-width: 2.5ch;
+  text-align: right;
+  font-size: 25px;
   font-weight: 800;
   flex-shrink: 0;
-}
-
-.sushi-mini-btn {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  box-sizing: border-box;
-  flex-shrink: 0;
-  border-radius: 8px;
-  border: 1.5px solid #161917;
-  background: #fffcf7;
-  color: #161917;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.sushi-mini-btn.plus {
-  background: #f26a4b;
-}
-
-.sushi-mini-btn.fs {
-  background: #161917;
-  color: #faf7f0;
-}
-
-.sushi-mini-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 /* --- FULLSCREEN ULTRA-SIMPLE +/- TABLE COUNTER --- */
@@ -1796,6 +1778,10 @@ body.theme-sushi {
   background: #161917;
   color: #faf7f0;
   border-color: #161917;
+}
+
+.sushi-fs-pill:disabled {
+  cursor: default;
 }
 
 .sushi-fs-exit {
