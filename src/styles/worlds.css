@@ -1449,7 +1449,7 @@ body.theme-sushi {
   background: #fffcf7;
   border: 2px solid #161917;
   border-radius: 20px;
-  padding: 16px;
+  padding: 12px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
@@ -1498,7 +1498,9 @@ body.theme-sushi {
 
 .sushi-player-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
+  min-width: 0;
 }
 
 .sushi-player-row {
@@ -1514,6 +1516,7 @@ body.theme-sushi {
   border: 1.5px solid #e5d8c5;
   background: #faf7f0;
   cursor: pointer;
+  overflow: hidden;
   transition: border-color 0.16s ease, background 0.16s ease;
 }
 
@@ -1525,50 +1528,78 @@ body.theme-sushi {
 .sushi-player-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
+  flex: 1 1 0;
   min-width: 0;
+  overflow: hidden;
+}
+
+.sushi-player-left > div {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.sushi-player-left .avatar-dot {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+  flex-shrink: 0;
 }
 
 .sushi-player-left strong {
   display: block;
-  font-size: 15px;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sushi-player-left small {
   display: block;
   font-size: 11px;
   color: #6b5f53;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sushi-rank {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   color: #6b5f53;
-  min-width: 22px;
+  min-width: 18px;
+  flex-shrink: 0;
 }
 
 .sushi-row-controls {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .sushi-row-count {
-  min-width: 30px;
+  min-width: 24px;
   text-align: center;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
+  flex-shrink: 0;
 }
 
 .sushi-mini-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border-radius: 8px;
   border: 1.5px solid #161917;
   background: #fffcf7;
   color: #161917;
-  display: inline-grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
