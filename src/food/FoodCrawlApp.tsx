@@ -518,7 +518,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
         onClose={() => setRateTarget(null)}
         onSaveRating={(stopId, rating) => {
           onSaveRating(crawl.id, stopId, rating);
-          if (!liveMode) onToast(`Saved ${rating.score10.toFixed(1)} / 10!`);
+          if (!liveMode) onToast(`Saved ${rating.score10.toFixed(1)}`);
         }}
       />
     </div>
