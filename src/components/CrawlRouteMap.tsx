@@ -75,6 +75,25 @@ async function geocodeStop(stop: RouteMapStop, city: string): Promise<LatLng | n
   }
 
   for (const q of queries) {
+    // Fast OSM-based Photon geocoder first (no strict 1 req/s throttle)
+    try {
+      const pUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`;
+      const pRes = await fetch(pUrl, { headers: { Accept: 'application/json' } });
+      if (pRes.ok) {
+        const pData = (await pRes.json()) as {
+          features?: Array<{ geometry?: { coordinates?: [number, number] } }>;
+        };
+        const coords = pData?.features?.[0]?.geometry?.coordinates;
+        if (coords && Number.isFinite(coords[1]) && Number.isFinite(coords[0])) {
+          const pt = { lat: coords[1], lng: coords[0] };
+          writeGeoCache(q.toLowerCase().trim(), pt);
+          return pt;
+        }
+      }
+    } catch {
+      // fall through to Nominatim
+    }
+
     try {
       const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
       const res = await fetch(url, {
@@ -182,16 +201,16 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
 
     setResolving(true);
     (async () => {
+      const results = await Promise.all(
+        missing.map(async (s) => ({ id: s.id, pt: await geocodeStop(s, city) }))
+      );
+      if (cancelled) return;
       const next = { ...initial };
-      for (const s of missing) {
-        if (cancelled) return;
-        const pt = await geocodeStop(s, city);
-        if (pt && !cancelled) {
-          next[s.id] = pt;
-          setCoordsById({ ...next });
-        }
+      for (const r of results) {
+        if (r.pt) next[r.id] = r.pt;
       }
-      if (!cancelled) setResolving(false);
+      setCoordsById(next);
+      setResolving(false);
     })();
 
     return () => {
@@ -209,8 +228,7 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
       attributionControl: false,
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
     }).addTo(map);
 
@@ -334,7 +352,8 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
         }).addTo(map);
         routeLayerRef.current = streetLine;
         const miles = Math.round((Number(route.distance || 0) / 1609.34) * 10) / 10;
-        const mins = Math.max(1, Math.round(Number(route.duration || 0) / 60));
+        // Real human walking pace (~3.0 mph = 20 min/mi), since public OSRM demo uses driving speeds
+        const mins = Math.max(1, Math.round((Number(route.distance || 0) / 1609.34) * 20));
         setRouteMeta({ miles, mins });
       })
       .catch(() => {

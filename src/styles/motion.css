@@ -4140,11 +4140,11 @@ body.theme-sushi {
 }
 
 .sq-route-map-food .leaflet-tile-pane {
-  filter: sepia(0.18) saturate(0.92) contrast(1.03) brightness(1.01);
+  filter: sepia(0.28) saturate(0.72) contrast(1.04) brightness(1.03);
 }
 
 .sq-route-map-golf .leaflet-tile-pane {
-  filter: saturate(0.9) contrast(1.03);
+  filter: sepia(0.08) hue-rotate(8deg) saturate(0.85) contrast(1.04);
 }
 
 .sq-map-pin-wrap {
