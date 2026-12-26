@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,7 +14,6 @@ import {
   Plus,
   RefreshCw,
   Sparkles,
-  TrendingUp,
   Users,
   Utensils,
   X,
@@ -31,6 +30,7 @@ import type { SushiUnit } from '../sushi/types';
 import { RouteTweakerBar } from './RouteTweakerBar';
 import { CrawlRouteMap } from './RouteMap';
 import { findRoom, saveRoom } from '../utils/roomStore';
+import { PALSHI_ENABLED } from '../services/featureFlags';
 import {
   aiResponseToFoodCrawl,
   aiResponseToPubGolf,
@@ -91,7 +91,7 @@ function generateRoomCode(): string {
 const AVATAR_COLORS = ['#f26a4b', '#00c874', '#3a7ca5', '#e09f3e', '#d94f4f', '#74a846'];
 
 const GAME_META: Record<
-  LobbyGameId,
+  Exclude<LobbyGameId, 'palshi'>,
   {
     name: string;
     eyebrow: string;
@@ -106,13 +106,6 @@ const GAME_META: Record<
     accentClass: 'lobby-theme-food',
     icon: <Utensils size={22} strokeWidth={2.4} />,
     ctaLabel: 'Start Two Bites',
-  },
-  palshi: {
-    name: 'Palshi',
-    eyebrow: 'SETUP · PREDICTION NIGHT',
-    accentClass: 'lobby-theme-palshi',
-    icon: <TrendingUp size={22} strokeWidth={2.5} />,
-    ctaLabel: 'Open Trading Floor',
   },
   golf: {
     name: 'Pub Golf',
@@ -139,7 +132,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   onStartGame,
   onToast,
 }) => {
-  const meta = GAME_META[game];
+  const meta = game === 'palshi' ? undefined : GAME_META[game];
   const hasRoutePlanner = game === 'food' || game === 'golf';
   const [step, setStep] = useState<'setup' | 'criteria' | 'plan' | 'lobby'>('setup');
   const [entryMode, setEntryMode] = useState<'host' | 'join'>(initialMode);
@@ -193,6 +186,10 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [sushiPriceInput, setSushiPriceInput] = useState('38');
   const [sushiUnit, setSushiUnit] = useState<SushiUnit>('pieces');
   const sushiPrice = Math.max(1, Number(sushiPriceInput) || 0);
+
+  useEffect(() => {
+    if (!meta) onBackHome();
+  }, [meta, onBackHome]);
 
   const summaryPills = useMemo(() => {
     if (game === 'food') {
@@ -249,6 +246,15 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     const existing = findRoom(code);
     if (existing) {
       const cfg = existing.config;
+      if (!PALSHI_ENABLED && cfg.game === 'palshi') {
+        onBackHome();
+        return;
+      }
+      const gameMeta = GAME_META[cfg.game as Exclude<LobbyGameId, 'palshi'>];
+      if (!gameMeta) {
+        onBackHome();
+        return;
+      }
       if (cfg.game !== game && onSwitchGame) {
         onSwitchGame(cfg.game);
       }
@@ -272,7 +278,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       setRoomCode(code);
       setJoinedAs(name);
       setStep('lobby');
-      onToast(`Joined ${GAME_META[cfg.game].name} room ${code} as ${name}!`);
+      onToast(`Joined ${gameMeta.name} room ${code} as ${name}!`);
       return;
     }
     setRoomCode(code);
@@ -630,6 +636,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   };
 
   const isStandaloneJoin = initialMode === 'join' && step === 'setup';
+
+  if (!meta) return null;
 
   return (
     <div className={`lobby-shell ${isStandaloneJoin ? 'lobby-theme-join' : meta.accentClass} fade-in`}>

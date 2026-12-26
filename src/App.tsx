@@ -26,6 +26,7 @@ import { OnboardingChat } from './components/OnboardingChat';
 import { AccountSheet } from './components/AccountSheet';
 import { clearUser, loadUser, type SidequestUser } from './services/userIdentity';
 import { signOutFirebase } from './services/firebase';
+import { PALSHI_ENABLED } from './services/featureFlags';
 
 type AppTab = 'home' | 'food' | 'palshi' | 'golf' | 'gems' | 'sushi';
 
@@ -106,6 +107,9 @@ export function App() {
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
   const [tab, setTab] = useState<AppTab>('home');
   const [lobbyGame, setLobbyGame] = useState<LobbyGameId | null>(null);
+  const activeTab = !PALSHI_ENABLED && tab === 'palshi' ? 'home' : tab;
+  const activeLobbyGame =
+    !PALSHI_ENABLED && lobbyGame === 'palshi' ? null : lobbyGame;
   const [lobbyInitialMode, setLobbyInitialMode] = useState<'host' | 'join'>('host');
   const [crawls, setCrawls] = useState<FoodCrawl[]>(loadCrawls);
   const [activeCrawlId, setActiveCrawlId] = useState<string>(() => loadCrawls()[0].id);
@@ -122,17 +126,6 @@ export function App() {
         subtitle: loadCrawls()[0].city,
         dateLabel: 'Tonight',
         summaryStat: `${loadCrawls()[0].stops.length} stops`,
-        immortalized: false,
-        isHost: true,
-        hostName: 'Aron',
-      },
-      {
-        id: loadPalshi().id,
-        game: 'palshi',
-        title: loadPalshi().title,
-        subtitle: loadPalshi().location,
-        dateLabel: 'Tonight',
-        summaryStat: `${loadPalshi().markets.length} markets`,
         immortalized: false,
         isHost: true,
         hostName: 'Aron',
@@ -165,12 +158,17 @@ export function App() {
   const [toastClosing, setToastClosing] = useState(false);
 
   useEffect(() => {
-    document.body.classList.toggle('theme-palshi', tab === 'palshi');
-    document.body.classList.toggle('theme-golf', tab === 'golf');
-    document.body.classList.toggle('theme-gems', tab === 'gems');
-    document.body.classList.toggle('theme-sushi', tab === 'sushi');
+    if (!PALSHI_ENABLED && tab === 'palshi') setTab('home');
+    if (!PALSHI_ENABLED && lobbyGame === 'palshi') {
+      setLobbyGame(null);
+      setLobbyInitialMode('host');
+    }
+    document.body.classList.toggle('theme-palshi', PALSHI_ENABLED && activeTab === 'palshi');
+    document.body.classList.toggle('theme-golf', activeTab === 'golf');
+    document.body.classList.toggle('theme-gems', activeTab === 'gems');
+    document.body.classList.toggle('theme-sushi', activeTab === 'sushi');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [tab]);
+  }, [tab, lobbyGame, activeTab]);
 
   useEffect(() => {
     try {
@@ -341,6 +339,12 @@ export function App() {
   };
 
   const handleStartFromLobby = (cfg: GameLaunchConfig) => {
+    if (cfg.game === 'palshi' && !PALSHI_ENABLED) {
+      setLobbyGame(null);
+      setLobbyInitialMode('host');
+      setTab('home');
+      return;
+    }
     if (cfg.game === 'food') {
       const base =
         cfg.plannedFoodCrawl ??
@@ -493,23 +497,23 @@ export function App() {
   };
 
   const currentImmortalEntry =
-    tab === 'food' || tab === 'palshi' || tab === 'golf' || tab === 'sushi'
+    activeTab === 'food' || activeTab === 'palshi' || activeTab === 'golf' || activeTab === 'sushi'
       ? history.find(
           (h) =>
             h.immortalized &&
             (h.id ===
-              (tab === 'food'
+              (activeTab === 'food'
                 ? activeCrawl.id
-                : tab === 'palshi'
+                : activeTab === 'palshi'
                   ? palshiNight.id
-                  : tab === 'golf'
+                  : activeTab === 'golf'
                     ? golfCourse.id
                     : sushiSession.id) ||
-              h.game === tab)
+              h.game === activeTab)
         ) || null
       : null;
 
-  const isHomeScreen = !showOnboarding && !lobbyGame && tab === 'home';
+  const isHomeScreen = !showOnboarding && !activeLobbyGame && activeTab === 'home';
   const [homeDockFocus, setHomeDockFocus] = useState<'home' | 'history'>('home');
   const [navDir, setNavDir] = useState<'push' | 'pop' | 'none'>('none');
   const backToHomeViewRef = useRef<'home' | 'history'>('home');
@@ -565,7 +569,7 @@ export function App() {
     setNavDir('push');
     backToHomeViewRef.current = isHomeScreen ? homeDockFocus : 'home';
     setLobbyInitialMode('join');
-    setLobbyGame('palshi');
+    setLobbyGame('food');
   };
 
   const handleBackToRoot = () => {
@@ -628,22 +632,28 @@ export function App() {
       ) : (
       <>
       <div
-        key={lobbyGame ? `lobby-${lobbyGame}-${lobbyInitialMode}` : `tab-${tab}`}
+        key={activeLobbyGame ? `lobby-${activeLobbyGame}-${lobbyInitialMode}` : `tab-${activeTab}`}
         className={`screen-transition ${navDir === 'push' ? 'dir-push' : navDir === 'pop' ? 'dir-pop' : ''}`}
       >
-      {lobbyGame && (
+      {activeLobbyGame && (
         <GameLobbyFlow
-          game={lobbyGame}
+          game={activeLobbyGame}
           initialMode={lobbyInitialMode}
           currentUserName={user?.firstName}
-          onSwitchGame={(nextGame) => setLobbyGame(nextGame)}
+          onSwitchGame={(nextGame) => {
+            if (nextGame === 'palshi' && !PALSHI_ENABLED) {
+              handleBackToRoot();
+              return;
+            }
+            setLobbyGame(nextGame);
+          }}
           onBackHome={handleBackToRoot}
           onResumeActive={() => {
             const target = lobbyGame;
             setLobbyGame(null);
             setLobbyInitialMode('host');
             backToHomeViewRef.current = 'home';
-            setTab(target);
+            setTab(target === 'palshi' && !PALSHI_ENABLED ? 'home' : target || 'home');
           }}
           onStartGame={(payload) => {
             setNavDir('push');
@@ -654,7 +664,7 @@ export function App() {
         />
       )}
 
-      {!lobbyGame && tab === 'home' && (
+      {!activeLobbyGame && activeTab === 'home' && (
         <HomeScreen
           view={homeDockFocus}
           user={user}
@@ -665,12 +675,6 @@ export function App() {
             backToHomeViewRef.current = 'home';
             setLobbyInitialMode('host');
             setLobbyGame('food');
-          }}
-          onOpenPalshi={() => {
-            setNavDir('push');
-            backToHomeViewRef.current = 'home';
-            setLobbyInitialMode('host');
-            setLobbyGame('palshi');
           }}
           onOpenGolf={() => {
             setNavDir('push');
@@ -691,12 +695,16 @@ export function App() {
           }}
           onQuickJoin={handleDockJoin}
           activeCrawl={activeCrawl}
-          palshiNight={palshiNight}
           golfCourse={golfCourse}
           gemCrawl={gemCrawl}
           sushiSession={sushiSession}
           history={history}
           onOpenHistoryGame={(entry) => {
+            if (entry.game === 'palshi' && !PALSHI_ENABLED) {
+              setTab('home');
+              setHomeDockFocus('home');
+              return;
+            }
             setNavDir('push');
             backToHomeViewRef.current = 'history';
             if (entry.game === 'food' && crawls.some((c) => c.id === entry.id)) {
@@ -709,6 +717,11 @@ export function App() {
           onDeleteHistory={handleDeleteHistory}
           onShareHistory={handleShareHistory}
           onPlayAgainHistory={(entry) => {
+            if (entry.game === 'palshi' && !PALSHI_ENABLED) {
+              setTab('home');
+              setHomeDockFocus('home');
+              return;
+            }
             setNavDir('push');
             backToHomeViewRef.current = 'history';
             setLobbyInitialMode('host');
@@ -717,7 +730,7 @@ export function App() {
         />
       )}
 
-      {!lobbyGame && currentImmortalEntry && (
+      {!activeLobbyGame && currentImmortalEntry && (
         <div className="immortalized-banner">
           <div className="wrap immortalized-banner-inner">
             <span className="immortalized-label mono">
@@ -738,7 +751,7 @@ export function App() {
         </div>
       )}
 
-      {!lobbyGame && tab === 'food' && (
+      {!activeLobbyGame && activeTab === 'food' && (
         <FoodCrawlApp
           crawls={crawls}
           activeCrawlId={activeCrawlId}
@@ -751,7 +764,7 @@ export function App() {
         />
       )}
 
-      {!lobbyGame && tab === 'palshi' && (
+      {!activeLobbyGame && activeTab === 'palshi' && PALSHI_ENABLED && (
         <PalshiApp
           night={palshiNight}
           immortalized={isGameImmortalized('palshi')}
@@ -761,7 +774,7 @@ export function App() {
         />
       )}
 
-      {!lobbyGame && tab === 'golf' && (
+      {!activeLobbyGame && activeTab === 'golf' && (
         <PubGolfApp
           course={golfCourse}
           onUpdateCourse={guardedUpdateGolf}
@@ -770,7 +783,7 @@ export function App() {
         />
       )}
 
-      {!lobbyGame && tab === 'gems' && (
+      {!activeLobbyGame && activeTab === 'gems' && (
         <GemsCrawlApp
           crawl={gemCrawl}
           onUpdateCrawl={setGemCrawl}
@@ -779,7 +792,7 @@ export function App() {
         />
       )}
 
-      {!lobbyGame && tab === 'sushi' && (
+      {!activeLobbyGame && activeTab === 'sushi' && (
         <SushiApp
           session={sushiSession}
           onUpdateSession={guardedUpdateSushi}
@@ -800,11 +813,11 @@ export function App() {
               ? 'anim-expand'
               : ''
         } ${
-          !isHomeScreen && tab === 'palshi'
+          !isHomeScreen && activeTab === 'palshi'
             ? 'ld-palshi'
-            : !isHomeScreen && tab === 'golf'
+            : !isHomeScreen && activeTab === 'golf'
               ? 'ld-golf'
-              : !isHomeScreen && tab === 'sushi'
+              : !isHomeScreen && activeTab === 'sushi'
                 ? 'ld-sushi'
                 : ''
         }`}
@@ -850,11 +863,11 @@ export function App() {
       {toast && (
         <div
           className={`toast-pill ${toastClosing ? 'is-closing' : ''} ${
-            tab === 'palshi'
+            activeTab === 'palshi'
               ? 'toast-kalshi'
-              : tab === 'gems'
+              : activeTab === 'gems'
                 ? 'toast-gems'
-                : tab === 'golf'
+                : activeTab === 'golf'
                   ? 'toast-golf'
                   : ''
           }`}

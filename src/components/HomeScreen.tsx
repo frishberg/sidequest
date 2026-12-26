@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  TrendingUp,
   Utensils,
   Lock,
   Unlock,
@@ -17,11 +16,11 @@ import {
 } from 'lucide-react';
 import type { HistoryEntry } from '../utils/historyStore';
 import type { FoodCrawl } from '../food/types';
-import type { PalshiNight } from '../palshi/types';
 import type { PubGolfCourse } from '../golf/types';
 import type { GemCrawl } from '../gems/types';
 import type { SushiSession } from '../sushi/types';
 import type { SidequestUser } from '../services/userIdentity';
+import { PALSHI_ENABLED } from '../services/featureFlags';
 
 interface HomeScreenProps {
   view: 'home' | 'history';
@@ -29,13 +28,11 @@ interface HomeScreenProps {
   onOpenAccount?: () => void;
   onSelectHome: () => void;
   onOpenFood: () => void;
-  onOpenPalshi: () => void;
   onOpenGolf: () => void;
   onOpenGems: () => void;
   onOpenSushi: () => void;
   onQuickJoin: () => void;
   activeCrawl: FoodCrawl;
-  palshiNight: PalshiNight;
   golfCourse: PubGolfCourse;
   gemCrawl: GemCrawl;
   sushiSession: SushiSession;
@@ -54,7 +51,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenAccount,
   onSelectHome,
   onOpenFood,
-  onOpenPalshi,
   onOpenGolf,
   onOpenSushi,
   onQuickJoin,
@@ -66,6 +62,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onShareHistory,
   onPlayAgainHistory,
 }) => {
+  const visibleHistory = PALSHI_ENABLED
+    ? history
+    : history.filter((entry) => entry.game !== 'palshi');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [armedUnlockId, setArmedUnlockId] = useState<string | null>(null);
   const [armedDeleteId, setArmedDeleteId] = useState<string | null>(null);
@@ -166,22 +165,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <p className="launcher-desc">Plan a neighborhood food route and rate every stop together.</p>
           </button>
 
-          {/* App 2: Palshi */}
-          <button
-            type="button"
-            className="k-box launcher-card launcher-palshi"
-            onClick={onOpenPalshi}
-            data-testid="launch-palshi"
-          >
-            <div className="launcher-inline-head">
-              <h2>Palshi</h2>
-              <div className="launcher-icon-tile palshi-tile" aria-hidden="true">
-                <TrendingUp size={19} strokeWidth={2.5} />
-              </div>
-            </div>
-            <p className="launcher-desc">Live YES/NO bets on the events of the night, hidden from the subject.</p>
-          </button>
-
           {/* App 3: Pub Golf */}
           <button
             type="button"
@@ -220,14 +203,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <section className="home-hero">
               <h1 className="home-title">Game History</h1>
               <p className="home-lede">
-                {history.length === 0
+                {visibleHistory.length === 0
                   ? 'No games played yet.'
-                  : `${history.length} recent ${history.length === 1 ? 'session' : 'sessions'}. Tap any game to reopen.`}
+                  : `${visibleHistory.length} recent ${visibleHistory.length === 1 ? 'session' : 'sessions'}. Tap any game to reopen.`}
               </p>
             </section>
 
             <div className="history-list">
-              {history.map((entry, idx) => {
+              {visibleHistory.map((entry, idx) => {
                 const isHost = entry.isHost !== false;
                 const isMenuOpen = openMenuId === entry.id;
                 const isArmedUnlock = armedUnlockId === entry.id;
@@ -237,9 +220,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               const GameIcon =
                 entry.game === 'food'
                   ? Utensils
-                  : entry.game === 'palshi'
-                    ? TrendingUp
-                    : entry.game === 'golf'
+                  : entry.game === 'golf'
                       ? Flag
                       : Fish;
               return (
