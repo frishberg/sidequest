@@ -577,7 +577,7 @@ export function App() {
         <span className="iphone-btn-vol-up" aria-hidden="true" />
         <span className="iphone-btn-vol-down" aria-hidden="true" />
         <span className="iphone-btn-power" aria-hidden="true" />
-        <div className="iphone-screen">
+        <div className={`iphone-screen ${showOnboarding ? 'is-onboarding' : ''}`}>
           <div className="iphone-statusbar" aria-hidden="true">
             <span className="iphone-time">9:41</span>
             <div className="iphone-island">

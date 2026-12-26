@@ -4,14 +4,23 @@
    Palette: #F3F4EC soft warm putty, #D9DDA2 pistachio glow, #A6B279 sage, #1D211D ink
    ========================================================================== */
 
+.iphone-screen.is-onboarding {
+  background: #f3f4ec !important;
+}
+
+.iphone-screen.is-onboarding .iphone-statusbar {
+  background: transparent !important;
+  color: #1d211d !important;
+}
+
 .onb-splash,
 .onb-done-screen {
   position: relative;
   width: 100%;
+  flex: 1 0 100%;
   min-height: 100%;
-  height: 100%;
   border: none;
-  padding: 0;
+  padding: env(safe-area-inset-top, 0px) 24px env(safe-area-inset-bottom, 0px);
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -22,6 +31,7 @@
   font-family: var(--font-ui, 'DM Sans', -apple-system, sans-serif);
   cursor: pointer;
   overflow: hidden;
+  box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -139,14 +149,30 @@
 /* Texting Thread Screen */
 .onb-screen {
   position: relative;
+  width: 100%;
+  flex: 1 0 100%;
   min-height: 100%;
-  height: 100%;
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, #f3f4ec 0%, #eff1e5 100%);
   color: #1d211d;
   font-family: var(--font-ui, 'DM Sans', -apple-system, sans-serif);
   overflow: hidden;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (max-width: 640px) {
+  .onb-splash,
+  .onb-done-screen,
+  .onb-screen {
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+  .sheet-backdrop {
+    position: fixed !important;
+  }
 }
 
 /* Native iOS SMS Autofill Banner */
@@ -457,8 +483,20 @@
 }
 
 .home-shell .home-hero {
-  padding-top: 4px !important;
-  margin-bottom: 12px !important;
+  padding-top: 2px !important;
+  margin-bottom: 10px !important;
+}
+
+.home-shell .home-title {
+  margin-bottom: 4px !important;
+}
+
+.home-shell .app-launcher-grid {
+  gap: 10px !important;
+}
+
+.home-shell .launcher-card {
+  padding: 15px 17px !important;
 }
 
 /* Account Bottom Sheet */
