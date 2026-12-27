@@ -1,9 +1,7 @@
 export interface SidequestUser {
   userId: string;
   firstName: string;
-  phoneE164: string;
-  phoneDisplay: string;
-  verifiedAt: string;
+  createdAt: string;
 }
 
 export interface RateLimitStatus {
@@ -18,60 +16,24 @@ const QUOTA_STORAGE_KEY = 'sidequest_ai_quota_v1';
 export const DAILY_AI_PLAN_LIMIT = 10;
 export const AI_LIMIT_ENABLED = false; // TODO: revert to true after testing
 
-export function formatPhoneDisplay(raw: string): string {
-  const allDigits = raw.replace(/\D/g, '');
-  const digits = (allDigits.length === 11 && allDigits.startsWith('1')
-    ? allDigits.slice(1)
-    : allDigits
-  ).slice(0, 10);
-  if (digits.length <= 3) return digits;
-  if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
-  return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
-}
-
-export function normalizePhoneE164(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length === 10) return `+1${digits}`;
-  if (digits.length === 11 && digits.startsWith('1')) return `+${digits}`;
-  return `+${digits}`;
-}
-
-export function isValidPhone(raw: string): boolean {
-  const digits = raw.replace(/\D/g, '');
-  return digits.length === 10 || (digits.length === 11 && digits.startsWith('1'));
-}
-
-function stableIdFromPhone(e164: string): string {
-  let hash = 2166136261;
-  for (let i = 0; i < e164.length; i++) {
-    hash ^= e164.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return `sq_${(hash >>> 0).toString(36)}`;
-}
-
 export function loadUser(): SidequestUser | null {
   try {
     const raw = localStorage.getItem(USER_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SidequestUser;
-    if (!parsed?.firstName || !parsed?.phoneE164) return null;
+    if (!parsed?.firstName) return null;
     return parsed;
   } catch {
     return null;
   }
 }
 
-export function saveUser(firstName: string, rawPhone: string, firebaseUid?: string): SidequestUser {
+export function saveUser(firstName: string, firebaseUid?: string): SidequestUser {
   const cleanName = firstName.trim().split(/\s+/)[0] || 'Friend';
-  const phoneE164 = normalizePhoneE164(rawPhone);
-  const phoneDisplay = formatPhoneDisplay(rawPhone);
   const user: SidequestUser = {
-    userId: firebaseUid || stableIdFromPhone(phoneE164),
+    userId: firebaseUid || `sq_guest_${Date.now().toString(36)}`,
     firstName: cleanName,
-    phoneE164,
-    phoneDisplay,
-    verifiedAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
   };
   try {
     localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));

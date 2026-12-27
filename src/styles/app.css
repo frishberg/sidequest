@@ -15,7 +15,7 @@
 }
 
 .golf-lb-row.is-active:not(.leader) {
-  background: #f4f6ef;
+  background: #eef7fc;
 }
 
 .golf-player-cell,
@@ -66,8 +66,8 @@
   padding: 0;
   border: 1px solid #cbd4c6;
   border-radius: 50%;
-  background: #f5f7f3;
-  color: #34513c;
+  background: #f8fbfd;
+  color: #13294b;
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -80,13 +80,13 @@
 }
 
 .golf-hole-dot.is-scored {
-  border-color: #185a37;
-  background: #185a37;
+  border-color: #5da9cf;
+  background: #5da9cf;
   color: #fff;
 }
 
 .golf-hole-dot.is-current {
-  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #d7ae43;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #8ecae6;
 }
 
 .golf-your-hole-heading {
@@ -103,8 +103,8 @@
   gap: 5px;
   padding: 5px 9px;
   border-radius: 999px;
-  background: #e9f0e8;
-  color: #185a37;
+  background: #e8f4fa;
+  color: #13294b;
   font-size: 11px;
   font-weight: 800;
 }
@@ -140,9 +140,9 @@
   width: 44px;
   height: 44px;
   place-items: center;
-  border: 1px solid #185a37;
+  border: 1px solid #5da9cf;
   border-radius: 50%;
-  background: #185a37;
+  background: #5da9cf;
   color: #fff;
   cursor: pointer;
 }
@@ -163,10 +163,10 @@
   border: 1px solid #e3e7df;
   border-radius: 50%;
   background-color: #fff;
-  background-image: radial-gradient(circle, rgba(36, 56, 38, .12) 1px, transparent 1.7px);
+  background-image: radial-gradient(circle, rgba(64, 120, 156, .12) 1px, transparent 1.7px);
   background-size: 14px 14px;
-  box-shadow: 0 12px 24px rgba(21, 39, 25, .16), inset 0 2px 4px rgba(255, 255, 255, .9);
-  color: #173e25;
+  box-shadow: 0 12px 24px rgba(19, 41, 75, .16), inset 0 2px 4px rgba(255, 255, 255, .9);
+  color: #13294b;
 }
 
 .golf-score-ball strong {
@@ -210,13 +210,13 @@
   border: 1px solid #d6ddd4;
   border-radius: 50%;
   background: #fff;
-  color: #185a37;
+  color: #40789c;
 }
 
 .golf-penalty-control strong {
   min-width: 20px;
   text-align: center;
-  color: #173e25;
+  color: #13294b;
 }
 
 .golf-sink-it {
@@ -230,7 +230,7 @@
   justify-content: center;
   gap: 8px;
   min-height: 80px;
-  color: #185a37;
+  color: #40789c;
   font-weight: 800;
   text-align: center;
 }
@@ -238,7 +238,7 @@
 .golf-return-player {
   border: 0;
   background: transparent;
-  color: #185a37;
+  color: #40789c;
   font-size: 12px;
   font-weight: 800;
   text-decoration: underline;
@@ -1283,11 +1283,13 @@
 }
 
 .order-tag {
-  font: 800 10.5px var(--mono);
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: var(--sauce-soft);
-  color: var(--sauce);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.stop-order-text {
+  font-weight: 400;
 }
 
 .stop-vibe {
@@ -1322,6 +1324,13 @@
 
 .rating-status-chip .swatch {
   flex-shrink: 0;
+}
+
+.rating-status-chip.is-unrated {
+  color: var(--muted);
+  border-color: var(--line);
+  background: transparent;
+  font-weight: 500;
 }
 
 .rating-details-list {
@@ -2867,27 +2876,27 @@
 }
 
 .golf-tile {
-  background: #185a37;
+  background: #5da9cf;
   color: #fff;
 }
 
 .golf-pill-tag {
-  background: #e6f4ea;
-  color: #185a37;
-  border-color: #185a37;
+  background: #e8f4fa;
+  color: #13294b;
+  border-color: #8ecae6;
 }
 
 .golf-eyebrow {
-  color: #185a37;
+  color: #40789c;
 }
 
 .golf-strip {
-  background: #f5fbf7;
-  border-color: #cde3d5;
+  background: #f2f8fb;
+  border-color: #c7dfeb;
 }
 
 .golf-arrow {
-  background: #185a37;
+  background: #5da9cf;
   color: #fff;
 }
 
@@ -2914,7 +2923,7 @@
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: #185a37;
+  background: #5da9cf;
   color: #fff;
   border: 2px solid var(--ink);
   display: grid;
@@ -2922,12 +2931,12 @@
 }
 
 .btn.golf-btn {
-  background: #185a37;
+  background: #13294b;
   color: #fff;
 }
 
 .btn.golf-btn:hover:not(:disabled) {
-  background: #1f6f45;
+  background: #1d3c6b;
 }
 
 .golf-hero {
@@ -2958,7 +2967,7 @@
   font-weight: 800;
   padding: 5px 11px;
   border-radius: 999px;
-  background: #185a37;
+  background: #5da9cf;
   color: #fff;
   border: 2px solid var(--ink);
 }
@@ -3023,8 +3032,8 @@
 }
 
 .mode-choice-btn.active {
-  background: #e6f4ea;
-  border: 2px solid #185a37;
+  background: #e8f4fa;
+  border: 2px solid #5da9cf;
   box-shadow: 2.5px 2.5px 0 var(--ink);
 }
 
@@ -3032,7 +3041,7 @@
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #185a37;
+  background: #13294b;
   color: #fff;
   display: flex;
   flex-wrap: wrap;
@@ -3079,7 +3088,7 @@
 }
 
 .golf-lb-header {
-  background: #185a37;
+  background: #13294b;
   color: #fff;
   font-size: 11px;
   font-weight: 800;
@@ -3161,7 +3170,7 @@
   font-weight: 800;
   padding: 3px 8px;
   border-radius: 7px;
-  background: #185a37;
+  background: #5da9cf;
   color: #fff;
 }
 
@@ -3223,8 +3232,8 @@
 }
 
 .hole-activity-box.constant {
-  background: #eef7f1;
-  border: 1.5px solid #b6dac3;
+  background: #eef7fc;
+  border: 1.5px solid #b6d7e8;
 }
 
 .hole-activity-box.random {
@@ -3249,7 +3258,7 @@
   gap: 4px;
   font-size: 10.5px;
   font-weight: 800;
-  color: #185a37;
+  color: #40789c;
 }
 
 .reroll-mini {

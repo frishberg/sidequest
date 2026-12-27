@@ -101,6 +101,7 @@ function generateRoomCode(): string {
 }
 
 const AVATAR_COLORS = ['#f26a4b', '#00c874', '#3a7ca5', '#e09f3e', '#d94f4f', '#74a846'];
+const GOLF_AVATAR_COLORS = ['#13294b', '#5da9cf', '#3a7ca5', '#8ecae6', '#486581', '#7b8794'];
 
 const GAME_META: Record<
   Exclude<LobbyGameId, 'palshi'>,
@@ -165,7 +166,7 @@ function initialLiveGameState(config: GameLaunchConfig, players: LiveRoomPlayer[
           id: player.id,
           name: player.name,
           initials: player.name.slice(0, 2).toUpperCase(),
-          color: AVATAR_COLORS[index % AVATAR_COLORS.length],
+          color: GOLF_AVATAR_COLORS[index % GOLF_AVATAR_COLORS.length],
         })),
         holes: course.holes.map((hole) => ({ ...hole, scores: {} })),
       },
@@ -514,7 +515,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   };
 
   const removeCriterion = (key: string) => {
-    if (key === 'overall') return;
     setFoodCriteria((prev) => prev.filter((c) => c.key !== key));
   };
 
@@ -914,7 +914,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
 
       <main className={`wrap lobby-main ${step === 'setup' ? 'is-setup' : ''}`}>
         {step === 'setup' ? (
-          <section key={`step-${entryMode}`} className="lobby-stage tab-panel-enter">
+          <section className="lobby-stage">
             <div className="lobby-head">
               <h1>
                 {isStandaloneJoin
@@ -926,7 +926,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             </div>
 
             {!isStandaloneJoin && (
-            <div className="lobby-mode-toggle" role="tablist" aria-label="Host or Join">
+            <div className="lobby-mode-toggle" role="tablist" aria-label="Host or Join" data-active={entryMode}>
               <button
                 type="button"
                 role="tab"
@@ -951,7 +951,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             )}
 
             {entryMode === 'join' ? (
-              <form onSubmit={handleJoinByCode} className="lobby-stage">
+              <form key="join-panel" onSubmit={handleJoinByCode} className="lobby-mode-panel tab-panel-enter">
                 <div className="lobby-card">
                   <div className="setup-stack">
                     <div className="setup-group">
@@ -990,7 +990,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 </button>
               </form>
             ) : (
-            <>
+            <div key="host-panel" className="lobby-mode-panel tab-panel-enter">
             <div className="lobby-card">
               {/* FOOD CRAWL SETTINGS */}
               {game === 'food' && (
@@ -998,7 +998,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                   <div className="setup-group">
                     <label>Cuisine</label>
                     <div className="big-choice-row">
-                      {['Pizza', 'Thai', 'Tacos', 'Ramen', 'Bagels'].map((c) => (
+                      {['Pizza', 'Bagels', 'Hand Rolls'].map((c) => (
                         <button
                           key={c}
                           type="button"
@@ -1095,7 +1095,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               {/* PUB GOLF SETTINGS (Bar Rules live cleanly here!) */}
               {game === 'golf' && (
                 <div className="setup-stack">
-                  <div className="setup-row-2">
+                  <div className="setup-row-2 pub-golf-setup-row">
                     <div className="setup-group">
                       <label>Area</label>
                       <input
@@ -1132,24 +1132,30 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                     </div>
                   </div>
 
-                  <div className="setup-group">
-                    <label>Bar Rules</label>
-                    <div className="big-choice-grid-2">
-                      {(Object.keys(ACTIVITY_MODES) as ActivityMode[]).map((id) => {
-                        const m = ACTIVITY_MODES[id];
-                        return (
-                          <button
-                            key={id}
-                            type="button"
-                            className={`big-tile-choice ${activityMode === id ? 'active' : ''}`}
-                            onClick={() => setActivityMode(id)}
-                          >
-                            <strong>{m.label}</strong>
-                            <span>{m.description}</span>
-                          </button>
-                        );
-                      })}
+                  <div className="setup-group golf-rule-picker">
+                    <label>Rule style</label>
+                    <div className="golf-rule-options" role="group" aria-label="Rule style">
+                      {(Object.keys(ACTIVITY_MODES) as ActivityMode[]).map((id) => (
+                        <button
+                          key={id}
+                          type="button"
+                          className={`golf-rule-option ${activityMode === id ? 'active' : ''}`}
+                          aria-pressed={activityMode === id}
+                          onClick={() => setActivityMode(id)}
+                        >
+                          {id === 'none' ? 'None' : id === 'constant_random' ? 'One rule' : id === 'totally_random' ? 'Per bar' : 'Custom'}
+                        </button>
+                      ))}
                     </div>
+                    <p className="golf-rule-description">
+                      {activityMode === 'none'
+                        ? 'No extra rules.'
+                        : activityMode === 'constant_random'
+                          ? 'One house rule at every bar.'
+                          : activityMode === 'totally_random'
+                            ? 'A new challenge at each bar.'
+                            : 'Write a rule for each bar.'}
+                    </p>
                   </div>
                 </div>
               )}
@@ -1226,7 +1232,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               </span>
               <ArrowRight size={18} />
             </button>
-            </>
+            </div>
             )}
           </section>
         ) : step === 'criteria' ? (() => {
@@ -1243,7 +1249,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               <div className="lobby-card">
                 <div className="lobby-roster-head">
                   <div className="lobby-roster-title">
-                    <Sparkles size={16} />
                     <strong>{totalPts} pts</strong>
                   </div>
                   <button
@@ -1275,7 +1280,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                           <div className="criteria-editor-info">
                             <div className="criteria-editor-title-line">
                               <strong>{c.label}</strong>
-                              {isOverall && <span className="criteria-lock-pill mono">Always on</span>}
                             </div>
                             <span className="criteria-editor-hint">{c.hint}</span>
                           </div>
@@ -1300,18 +1304,14 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                             >
                               <Plus size={13} />
                             </button>
-                            {!isOverall ? (
-                              <button
-                                type="button"
-                                className="criteria-del-btn"
-                                aria-label={`Remove ${c.label}`}
-                                onClick={() => removeCriterion(c.key)}
-                              >
-                                <X size={13} />
-                              </button>
-                            ) : (
-                              <span className="criteria-del-spacer" aria-hidden="true" />
-                            )}
+                            <button
+                              type="button"
+                              className="criteria-del-btn"
+                              aria-label={`Remove ${c.label}`}
+                              onClick={() => removeCriterion(c.key)}
+                            >
+                              <X size={13} />
+                            </button>
                           </div>
                         </div>
                       );
@@ -1380,12 +1380,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             <RouteTweakerBar
               accent={game === 'golf' ? 'golf' : 'warm'}
               defaultOpen
-              placeholder="Ask AI to tweak route..."
-              suggestions={
-                game === 'food'
-                  ? ['Swap stop 2', 'Closer walk', 'Add a stop']
-                  : ['Swap hole 2', 'Closer bars', 'Add a hole']
-              }
+              placeholder={game === 'food' ? 'Try: add a dessert stop' : 'Try: swap hole 3 for a dive bar'}
               onSubmitPrompt={handleTweakPlannedRoute}
             />
 
@@ -1618,7 +1613,11 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                     >
                       <span
                         className="avatar-dot"
-                        style={{ background: AVATAR_COLORS[idx % AVATAR_COLORS.length] }}
+                        style={{
+                          background: game === 'golf'
+                            ? GOLF_AVATAR_COLORS[idx % GOLF_AVATAR_COLORS.length]
+                            : AVATAR_COLORS[idx % AVATAR_COLORS.length],
+                        }}
                       >
                         {initials}
                       </span>

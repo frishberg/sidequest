@@ -40,6 +40,8 @@ export interface CrawlRouteMapProps {
   theme: 'food' | 'golf';
   actionLabel?: string;
   onStopAction?: (stopId: string) => void;
+  selectedStopId?: string;
+  onSelectedStopChange?: (stopId: string) => void;
   compact?: boolean;
 }
 
@@ -135,7 +137,7 @@ const ROUTE_SOURCE = 'sq-route';
 
 const THEME_PALETTE = {
   food: { land: '#fbf5e9', water: '#cfe3ea', park: '#e4ecd2', building: '#efe6d6', line: '#1b1714' },
-  golf: { land: '#f4f7f2', water: '#cde3e6', park: '#d6e8d0', building: '#e7ece4', line: '#0b4a2b' },
+  golf: { land: '#f4f7f2', water: '#cde3e6', park: '#d6e8d0', building: '#e7ece4', line: '#8ecae6' },
 } as const;
 
 function makePinEl(num: number, theme: 'food' | 'golf', isSelected: boolean, isCompleted: boolean): HTMLDivElement {
@@ -184,6 +186,8 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
   theme,
   actionLabel,
   onStopAction,
+  selectedStopId: selectedStopIdProp,
+  onSelectedStopChange,
   compact = false,
 }) => {
   const mapElRef = useRef<HTMLDivElement | null>(null);
@@ -193,7 +197,12 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
 
   const [mapReady, setMapReady] = useState(false);
   const [coordsById, setCoordsById] = useState<Record<string, LatLng>>({});
-  const [selectedId, setSelectedId] = useState<string | null>(stops[0]?.id || null);
+  const [selectedIdState, setSelectedIdState] = useState<string | null>(stops[0]?.id || null);
+  const selectedId = selectedStopIdProp ?? selectedIdState;
+  const setSelectedId = (id: string | null) => {
+    setSelectedIdState(id);
+    if (id) onSelectedStopChange?.(id);
+  };
   const [expanded, setExpanded] = useState(false);
   const [locating, setLocating] = useState(false);
   const [routeMeta, setRouteMeta] = useState<{ miles: number; mins: number } | null>(null);

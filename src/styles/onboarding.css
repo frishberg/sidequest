@@ -469,75 +469,6 @@
   }
 }
 
-/* Native iOS SMS Autofill Banner */
-.onb-sms-banner {
-  position: absolute;
-  top: 10px;
-  left: 12px;
-  right: 12px;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 13px;
-  border-radius: 18px;
-  border: 1px solid rgba(29, 33, 29, 0.1);
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 12px 28px rgba(29, 33, 29, 0.14);
-  text-align: left;
-  cursor: pointer;
-  animation: onbBannerDrop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes onbBannerDrop {
-  from {
-    opacity: 0;
-    transform: translateY(-20px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.onb-sms-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: #34c759;
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.onb-sms-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.onb-sms-copy strong {
-  font-size: 12px;
-  font-weight: 700;
-  color: #1d211d;
-}
-
-.onb-sms-copy span {
-  font-size: 12.5px;
-  color: #646c5c;
-  line-height: 1.25;
-}
-
-.onb-sms-copy b {
-  color: #1d211d;
-  letter-spacing: 0.06em;
-}
-
 /* Gatsby-faithful Centered Header */
 .onb-header-centered {
   position: relative;
@@ -703,21 +634,16 @@
   opacity: 0.35;
 }
 
-.onb-single-phone-link {
+.onb-gag-skip {
   align-self: center;
   margin: 10px 0 16px;
   padding: 8px 10px;
   border: 0;
   background: transparent;
-  color: #5e7040;
+  color: #5da9cf;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
-}
-
-.onb-single-phone-link:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .onb-gatsby-send {

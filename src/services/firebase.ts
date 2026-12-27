@@ -1,16 +1,13 @@
 import { initializeApp, getApps } from 'firebase/app';
 import {
   getAuth,
-  RecaptchaVerifier,
-  signInWithPhoneNumber,
-  updateProfile,
+  signInAnonymously,
   signOut,
   onAuthStateChanged,
-  type ConfirmationResult,
   type User,
 } from 'firebase/auth';
 import { getAnalytics, isSupported as isAnalyticsSupported, logEvent } from 'firebase/analytics';
-import { getFirestore, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDPF91mnOnrr7o62Kq6ysLe-yb30XTZMvs',
@@ -25,8 +22,12 @@ const firebaseConfig = {
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 export const firebaseAuth = getAuth(app);
 export const firebaseDb = getFirestore(app);
-if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
-  firebaseAuth.settings.appVerificationDisabledForTesting = true;
+
+export async function ensureAnonymousFirebaseUser(): Promise<User> {
+  if (firebaseAuth.currentUser) return firebaseAuth.currentUser;
+  const credential = await signInAnonymously(firebaseAuth);
+  trackFirebaseEvent('sign_up', { method: 'anonymous' });
+  return credential.user;
 }
 
 let analyticsPromise: Promise<ReturnType<typeof getAnalytics> | null> | null = null;
@@ -53,85 +54,7 @@ export function trackFirebaseEvent(name: string, params?: Record<string, unknown
   });
 }
 
-let activeVerifier: RecaptchaVerifier | null = null;
-
-export function clearRecaptchaVerifier(): void {
-  if (activeVerifier) {
-    try {
-      activeVerifier.clear();
-    } catch {
-      // ignore
-    }
-    activeVerifier = null;
-  }
-}
-
-export interface SendSmsResult {
-  ok: boolean;
-  confirmation?: ConfirmationResult;
-  errorCode?: string;
-}
-
-export async function sendPhoneSmsCode(
-  phoneE164: string,
-  containerId = 'sq-recaptcha-container'
-): Promise<SendSmsResult> {
-  try {
-    clearRecaptchaVerifier();
-    activeVerifier = new RecaptchaVerifier(firebaseAuth, containerId, {
-      size: 'invisible',
-    });
-    const confirmation = await signInWithPhoneNumber(firebaseAuth, phoneE164, activeVerifier);
-    return { ok: true, confirmation };
-  } catch (err) {
-    clearRecaptchaVerifier();
-    const code = (err as { code?: string })?.code || 'unknown';
-    console.warn('[Sidequest Firebase Phone Auth] sendPhoneSmsCode:', code, err);
-    return {
-      ok: false,
-      errorCode: code,
-    };
-  }
-}
-
-export async function confirmPhoneSmsCode(
-  confirmation: ConfirmationResult,
-  code: string,
-  firstName: string,
-  phoneDisplay: string
-): Promise<{ ok: boolean; uid?: string; errorCode?: string }> {
-  try {
-    const cred = await confirmation.confirm(code);
-    const fbUser = cred.user;
-    try {
-      await updateProfile(fbUser, { displayName: firstName });
-    } catch {
-      // non-fatal
-    }
-    // Best-effort Firestore profile sync
-    void setDoc(
-      doc(firebaseDb, 'users', fbUser.uid),
-      {
-        uid: fbUser.uid,
-        firstName,
-        phoneE164: fbUser.phoneNumber || '',
-        phoneDisplay,
-        updatedAt: serverTimestamp(),
-      },
-      { merge: true }
-    ).catch(() => {
-      // Firestore may not be enabled yet
-    });
-    trackFirebaseEvent('sign_up', { method: 'phone' });
-    return { ok: true, uid: fbUser.uid };
-  } catch (err) {
-    const errorCode = (err as { code?: string })?.code || 'unknown';
-    return { ok: false, errorCode };
-  }
-}
-
 export async function signOutFirebase(): Promise<void> {
-  clearRecaptchaVerifier();
   try {
     await signOut(firebaseAuth);
   } catch {

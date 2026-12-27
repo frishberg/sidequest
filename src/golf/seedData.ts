@@ -1,7 +1,7 @@
 import type { ActivityMode, GolfHole, GolfPlayer, PubGolfCourse } from './types';
 import { parForDrink } from './par';
 
-const PLAYER_COLORS = ['#185a37', '#d9381e', '#2563eb', '#c4742a', '#9333ea', '#0d9488'];
+const PLAYER_COLORS = ['#13294b', '#5da9cf', '#3a7ca5', '#8ecae6', '#486581', '#7b8794'];
 
 export const CONSTANT_RULES = [
   'Left hand only: every sip at every bar must be with your non-dominant hand (+1 penalty if caught).',

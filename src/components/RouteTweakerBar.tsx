@@ -3,7 +3,7 @@ import { RefreshCw, Sparkles, X } from 'lucide-react';
 
 interface RouteTweakerBarProps {
   placeholder: string;
-  suggestions: string[];
+  suggestions?: string[];
   accent?: 'warm' | 'golf' | 'gems';
   defaultOpen?: boolean;
   onSubmitPrompt: (prompt: string) => string | Promise<string>;
@@ -11,7 +11,7 @@ interface RouteTweakerBarProps {
 
 export const RouteTweakerBar: React.FC<RouteTweakerBarProps> = ({
   placeholder,
-  suggestions,
+  suggestions = [],
   accent = 'warm',
   defaultOpen = false,
   onSubmitPrompt,
@@ -91,19 +91,21 @@ export const RouteTweakerBar: React.FC<RouteTweakerBarProps> = ({
         </button>
       </form>
 
-      <div className="tweaker-chips">
-        {suggestions.map((s) => (
-          <button
-            key={s}
-            type="button"
-            className="tweaker-chip"
-            disabled={busy}
-            onClick={() => void runPrompt(s)}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
+      {suggestions.length > 0 && (
+        <div className="tweaker-chips">
+          {suggestions.map((s) => (
+            <button
+              key={s}
+              type="button"
+              className="tweaker-chip"
+              disabled={busy}
+              onClick={() => void runPrompt(s)}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
 
       {lastReply && (
         <div className="tweaker-reply">

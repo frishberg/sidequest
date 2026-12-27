@@ -188,7 +188,6 @@ export async function generateRouteWithGemini(params: {
       headers: {
         'Content-Type': 'application/json',
         'X-Sidequest-User': userId,
-        ...(user?.phoneE164 ? { 'X-Sidequest-Phone': user.phoneE164 } : {}),
       },
       body: JSON.stringify({ ...params, prompt: userPrompt }),
     });
@@ -261,7 +260,6 @@ export function logSidequestEvent(payload: {
     headers: {
       'Content-Type': 'application/json',
       'X-Sidequest-User': user?.userId || 'guest',
-      ...(user?.phoneE164 ? { 'X-Sidequest-Phone': user.phoneE164 } : {}),
     },
     body: JSON.stringify({ ...payload, action: 'event' }),
   }).catch(() => {
@@ -290,7 +288,6 @@ export async function tweakRouteWithGemini(params: {
       headers: {
         'Content-Type': 'application/json',
         'X-Sidequest-User': userId,
-        ...(user?.phoneE164 ? { 'X-Sidequest-Phone': user.phoneE164 } : {}),
       },
       body: JSON.stringify({ ...params, action: 'tweak' }),
     });
@@ -379,7 +376,6 @@ export async function generateCriteriaWithGemini(params: {
       headers: {
         'Content-Type': 'application/json',
         'X-Sidequest-User': userId,
-        ...(user?.phoneE164 ? { 'X-Sidequest-Phone': user.phoneE164 } : {}),
       },
       body: JSON.stringify({
         cuisine: params.cuisine,

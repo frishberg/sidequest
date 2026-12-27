@@ -827,7 +827,7 @@
 
 .lobby-theme-food .lobby-primary-cta { background: #f7c234; color: #1b1714; box-shadow: 0 5px 0 #1b1714; }
 .lobby-theme-palshi .lobby-primary-cta { background: #28cc95; color: #003221; border-color: #28cc95; box-shadow: 0 8px 20px rgba(40, 204, 149, 0.28); }
-.lobby-theme-golf .lobby-primary-cta { background: #13294b; color: #f4cf65; border-color: #13294b; box-shadow: 0 5px 0 #d94f4f; }
+.lobby-theme-golf .lobby-primary-cta { background: #13294b; color: #f4cf65; border-color: #13294b; box-shadow: 0 5px 0 #8ecae6; }
 .lobby-theme-sushi .lobby-primary-cta { background: #f26a4b; color: #161917; border-color: #161917; box-shadow: 0 5px 0 #161917; }
 
 /* Jackbox Room Code Hero */
@@ -1512,16 +1512,39 @@
 }
 
 .lobby-mode-toggle {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 5px;
+  margin-bottom: 10px !important;
   padding: 4px;
   border-radius: 14px;
   background: rgba(27, 23, 20, 0.06);
   border: 1px solid rgba(27, 23, 20, 0.1);
 }
 
+.lobby-mode-toggle::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 6px);
+  border-radius: inherit;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+}
+
+.lobby-mode-toggle[data-active="join"]::before {
+  transform: translateX(calc(100% + 4px));
+}
+
 .lobby-mode-toggle button {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1548,7 +1571,7 @@
 }
 
 .lobby-mode-toggle button.active {
-  background: #ffffff;
+  background: transparent;
   color: #1b1714;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
 }
@@ -2917,24 +2940,24 @@ body.theme-sushi {
 
 /* Vertically center Setup / Join / Lobby screens inside the phone with 100% full-height background */
 .lobby-shell {
-  flex: 1 0 100% !important;
-  min-height: 100% !important;
+  flex: 1 1 auto !important;
+  min-height: 100dvh !important;
   display: flex !important;
   flex-direction: column !important;
   padding-bottom: 0 !important;
 }
 
 .app-root {
-  flex: 1 0 100%;
-  min-height: 100%;
+  flex: 1 1 auto;
+  min-height: 100dvh;
   padding-bottom: 0 !important;
   display: flex;
   flex-direction: column;
 }
 
 .screen-transition {
-  flex: 1 0 100%;
-  min-height: 100%;
+  flex: 1 1 auto;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -3000,18 +3023,68 @@ body.theme-sushi {
 }
 
 .lobby-main {
-  flex: 1 0 auto !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
   display: flex !important;
   flex-direction: column !important;
-  justify-content: flex-start !important;
+  justify-content: center !important;
   padding-top: 10px !important;
-  padding-bottom: 24px !important;
+  padding-bottom: 52px !important;
 }
 
 .lobby-main.is-setup {
   justify-content: center !important;
   padding-top: 8px !important;
   padding-bottom: 52px !important;
+}
+
+.lobby-mode-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.lobby-mode-panel.tab-panel-enter {
+  animation: lobbyModePanelIn 200ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes lobbyModePanelIn {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.golf-rule-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.golf-rule-option {
+  min-width: 0;
+  padding: 8px 3px;
+  border: 1px solid #c7d9e7;
+  border-radius: 999px;
+  background: #fff;
+  color: #13294b;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.golf-rule-option.active {
+  background: #8ecae6;
+  border-color: #5da9cf;
+}
+
+.golf-rule-description {
+  margin: 2px 0 0;
+  color: #536982;
+  font-size: 12px;
+}
+
+.pub-golf-setup-row .setup-group:first-child,
+.pub-golf-setup-row .setup-group:first-child input {
+  min-width: 0;
+  width: 100%;
 }
 
 .lobby-theme-join {
@@ -3115,10 +3188,6 @@ body.theme-sushi {
 .lobby-head h1 {
   font-size: 25px !important;
   line-height: 1.1 !important;
-}
-
-.lobby-mode-toggle {
-  margin-bottom: 10px !important;
 }
 
 .lobby-card {
@@ -4083,8 +4152,8 @@ body.theme-sushi {
 }
 
 .sq-route-map-golf {
-  border-color: #0b4a2b;
-  box-shadow: 4px 4px 0 #0b4a2b;
+  border-color: #8ecae6;
+  box-shadow: 4px 4px 0 #8ecae6;
 }
 
 .sq-route-map-topbar {
@@ -4098,7 +4167,7 @@ body.theme-sushi {
 }
 
 .sq-route-map-golf .sq-route-map-topbar {
-  border-bottom-color: #0b4a2b;
+  border-bottom-color: #8ecae6;
 }
 
 .sq-route-map-meta {
@@ -4124,8 +4193,8 @@ body.theme-sushi {
 }
 
 .sq-route-map-golf .sq-route-map-dot {
-  background: #0b4a2b;
-  border-color: #0b4a2b;
+  background: #8ecae6;
+  border-color: #5da9cf;
 }
 
 .sq-route-map-controls {
@@ -4150,9 +4219,9 @@ body.theme-sushi {
 }
 
 .sq-route-map-golf .sq-map-ctrl-btn {
-  border-color: #0b4a2b;
+  border-color: #5da9cf;
   background: #f4f7f2;
-  color: #0b4a2b;
+  color: #13294b;
 }
 
 .sq-route-map-stage {
@@ -4241,17 +4310,17 @@ body.theme-sushi {
 }
 
 .sq-map-pin-golf {
-  background: #0b4a2b;
+  background: #13294b;
   color: #fffdf8;
   border-color: #fffdf8;
-  box-shadow: 0 2px 6px rgba(11, 74, 43, 0.45);
+  box-shadow: 0 2px 6px rgba(19, 41, 75, 0.35);
 }
 
 .sq-map-pin-golf.is-done,
 .sq-map-pin-golf.is-selected {
-  background: #d4af37;
-  color: #0b2e1b;
-  border-color: #0b4a2b;
+  background: #8ecae6;
+  color: #13294b;
+  border-color: #5da9cf;
 }
 
 .sq-map-pin.is-selected {
@@ -4268,7 +4337,7 @@ body.theme-sushi {
 }
 
 .sq-route-map-golf .sq-route-map-card {
-  border-top-color: #0b4a2b;
+  border-top-color: #8ecae6;
 }
 
 .sq-route-map-card-top {
@@ -4293,9 +4362,9 @@ body.theme-sushi {
 }
 
 .sq-route-map-golf .sq-route-map-card-num {
-  background: #0b4a2b;
-  border-color: #0b4a2b;
-  color: #f7e49e;
+  background: #8ecae6;
+  border-color: #5da9cf;
+  color: #13294b;
 }
 
 .sq-route-map-card-info {
@@ -4337,8 +4406,8 @@ body.theme-sushi {
 }
 
 .sq-route-map-golf .sq-route-map-card-badge {
-  background: #0b4a2b;
-  color: #fffdf8;
+  background: #8ecae6;
+  color: #13294b;
 }
 
 .sq-route-map-card-actions {
@@ -4395,10 +4464,10 @@ body.theme-sushi {
 }
 
 .sq-route-map-golf .sq-map-primary-btn {
-  background: #0b4a2b;
-  border-color: #0b4a2b;
+  background: #13294b;
+  border-color: #13294b;
   color: #fffdf8;
-  box-shadow: 2px 2px 0 #072d1a;
+  box-shadow: 2px 2px 0 #8ecae6;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4452,6 +4521,16 @@ body.theme-sushi {
 
   .sq-route-map-shell.is-expanded.is-closing {
     animation: sqConfirmFadeOut 1ms linear both !important;
+  }
+
+  .lobby-mode-toggle::before {
+    opacity: 0;
+    transform: none !important;
+    transition: opacity 1ms linear;
+  }
+
+  .lobby-mode-panel.tab-panel-enter {
+    animation: sqConfirmFadeIn 1ms linear both !important;
   }
 
   .sushi-fullscreen {

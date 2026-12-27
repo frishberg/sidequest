@@ -1,5 +1,5 @@
 import React from 'react';
-import { LogOut, Phone, X } from 'lucide-react';
+import { LogOut, X } from 'lucide-react';
 import { useClosingTransition } from '../hooks/useClosingTransition';
 import type { SidequestUser } from '../services/userIdentity';
 
@@ -37,7 +37,7 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({
             <div>
               <h3>{user ? user.firstName : 'Guest'}</h3>
               <p className="mono">
-                {user ? user.phoneDisplay : 'Not signed in'}
+                {user ? 'Anonymous account' : 'Not signed in'}
               </p>
             </div>
           </div>
@@ -53,7 +53,7 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({
             </button>
           ) : (
             <button type="button" className="account-link-btn" onClick={onReplayOnboarding}>
-              <Phone size={15} /> Sign in
+              Sign in
             </button>
           )}
         </div>

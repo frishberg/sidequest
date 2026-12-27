@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Home, History, Lock, Unlock } from 'lucide-react';
+import { Home, History, KeyRound, Lock, Unlock } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
 import { formatHistoryDate, loadHistory, saveHistory } from './utils/historyStore';
 import type { HistoryEntry } from './utils/historyStore';
@@ -28,6 +28,7 @@ import { AccountSheet } from './components/AccountSheet';
 import { clearUser, loadUser, type SidequestUser } from './services/userIdentity';
 import {
   firebaseAuth,
+  ensureAnonymousFirebaseUser,
   signOutFirebase,
   subscribeFirebaseAuth,
 } from './services/firebase';
@@ -290,8 +291,6 @@ export function App() {
   const [initialLiveRoom, setInitialLiveRoom] = useState<LiveGameRoom | null>(null);
   const [cloudHistory, setCloudHistory] = useState<HistoryEntry[]>([]);
   const [authReady, setAuthReady] = useState<boolean>(() => Boolean(firebaseAuth.currentUser));
-  const [authGateOpen, setAuthGateOpen] = useState(false);
-  const [authGateAllowSinglePhone, setAuthGateAllowSinglePhone] = useState(false);
   const pendingAuthResumeRef = useRef<((verified: boolean) => void) | null>(null);
   const pendingActionUidRef = useRef<string | null>(null);
   const resumeActionVersionRef = useRef(0);
@@ -390,7 +389,7 @@ export function App() {
       setActiveCrawlId(merged.id);
     } else if (shared && room.game === 'golf') {
       const course = normalizeGolfCourse(shared as PubGolfCourse);
-      const palette = ['#13294b', '#d94f4f', '#3a7ca5', '#e09f3e', '#2a7b4c', '#745296'];
+      const palette = ['#13294b', '#5da9cf', '#3a7ca5', '#8ecae6', '#486581', '#7b8794'];
       const rostered = {
         ...course,
         players: room.players.map((player, index) => ({
@@ -437,36 +436,36 @@ export function App() {
     if (verified && resume && firebaseAuth.currentUser) {
       pendingActionUidRef.current = firebaseAuth.currentUser.uid;
     }
-    setAuthGateOpen(false);
     resume?.(verified);
   };
 
   const requestLiveAuth = (
     resume: (verified: boolean) => void,
-    allowSinglePhone: boolean
+    _allowSinglePhone: boolean
   ) => {
     resumeActionVersionRef.current += 1;
     setLiveRoomCode(null);
     setLiveRoom(null);
     setInitialLiveRoom(null);
     pendingAuthResumeRef.current = resume;
-    setAuthGateAllowSinglePhone(allowSinglePhone);
     if (!authReady) return;
-    if (firebaseAuth.currentUser) {
-      finishAuthGate(true);
-      return;
-    }
-    setAuthGateOpen(true);
+    void ensureAnonymousFirebaseUser()
+      .then(() => finishAuthGate(true))
+      .catch(() => finishAuthGate(false));
   };
 
   useEffect(() => {
     if (!authReady || !pendingAuthResumeRef.current) return;
-    if (firebaseAuth.currentUser) {
-      finishAuthGate(true);
-    } else {
-      setAuthGateOpen(true);
-    }
+    void ensureAnonymousFirebaseUser()
+      .then(() => finishAuthGate(true))
+      .catch(() => finishAuthGate(false));
   }, [authReady, firebaseUid]);
+
+  useEffect(() => {
+    if (authReady && user && !showOnboarding && !firebaseAuth.currentUser) {
+      void ensureAnonymousFirebaseUser().catch(() => {});
+    }
+  }, [authReady, firebaseUid, showOnboarding, user]);
 
   useEffect(() => {
     if (!firebaseUid) {
@@ -816,7 +815,7 @@ export function App() {
     }
 
     if (cfg.game === 'golf') {
-      const palette = ['#13294b', '#d94f4f', '#3a7ca5', '#e09f3e', '#2a7b4c', '#745296'];
+      const palette = ['#13294b', '#5da9cf', '#3a7ca5', '#8ecae6', '#486581', '#7b8794'];
       const base =
         (room ? roomGameState(room) as PubGolfCourse | null : null) ??
         cfg.plannedGolfCourse ??
@@ -1150,10 +1149,6 @@ export function App() {
             setShowOnboarding(false);
             showToast(`Welcome, ${nextUser.firstName}!`);
           }}
-          onSkipGuest={(localUser) => {
-            setUser(localUser);
-            setShowOnboarding(false);
-          }}
         />
       ) : (
       <>
@@ -1394,7 +1389,7 @@ export function App() {
       </div>
 
       {/* Liquid Water-Droplet Morphing Dock:
-          2-item glass pill on Home (Home · History) -> compresses into a
+          glass pill on Home -> compresses into a
           tiny floating water-droplet Home orb inside any game, and blooms back out on return. */}
       <nav
         className={`liquid-dock ${isHomeScreen ? 'is-pill' : 'is-droplet'} ${
@@ -1438,6 +1433,17 @@ export function App() {
             >
               <History size={19} strokeWidth={2.3} />
             </button>
+            {homeDockFocus === 'home' && (
+              <button
+                type="button"
+                className="ld-btn"
+                onClick={handleDockJoin}
+                aria-label="Join a game"
+                title="Join"
+              >
+                <KeyRound size={19} strokeWidth={2.3} />
+              </button>
+            )}
           </div>
         )}
       </nav>
@@ -1474,27 +1480,6 @@ export function App() {
             setAccountSheetOpen(false);
             setShowOnboarding(true);
             showToast('Signed out.');
-          }}
-        />
-      )}
-      {authGateOpen && !showOnboarding && (
-        <OnboardingChat
-          key="live-room-auth-gate"
-          verifyOnly
-          initialName={user?.firstName || ''}
-          initialPhone={user?.phoneDisplay || user?.phoneE164 || ''}
-          allowSinglePhone={authGateAllowSinglePhone}
-          onCancel={() => {
-            pendingAuthResumeRef.current = null;
-            setAuthGateOpen(false);
-          }}
-          onComplete={(verifiedUser) => {
-            setUser(verifiedUser);
-            finishAuthGate(true);
-          }}
-          onSkipGuest={(localUser) => {
-            setUser(localUser);
-            finishAuthGate(false);
           }}
         />
       )}

@@ -553,13 +553,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
 
           {!readOnly && <RouteTweakerBar
             accent="golf"
-            placeholder={`Try "I don't like ${course.holes[0]?.barName || 'Hole 1'}", "${course.holes[4]?.barName || 'Hole 5'} is too far", or "more divey"`}
-            suggestions={[
-              `Swap Hole #${Math.min(2, course.holes.length)}`,
-              'Too far, tighten walk',
-              'More divey bar',
-              'Add one more hole',
-            ]}
+            placeholder="Try: swap hole 3 for a dive bar"
             onSubmitPrompt={async (prompt) => {
               if (hasLiveAiConfigured()) {
                 try {

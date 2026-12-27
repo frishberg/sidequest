@@ -56,6 +56,9 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
   } | null>(null);
 
   const crawl = crawls.find((c) => c.id === activeCrawlId) || crawls[0];
+  const nextUnratedStopId = crawl.stops.find((stop) => !Object.keys(stop.ratings).length)?.id || crawl.stops[0]?.id;
+  const [mapSelection, setMapSelection] = useState<{ crawlId: string; stopId: string } | null>(null);
+  const selectedMapStopId = mapSelection?.crawlId === crawl.id ? mapSelection.stopId : nextUnratedStopId;
   const canRate = !readOnly && (!liveMode || Boolean(livePlayerId));
   const allowedReviewerIds = liveMode
     ? livePlayerIsHost
@@ -301,13 +304,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
 
           {!readOnly && <RouteTweakerBar
             accent="warm"
-            placeholder={`Try "I don't like ${crawl.stops[0]?.name || 'Stop 1'}", "${crawl.stops[1]?.name || 'Stop 2'} is too far", or "add one more"`}
-            suggestions={[
-              `Swap #${Math.min(2, crawl.stops.length)}`,
-              'Too far, tighten walk',
-              'Add one more stop',
-              'Cut last stop',
-            ]}
+            placeholder="Try: add a dessert stop"
             onSubmitPrompt={async (prompt) => {
               if (hasLiveAiConfigured()) {
                 try {
@@ -372,6 +369,8 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
           <CrawlRouteMap
             theme="food"
             city={crawl.city}
+            selectedStopId={selectedMapStopId}
+            onSelectedStopChange={(stopId) => setMapSelection({ crawlId: crawl.id, stopId })}
             stops={crawl.stops.map((s) => {
               const vals = Object.values(s.ratings);
               const avg = vals.length ? vals.reduce((sum, r) => sum + r.score10, 0) / vals.length : null;
@@ -445,8 +444,8 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                     </div>
 
                     <div className="stop-order-box">
-                      <span className="order-tag">RECOMMENDED</span>
-                      <strong>{stop.order}</strong>
+                      <span className="order-tag">Recommended</span>
+                      <span className="stop-order-text">{stop.order}</span>
                     </div>
                     <p className="stop-vibe">{stop.vibeNote}</p>
 
@@ -454,9 +453,9 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                       {crawl.crew.map((member) => {
                         const r = stop.ratings[member.id];
                         return (
-                          <span key={member.id} className="rating-status-chip">
+                          <span key={member.id} className={`rating-status-chip ${r ? 'is-rated' : 'is-unrated'}`}>
                             <span className="swatch" style={{ background: member.color }} />
-                            {member.name} {r ? r.score10.toFixed(1) : '…'}
+                            {member.name}{r ? ` ${r.score10.toFixed(1)}` : ''}
                           </span>
                         );
                       })}
@@ -517,6 +516,8 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
         showReviewerSelect={!liveMode || (livePlayerIsHost && liveGuestIds.length > 0)}
         onClose={() => setRateTarget(null)}
         onSaveRating={(stopId, rating) => {
+          const next = crawl.stops.find((stop) => stop.id !== stopId && !Object.keys(stop.ratings).length);
+          setMapSelection({ crawlId: crawl.id, stopId: next?.id || stopId });
           onSaveRating(crawl.id, stopId, rating);
           if (!liveMode) onToast(`Saved ${rating.score10.toFixed(1)}`);
         }}

@@ -637,9 +637,9 @@ body.theme-palshi {
 }
 
 /* =========================================================================
-   2. PUB GOLF WORLD — PREPPY IVY / NANTUCKET COUNTRY CLUB
-      Blazer Navy (#13294b) + Powder Blue (#8ecae6) + Nantucket Red (#d94f4f)
-      + Buttercream Gold (#f4cf65) + Crisp Chino Linen (#f8f6ef)
+   2. PUB GOLF WORLD — PREPPY IVY / COUNTRY CLUB
+      Blazer Navy (#13294b) + Powder Blue (#8ecae6) + Buttercream Gold (#f4cf65)
+      + Crisp Chino Linen (#f8f6ef)
    ========================================================================= */
 body.theme-golf {
   background: #f8f6ef;
@@ -663,7 +663,7 @@ body.theme-golf {
 .golf-topbar {
   background: #fdfbf5;
   border-bottom: 1.5px solid #13294b;
-  box-shadow: 0 4px 0 #d94f4f;
+  box-shadow: 0 4px 0 #8ecae6;
 }
 
 .golf-mark {
@@ -742,7 +742,7 @@ body.theme-golf {
 }
 
 .golf-shell .activity-mode-card {
-  border-top: 4px solid #d94f4f;
+  border-top: 4px solid #8ecae6;
   padding: 18px 20px;
 }
 
@@ -756,7 +756,7 @@ body.theme-golf {
 .golf-shell .mode-choice-btn.active {
   background: #e9f5fb;
   border: 1.5px solid #13294b;
-  box-shadow: inset 3px 0 0 #d94f4f;
+  box-shadow: inset 3px 0 0 #8ecae6;
 }
 
 .golf-shell .active-rule-banner {
@@ -780,7 +780,7 @@ body.theme-golf {
 .golf-lb-header {
   background: #13294b;
   color: #f4cf65;
-  border-bottom: 3px solid #d94f4f;
+  border-bottom: 3px solid #8ecae6;
   letter-spacing: 0.1em;
 }
 
@@ -896,7 +896,7 @@ body.theme-golf {
 .tweaker-bar.tweaker-golf {
   background: #ffffff;
   border: 1.5px solid #13294b;
-  border-left: 5px solid #d94f4f;
+  border-left: 5px solid #8ecae6;
   box-shadow: 0 4px 14px rgba(19, 41, 75, 0.06);
 }
 
