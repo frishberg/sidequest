@@ -30,6 +30,8 @@ export const PER_BAR_ACTIVITIES = [
 interface HoleTemplate {
   barName: string;
   neighborhood: string;
+  lat?: number;
+  lng?: number;
   drink: string;
   par: number;
   hazardNote?: string;
@@ -38,15 +40,15 @@ interface HoleTemplate {
 
 const AREA_COURSES: Record<string, HoleTemplate[]> = {
   west_village_les: [
-    { barName: 'White Horse Tavern', neighborhood: 'West Village', drink: 'Draft Pilsner', par: 3, hazardNote: 'Water Hazard: no bathroom break on Hole 1 (+1)' },
-    { barName: 'Blind Tiger Ale House', neighborhood: 'West Village', drink: 'Craft IPA Pint', par: 4, hazardNote: 'Bunker: spill a drop and add +1 stroke' },
-    { barName: 'Corner Bistro', neighborhood: 'West Village', drink: 'Draft Lager', par: 3, hazardNote: 'Optional Mulligan: split a burger to drop 1 stroke', divey: true },
-    { barName: 'Bleecker Street Bar', neighborhood: 'NoHo', drink: 'Well Highball', par: 3, divey: true },
-    { barName: 'McSorley’s Old Ale House', neighborhood: 'East Village', drink: 'Light & Dark Ale Pair', par: 2, hazardNote: 'Speed Hole: both mugs count as 1 combined hole', divey: true },
-    { barName: 'Welcome to the Johnsons', neighborhood: 'Lower East Side', drink: 'PBR Tallboy Can', par: 3, divey: true },
-    { barName: '169 Bar', neighborhood: 'Lower East Side', drink: 'Beer & Shot Combo', par: 4, hazardNote: 'Island Green: finish the shot before touching the beer', divey: true },
-    { barName: 'Ray’s Bar', neighborhood: 'Lower East Side', drink: 'Frozen Margarita', par: 3 },
-    { barName: 'Double Down Saloon', neighborhood: 'East Village', drink: 'House Draft Finale', par: 3, hazardNote: '18th Green: lowest total to Par wins the Green Jacket', divey: true },
+    { barName: 'White Horse Tavern', neighborhood: 'West Village', lat: 40.7356943, lng: -74.0061832, drink: 'Draft Pilsner', par: 3, hazardNote: 'Water Hazard: no bathroom break on Hole 1 (+1)' },
+    { barName: 'Blind Tiger Ale House', neighborhood: 'West Village', lat: 40.7318556, lng: -74.0032442, drink: 'Craft IPA Pint', par: 4, hazardNote: 'Bunker: spill a drop and add +1 stroke' },
+    { barName: 'Corner Bistro', neighborhood: 'West Village', lat: 40.7380378, lng: -74.0037665, drink: 'Draft Lager', par: 3, hazardNote: 'Optional Mulligan: split a burger to drop 1 stroke', divey: true },
+    { barName: 'Bleecker Street Bar', neighborhood: 'NoHo', lat: 40.7266137, lng: -73.9953734, drink: 'Well Highball', par: 3, divey: true },
+    { barName: 'McSorley’s Old Ale House', neighborhood: 'East Village', lat: 40.7287612, lng: -73.9897021, drink: 'Light & Dark Ale Pair', par: 2, hazardNote: 'Speed Hole: both mugs count as 1 combined hole', divey: true },
+    { barName: 'Welcome to the Johnsons', neighborhood: 'Lower East Side', lat: 40.7195723, lng: -73.9873459, drink: 'PBR Tallboy Can', par: 3, divey: true },
+    { barName: '169 Bar', neighborhood: 'Lower East Side', lat: 40.7138777, lng: -73.9897569, drink: 'Beer & Shot Combo', par: 4, hazardNote: 'Island Green: finish the shot before touching the beer', divey: true },
+    { barName: 'Ray’s Bar', neighborhood: 'Lower East Side', lat: 40.721182, lng: -73.992504, drink: 'Frozen Margarita', par: 3 },
+    { barName: 'Double Down Saloon', neighborhood: 'East Village', lat: 40.7225431, lng: -73.9857863, drink: 'House Draft Finale', par: 3, hazardNote: '18th Green: lowest total to Par wins the Green Jacket', divey: true },
     { barName: 'Julius’ Bar', neighborhood: 'West Village', drink: 'Cold Draft Lager', par: 3, divey: true },
     { barName: 'Kettle of Fish', neighborhood: 'West Village', drink: 'Midwest Lager Bottle', par: 3, divey: true },
     { barName: 'WXOU Radio Bar', neighborhood: 'West Village', drink: 'Gin & Tonic', par: 3, divey: true },
@@ -191,6 +193,8 @@ export function createDemoPubGolf(): PubGolfCourse {
     number: idx + 1,
     barName: t.barName,
     neighborhood: t.neighborhood,
+    lat: t.lat,
+    lng: t.lng,
     drink: t.drink,
     par: parForDrink(t.drink),
     hazardNote: t.hazardNote,
@@ -252,6 +256,8 @@ export function planAiPubGolf(params: {
     number: idx + 1,
     barName: t.barName,
     neighborhood: t.neighborhood,
+    lat: t.lat,
+    lng: t.lng,
     drink: t.drink,
     par: parForDrink(t.drink),
     hazardNote: t.hazardNote,

@@ -708,7 +708,7 @@ export function App() {
           rating.reviewerId,
           reviewer?.name || loadUser()?.firstName || player.name
         );
-        showToast(photo.tooLarge ? 'Photo too large' : `Saved ${rating.score10.toFixed(1)} / 10!`);
+        showToast(photo.tooLarge ? 'Photo too large' : `Saved ${rating.score10.toFixed(1)}`);
       } catch (error) {
         showToast(liveRoomErrorMessage(error));
       }

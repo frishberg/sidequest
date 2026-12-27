@@ -506,8 +506,8 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
         <div className="sq-route-map-meta">
           <span className="sq-route-map-dot" />
           <span>
-            {orderedPoints.length === stops.length
-              ? `${stops.length} ${theme === 'golf' ? 'holes' : 'stops'}`
+            {orderedPoints.length === stops.length && theme !== 'golf'
+              ? `${stops.length} stops`
               : `${orderedPoints.length}/${stops.length} pinned`}
             {routeMeta
               ? ` · ${routeMeta.miles} mi${routeMeta.mins <= 60 ? ` · ${routeMeta.mins} min${compact ? '' : ' walk'}` : ''}`

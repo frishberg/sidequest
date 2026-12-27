@@ -100,7 +100,7 @@ export const GemsCrawlApp: React.FC<GemsCrawlAppProps> = ({
     );
     onUpdateCrawl({ ...crawl, stops: nextStops });
     setRateStop(null);
-    onToast(`Rated ${rateStop.name} ${score10.toFixed(1)} / 10!`);
+    onToast(`Saved ${score10.toFixed(1)}`);
   };
 
   const livePreviewScore =

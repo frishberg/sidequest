@@ -235,6 +235,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Coconut Crab Curry & Zabb Wings',
       vibeNote: 'Bright, loud, fiery seafood-forward Thai. Start with the wings before the heat builds.',
       transitText: '11 min walk east to East Village',
+      lat: 40.7257377,
+      lng: -73.9927035,
     },
     {
       name: 'Soothr',
@@ -243,6 +245,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Koong Karee & Sukhothai Noodle Soup',
       vibeNote: 'Silky noodle bar energy with deep regional broths and killer cocktails.',
       transitText: '9 min walk south on 2nd Ave',
+      lat: 40.7322692,
+      lng: -73.9873518,
     },
     {
       name: 'Thai Diner',
@@ -252,6 +256,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       vibeNote: 'Retro diner booths meets bold Thai comfort. Split the khao soi so you save room.',
       transitText: '14 min on F train to Elmhurst',
       transitLine: 'F',
+      lat: 40.7207443,
+      lng: -73.9957016,
     },
     {
       name: 'SriPraPhai',
@@ -260,6 +266,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Crispy Watercress Salad & Drunken Noodles',
       vibeNote: 'Queens legend. Order medium-spicy unless the whole crew is brave.',
       transitText: '8 min walk to Elmhurst Ave',
+      lat: 40.746494,
+      lng: -73.899213,
     },
     {
       name: 'Ayada Thai',
@@ -269,6 +277,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       vibeNote: 'Zero-compromise spice levels and wok hei that hits the table sizzling.',
       transitText: '12 min on 7 train toward Midtown',
       transitLine: '7',
+      lat: 40.7434245,
+      lng: -73.8876193,
     },
     {
       name: 'Somtum Der',
@@ -277,6 +287,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Tum Thai Khai Kem & Moo Ping Skewers',
       vibeNote: 'Isan specialist with smoky grilled pork skewers and razor-sharp papaya salads.',
       transitText: '6 min walk to Alphabet City',
+      lat: 40.7253267,
+      lng: -73.9844468,
     },
     {
       name: 'Ugly Baby',
@@ -285,6 +297,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Khao Soi & Kang Hoh',
       vibeNote: 'Unapologetically regional and fiery. Keep Thai iced tea on standby.',
       transitText: '10 min walk north',
+      lat: 40.6779351,
+      lng: -73.9960483,
     },
     {
       name: 'Chalong',
@@ -293,6 +307,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Southern Yellow Crab Curry & Roti',
       vibeNote: 'Southern Thai powerhouse with flaky roti built for scooping every drop of curry.',
       transitText: 'Final stop',
+      lat: 40.7639563,
+      lng: -73.9889775,
     },
   ],
   'nyc:ramen': [
@@ -304,6 +320,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       vibeNote: 'House-made wavy noodles and rich, balanced pork-seafood broth.',
       transitText: '12 min on R/W to Union Square',
       transitLine: 'R',
+      lat: 40.7503151,
+      lng: -73.9844819,
     },
     {
       name: 'Ramen Ishida',
@@ -312,6 +330,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'New Tokyo Style Shoyu',
       vibeNote: 'Crystal-clear chicken shoyu broth with insane aroma oil precision.',
       transitText: '7 min walk to East Village',
+      lat: 40.7195965,
+      lng: -73.9883524,
     },
     {
       name: 'Minca',
@@ -320,6 +340,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Shio Pork & Spicy Miso',
       vibeNote: 'Old-school NYC staple. Cash-only energy and deep, comforting bowls.',
       transitText: '8 min walk west',
+      lat: 40.7240023,
+      lng: -73.9829652,
     },
     {
       name: 'Nakamura',
@@ -329,6 +351,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       vibeNote: 'Tiny counter with Michelin-pedigree broth clarity.',
       transitText: '15 min on F train to Brooklyn',
       transitLine: 'F',
+      lat: 40.7179656,
+      lng: -73.9851246,
     },
     {
       name: 'Okiboru House of Tsukemen',
@@ -337,6 +361,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Signature Dipping Tsukemen',
       vibeNote: 'Thick cold noodles dipped into a super-concentrated 12-hour fish-pork broth.',
       transitText: 'Final stop',
+      lat: 40.7193755,
+      lng: -73.9897046,
     },
   ],
   'nyc:tacos': [
@@ -348,6 +374,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       vibeNote: 'Spit-roasted pork shaved straight onto hand-pressed tortillas. Non-negotiable opener.',
       transitText: '14 min on L train to 1st Ave',
       transitLine: 'L',
+      lat: 40.7420513,
+      lng: -74.0048973,
     },
     {
       name: 'Taqueria Ramirez',
@@ -356,6 +384,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Suadero & Campechano',
       vibeNote: 'Mexico City street-stall perfection with crispy confit beef and bright salsa verde.',
       transitText: '10 min walk toward Williamsburg',
+      lat: 40.7278863,
+      lng: -73.9570052,
     },
     {
       name: 'Birria-Landia',
@@ -365,6 +395,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       vibeNote: 'Crisp red-dipped tortillas and rich spiced beef consome for dunking.',
       transitText: '15 min on G/L train',
       transitLine: 'G',
+      lat: 40.7139819,
+      lng: -73.9520455,
     },
     {
       name: 'Tacos El Bronco',
@@ -373,6 +405,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Al Pastor & Lengua',
       vibeNote: 'Brooklyn truck institution with generous scoops of pineapple and charred onions.',
       transitText: '12 min walk south',
+      lat: 40.6500425,
+      lng: -74.0091831,
     },
     {
       name: 'Carnitas Ramirez',
@@ -381,6 +415,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Surtida & Costilla Carnitas',
       vibeNote: 'Every cut of slow-cooked pork, tender and crisp at the same time.',
       transitText: 'Final stop',
+      lat: 40.7224776,
+      lng: -73.982765,
     },
   ],
   'chicago:pizza': [
@@ -391,6 +427,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Sausage Tavern-Style Thin Crust',
       vibeNote: 'The blueprint for Chicago cracker-thin tavern cut. Crispy squares from edge to center.',
       transitText: '20 min drive north',
+      lat: 41.7392889,
+      lng: -87.7212823,
     },
     {
       name: 'Pequod’s Pizza',
@@ -400,6 +438,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       vibeNote: 'That famous charred cheese halo around the rim. Pace yourself here.',
       transitText: '12 min on Brown Line',
       transitLine: 'BRN',
+      lat: 41.9219163,
+      lng: -87.6643863,
     },
     {
       name: 'Spacca Napoli',
@@ -408,6 +448,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Margherita & Pistacchio',
       vibeNote: 'Authentic leopard-spotted Neapolitan pies baked in a wood-fired oven.',
       transitText: '15 min walk south',
+      lat: 41.9632016,
+      lng: -87.6737278,
     },
     {
       name: 'Zarella Pizzeria',
@@ -416,6 +458,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Artisan Tavern & Hot Honey',
       vibeNote: 'High-energy dining room with ultra-crisp dough and sharp provolone.',
       transitText: '10 min walk to West Loop',
+      lat: 41.8917574,
+      lng: -87.6337956,
     },
     {
       name: 'Lou Malnati’s',
@@ -424,6 +468,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Buttercrust Classic Deep Dish',
       vibeNote: 'Classic closer: flaky buttercrust, vine-ripened tomato sauce, and sliced mozzarella.',
       transitText: 'Final stop',
+      lat: 41.9025581,
+      lng: -87.6285189,
     },
   ],
   'chicago:thai': [
@@ -434,6 +480,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Khao Soi & Northern Larb',
       vibeNote: 'Tiny, beloved Northern Thai gem with rich curry noodles and fiery salads.',
       transitText: '11 min drive to Uptown',
+      lat: 41.9546741,
+      lng: -87.6887791,
     },
     {
       name: 'Immm Rice & Beyond',
@@ -443,6 +491,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       vibeNote: 'Bangkok street-market counter with steam-table gems and bold spice.',
       transitText: '14 min on Red Line south',
       transitLine: 'RED',
+      lat: 41.9720649,
+      lng: -87.6598663,
     },
     {
       name: 'Aroy Thai',
@@ -451,6 +501,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Pad See Ew & Duck Curry',
       vibeNote: 'Deep wok char on the wide rice noodles and super consistent sauces.',
       transitText: '15 min toward Logan Square',
+      lat: 41.966538,
+      lng: -87.679232,
     },
     {
       name: 'Opart Thai House',
@@ -459,6 +511,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Tiger Cry Beef & Spicy Basil',
       vibeNote: 'Chicago institution with smoky grilled beef and serious chili heat.',
       transitText: '10 min walk to Pilsen edge',
+      lat: 41.8555434,
+      lng: -87.6858426,
     },
     {
       name: 'JJ Thai Street Food',
@@ -467,6 +521,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Crab Fried Rice & Thai Iced Tea',
       vibeNote: 'Casual counter serving fragrant, high-heat street classics.',
       transitText: 'Final stop',
+      lat: 41.8958892,
+      lng: -87.6704013,
     },
   ],
   'la:tacos': [
@@ -477,6 +533,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Al Pastor off the Trompo',
       vibeNote: 'Crisp pineapple flicked straight from the spit into your taco. Pure LA magic.',
       transitText: '12 min drive east',
+      lat: 34.0468627,
+      lng: -118.3451404,
     },
     {
       name: 'Mariscos Jalisco',
@@ -485,6 +543,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Tacos de Camaron',
       vibeNote: 'Golden fried shrimp tacos drowned in cool avocado and fresh salsa.',
       transitText: '9 min drive to Arts District',
+      lat: 34.0211071,
+      lng: -118.2128274,
     },
     {
       name: 'Sonoratown',
@@ -493,6 +553,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Costilla on Flour Tortilla',
       vibeNote: 'Mesquite-grilled carne asada wrapped in handmade San Luis Rio Colorado flour tortillas.',
       transitText: '10 min drive north',
+      lat: 34.041615,
+      lng: -118.252184,
     },
     {
       name: 'Villa’s Tacos',
@@ -501,6 +563,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Blue Corn Quesataco Trio',
       vibeNote: 'Hand-pressed blue corn tortillas griddled with crispy cheese and crema.',
       transitText: '14 min drive west',
+      lat: 34.1086004,
+      lng: -118.1969425,
     },
     {
       name: 'Tire Shop Taqueria',
@@ -509,6 +573,8 @@ const CURATED_DB: Record<string, SpotTemplate[]> = {
       order: 'Charcoal Carne Asada',
       vibeNote: 'Smoke-kissed beef chopped to order over glowing mesquite coals.',
       transitText: 'Final stop',
+      lat: 33.9308738,
+      lng: -118.2651646,
     },
   ],
 };
