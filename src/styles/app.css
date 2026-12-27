@@ -3405,7 +3405,7 @@
 
 .tweaker-form {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   align-items: center;
 }
 
@@ -3417,6 +3417,16 @@
 
 .tweaker-send {
   white-space: nowrap;
+}
+
+.tweaker-bar.tweaker-golf .tweaker-send {
+  background: #8ecae6;
+  border-color: #13294b;
+  color: #13294b;
+}
+
+.tweaker-bar.tweaker-golf .tweaker-send:hover:not(:disabled) {
+  background: #b5e3f5;
 }
 
 .tweaker-chips {

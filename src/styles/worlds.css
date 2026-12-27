@@ -205,8 +205,6 @@
   border-radius: 6px;
   background: #fdfbf5;
   border: 1.5px solid #13294b;
-  outline: 1px solid rgba(19, 41, 75, 0.18);
-  outline-offset: -6px;
   box-shadow: 0 6px 20px rgba(19, 41, 75, 0.08);
   color: #13294b;
 }

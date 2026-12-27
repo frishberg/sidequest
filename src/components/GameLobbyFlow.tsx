@@ -1380,7 +1380,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             <RouteTweakerBar
               accent={game === 'golf' ? 'golf' : 'warm'}
               defaultOpen
-              placeholder={game === 'food' ? 'Try: add a dessert stop' : 'Try: swap hole 3 for a dive bar'}
+              placeholder={game === 'food' ? 'Add a dessert stop' : 'Add a dive bar'}
               onSubmitPrompt={handleTweakPlannedRoute}
             />
 
@@ -1403,7 +1403,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               <div className="lobby-roster-head">
                 <div className="lobby-roster-title">
                   <MapPin size={16} />
-                  <strong>{planAreaLabel} Route</strong>
+                  <strong>{game === 'golf' ? 'Route' : `${planAreaLabel} Route`}</strong>
                 </div>
                 <button
                   type="button"

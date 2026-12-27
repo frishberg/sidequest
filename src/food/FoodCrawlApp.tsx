@@ -85,15 +85,19 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
       .sort((a, b) => b.avg - a.avg);
 
     const visitedStops = ratedList.length;
-    const leader = ratedList[0] || null;
     const avgScore =
       ratedList.length > 0
         ? ratedList.reduce((sum, item) => sum + item.avg, 0) / ratedList.length
         : null;
     const nextStop = crawl.stops.find((s) => Object.keys(s.ratings).length === 0) || null;
 
-    return { ratedList, visitedStops, leader, avgScore, nextStop };
+    return { ratedList, visitedStops, avgScore, nextStop };
   }, [crawl]);
+  const currentStop = stats.nextStop;
+  const currentStopIndex = currentStop
+    ? crawl.stops.findIndex((stop) => stop.id === currentStop.id)
+    : -1;
+  const nextStop = currentStopIndex >= 0 ? crawl.stops[currentStopIndex + 1] || null : null;
 
   const activeReviewer =
     standingsView === 'all'
@@ -194,19 +198,21 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
           {/* Summary Stat Strip */}
           <div className="stats-strip">
             <div className="box stat-card stat-leader">
-              <span className="stat-label">Current #1</span>
+              <span className="stat-label">
+                {currentStop ? `Current #${currentStop.number}` : 'Current'}
+              </span>
               <strong className="stat-val">
-                {stats.leader
-                  ? `${stats.leader.stop.name} · ${stats.leader.avg.toFixed(1)}`
-                  : 'First bite up'}
+                {currentStop?.name || 'All stops rated'}
               </strong>
             </div>
             <div className="box stat-card">
               <span className="stat-label">Next Up</span>
               <strong className="stat-val">
-                {stats.nextStop
-                  ? `${stats.nextStop.time} ${stats.nextStop.name}`
-                  : `All ${crawl.stops.length} conquered!`}
+                {currentStop
+                  ? nextStop
+                    ? `${nextStop.time} ${nextStop.name}`
+                    : 'Last stop'
+                  : 'All stops rated'}
               </strong>
             </div>
           </div>
@@ -304,7 +310,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
 
           {!readOnly && <RouteTweakerBar
             accent="warm"
-            placeholder="Try: add a dessert stop"
+            placeholder="Add a dessert stop"
             onSubmitPrompt={async (prompt) => {
               if (hasLiveAiConfigured()) {
                 try {
@@ -454,7 +460,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                         const r = stop.ratings[member.id];
                         return (
                           <span key={member.id} className={`rating-status-chip ${r ? 'is-rated' : 'is-unrated'}`}>
-                            <span className="swatch" style={{ background: member.color }} />
+                            <span className="swatch" style={{ background: r ? member.color : '#9ca3af' }} />
                             {member.name}{r ? ` ${r.score10.toFixed(1)}` : ''}
                           </span>
                         );

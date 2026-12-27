@@ -553,7 +553,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
 
           {!readOnly && <RouteTweakerBar
             accent="golf"
-            placeholder="Try: swap hole 3 for a dive bar"
+            placeholder="Add a dive bar"
             onSubmitPrompt={async (prompt) => {
               if (hasLiveAiConfigured()) {
                 try {
