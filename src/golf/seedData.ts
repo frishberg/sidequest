@@ -220,7 +220,7 @@ export function createDemoPubGolf(): PubGolfCourse {
 
   return {
     id: 'nyc-9-hole-classic',
-    title: 'West Village to LES 9-Hole',
+    title: 'West Village to LES 9‑Hole',
     city: 'West Village & LES, NYC',
     activityMode: 'constant_random',
     constantRule: CONSTANT_RULES[0],
@@ -268,7 +268,7 @@ export function planAiPubGolf(params: {
 
   return {
     id: `golf-${Date.now()}`,
-    title: `${areaClean} ${count}-Hole`,
+    title: `${areaClean} ${count}‑Hole`,
     city: areaClean,
     activityMode: params.activityMode,
     constantRule: params.constantRule || pickRandom(CONSTANT_RULES),
