@@ -721,20 +721,28 @@
 }
 
 .home-shell .home-hero {
-  padding-top: 2px !important;
-  margin-bottom: 10px !important;
+  padding-top: 10px !important;
+  margin-bottom: 26px !important;
 }
 
 .home-shell .home-title {
-  margin-bottom: 4px !important;
+  margin-bottom: 10px !important;
 }
 
 .home-shell .app-launcher-grid {
-  gap: 10px !important;
+  gap: 14px !important;
 }
 
 .home-shell .launcher-card {
-  padding: 15px 17px !important;
+  padding: 20px 20px 21px !important;
+  gap: 6px !important;
+}
+
+.home-shell .launcher-desc {
+  max-width: none !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Account Bottom Sheet */

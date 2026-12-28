@@ -155,7 +155,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <Utensils size={19} strokeWidth={2.3} />
               </div>
             </div>
-            <p className="launcher-desc">Plan a neighborhood food route and rate every stop together.</p>
+            <p className="launcher-desc">Rate every stop on a food crawl.</p>
           </button>
 
           {/* App 4: Roll Call (AYCE Sushi) — Hidden Gems archived in code for now */}
@@ -171,7 +171,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <Fish size={19} strokeWidth={2.3} />
               </div>
             </div>
-            <p className="launcher-desc">All-you-can-eat sushi tally with a fullscreen table counter.</p>
+            <p className="launcher-desc">Count every piece of sushi.</p>
           </button>
           {/* App 3: Pub Golf */}
           <button
@@ -186,7 +186,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <Flag size={18} strokeWidth={2.4} />
               </div>
             </div>
-            <p className="launcher-desc">Bar crawl scorecard with pars, penalties, and house rules.</p>
+            <p className="launcher-desc">Par for every drink, bar to bar.</p>
           </button>
 
             </section>
