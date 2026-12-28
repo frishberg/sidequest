@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Sidequest · Home concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400..800&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Fredoka:wght@600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@600;700&family=Shrikhand&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --ink:#1b1714; --cream:#fbf7ef;
+  --food:#f7c234; --food-pale:#fff3cc;
+  --sushi:#f26a4b; --sushi-pale:#ffe3da;
+  --navy:#13294b; --sky:#8ecae6; --gold:#f4cf65; --golf-pale:#e3f1f8;
+  --brand:#ef4a3c;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --bar:52px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:#e9e4da;overflow:hidden}
+button,input{font:inherit;color:inherit;border:none;background:none}
+button{cursor:pointer}
+.f-food{font-family:'Shrikhand',Georgia,serif;font-weight:400}
+.f-sushi{font-family:'Fredoka',sans-serif;font-weight:700}
+.f-golf{font-family:'Fraunces',Georgia,serif;font-weight:800;letter-spacing:-.02em}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ---------- concept switcher ---------- */
+.switcher{position:fixed;inset:0 0 auto 0;height:calc(var(--bar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0;z-index:50;display:flex;align-items:center;gap:8px;background:rgba(20,18,16,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff}
+.switcher .label{flex:1;min-width:0;font:700 13px 'DM Sans';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
+.switcher .label span{opacity:.55;font-weight:600;margin-right:6px}
+.pills{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.08);position:relative}
+.pills button{position:relative;z-index:1;width:32px;height:30px;border-radius:9px;font:700 13px 'JetBrains Mono';color:rgba(255,255,255,.6);transition:color .2s var(--ease)}
+.pills button.on{color:var(--ink)}
+.pills .thumb{position:absolute;top:3px;left:3px;width:32px;height:30px;border-radius:9px;background:#fff;transition:transform .24s var(--ease)}
+
+.stage{position:fixed;inset:calc(var(--bar) + env(safe-area-inset-top)) 0 0 0;display:grid;place-items:center}
+.phone{position:relative;width:100%;height:100%;overflow:hidden}
+@media (min-width:600px){
+  .phone{width:390px;height:min(780px,calc(100% - 40px));border-radius:44px;box-shadow:0 0 0 10px #141210,0 30px 80px rgba(0,0,0,.35)}
+}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateX(16px);transition:opacity .16s ease-out,transform .16s ease-out,visibility 0s linear .16s}
+.screen.on{opacity:1;visibility:visible;transform:none;transition:opacity .26s var(--ease) .06s,transform .32s var(--ease) .06s,visibility 0s}
+.screen.left{transform:translateX(-16px)}
+.screen.on .rise{animation:rise .5s var(--ease) both}
+.screen.on .rise:nth-child(2){animation-delay:.05s}
+.screen.on .rise:nth-child(3){animation-delay:.1s}
+.screen.on .rise:nth-child(4){animation-delay:.15s}
+.screen.on .rise:nth-child(5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* shared bits */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:8px;font:800 17px 'Bricolage Grotesque';letter-spacing:-.02em}
+.logo i{width:28px;height:28px;border-radius:9px;background:var(--brand);display:grid;place-items:center}
+.logo i svg{width:14px;height:14px}
+.avatar{width:34px;height:34px;border-radius:50%;background:#e5e3b5;border:1.5px solid var(--ink);display:grid;place-items:center;font:800 13px 'DM Sans'}
+.press{transition:transform .16s var(--ease),box-shadow .16s var(--ease)}
+.press:active{transform:translateY(3px) scale(.985)}
+.art{display:block}
+
+/* ========== 1 · POSTER ========== */
+.c1{background:#fff8ec}
+.c1 .hero{padding:22px 22px 16px;flex-shrink:0}
+.c1 .eyebrow{font:700 11px 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase;color:#a3784a;display:flex;align-items:center;gap:7px}
+.c1 .eyebrow b{width:7px;height:7px;border-radius:50%;background:#2fb36a;box-shadow:0 0 0 0 rgba(47,179,106,.5);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 7px rgba(47,179,106,0)}100%{box-shadow:0 0 0 0 rgba(47,179,106,0)}}
+.c1 h1{margin-top:10px;font:800 38px/1.02 'Bricolage Grotesque';letter-spacing:-.035em}
+.c1 h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--food) 62%,var(--food) 92%,transparent 92%)}
+.c1 .deck{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:0 18px 96px}
+.c1 .tile{flex:1;min-height:92px;max-height:150px;position:relative;overflow:hidden;border-radius:24px;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;justify-content:center;padding:0 22px;text-align:left}
+.c1 .tile:active{box-shadow:0 1px 0 var(--ink)}
+.c1 .tile h2{font-size:29px;line-height:1;position:relative;z-index:1}
+.c1 .tile p{margin-top:6px;font-size:14px;font-weight:600;opacity:.72;position:relative;z-index:1}
+.c1 .tile .art{position:absolute;right:-14px;top:50%;width:min(132px,34vw);height:min(132px,34vw);transform:translateY(-50%) rotate(-12deg);transition:transform .4s var(--ease)}
+.c1 .tile:hover .art{transform:translateY(-50%) rotate(-4deg) scale(1.05)}
+.c1 .t-food{background:var(--food)}
+.c1 .t-sushi{background:var(--sushi)}
+.c1 .t-golf{background:var(--navy);color:#fff;box-shadow:0 4px 0 var(--sky);border-color:var(--navy)}
+.c1 .t-golf:active{box-shadow:0 1px 0 var(--sky)}
+.c1 .t-golf h2{color:var(--gold)}
+.dock{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:99px;background:#fff;box-shadow:0 8px 28px rgba(27,23,20,.14),0 0 0 1px rgba(27,23,20,.06)}
+.dock button{width:54px;height:44px;border-radius:99px;display:grid;place-items:center;color:#6b625a}
+.dock button.on{background:var(--ink);color:#fff}
+.dock svg{width:21px;height:21px}
+
+/* ========== 2 · TICKETS ========== */
+.c2{background:#f3ead8;background-image:radial-gradient(rgba(120,90,40,.09) 1px,transparent 1px);background-size:6px 6px}
+.c2 .hero{padding:20px 24px 14px;flex-shrink:0}
+.c2 h1{font:400 44px/0.95 'Instrument Serif';letter-spacing:-.01em}
+.c2 h1 i{color:var(--brand)}
+.c2 .sub{margin-top:8px;font:700 10.5px 'JetBrains Mono';letter-spacing:.16em;text-transform:uppercase;color:#9a7f57}
+.c2 .stack{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 18px 22px}
+.ticket{--bg:#fff;position:relative;display:flex;flex:1;max-height:116px;min-height:82px;text-align:left;filter:drop-shadow(0 3px 0 rgba(27,23,20,.85));transition:transform .3s var(--ease),filter .2s}
+.ticket:nth-child(1){transform:rotate(-1.4deg)}
+.ticket:nth-child(2){transform:rotate(1deg) translateX(4px)}
+.ticket:nth-child(3){transform:rotate(-.6deg)}
+.ticket:active{transform:rotate(0) translateY(2px);filter:drop-shadow(0 1px 0 rgba(27,23,20,.85))}
+.ticket .main,.ticket .stub{background:var(--bg);border:2px solid var(--ink);height:100%}
+.ticket .main{flex:1;min-width:0;border-radius:16px 4px 4px 16px;border-right:none;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;
+  -webkit-mask:radial-gradient(circle 9px at 100% 0,transparent 8px,#000 9px) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,transparent 8px,#000 9px) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle 9px at 100% 0,transparent 8px,#000 9px) top/100% 51% no-repeat,radial-gradient(circle 9px at 100% 100%,transparent 8px,#000 9px) bottom/100% 51% no-repeat}
+.ticket .stub{width:86px;flex-shrink:0;border-radius:4px 16px 16px 4px;border-left:2px dashed var(--ink);display:grid;place-items:center;position:relative;
+  -webkit-mask:radial-gradient(circle 9px at 0 0,transparent 8px,#000 9px) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,transparent 8px,#000 9px) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle 9px at 0 0,transparent 8px,#000 9px) top/100% 51% no-repeat,radial-gradient(circle 9px at 0 100%,transparent 8px,#000 9px) bottom/100% 51% no-repeat}
+.ticket .stub .art{width:56px;height:56px}
+.ticket .no{font:700 9.5px 'JetBrains Mono';letter-spacing:.14em;opacity:.55;text-transform:uppercase}
+.ticket h2{font-size:25px;line-height:1.05;margin-top:3px}
+.ticket p{font-size:13px;font-weight:600;opacity:.7;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-food{--bg:var(--food)} .tk-sushi{--bg:var(--sushi-pale)} .tk-golf{--bg:var(--golf-pale)}
+.tk-golf h2{color:var(--navy)}
+.c2 .codebar{flex-shrink:0;margin:0 18px calc(18px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:16px;background:var(--ink);color:#fff}
+.c2 .codebar span{flex:1;font:700 14px 'DM Sans'}
+.c2 .codebar span small{display:block;font:600 10px 'JetBrains Mono';letter-spacing:.12em;opacity:.5;text-transform:uppercase}
+.c2 .codebar button{height:40px;padding:0 16px;border-radius:11px;background:#fff;color:var(--ink);font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px}
+.c2 .codebar svg{width:16px;height:16px}
+
+/* ========== 3 · SPOTLIGHT ========== */
+.c3{background:#fff}
+.c3 .greet{padding:18px 22px 6px;flex-shrink:0}
+.c3 .greet small{font:600 13px 'DM Sans';color:#8a8178}
+.c3 .greet h1{font:800 30px/1.05 'Bricolage Grotesque';letter-spacing:-.03em;margin-top:2px}
+.c3 .rail{flex:1;min-height:0;display:flex;align-items:center;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 44px 8px;scrollbar-width:none;overscroll-behavior-x:contain}
+.c3 .rail::-webkit-scrollbar{display:none}
+.c3 .card{container-type:size;scroll-snap-align:center;flex:0 0 100%;height:100%;max-height:480px;border-radius:30px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;text-align:left;transform:scale(var(--s,1));transition:transform .25s var(--ease);box-shadow:0 18px 40px -18px rgba(27,23,20,.45)}
+.c3 .card .art{position:absolute;left:50%;top:40%;width:min(72cqw,52cqh);height:min(72cqw,52cqh);transform:translate(-50%,-50%);transition:transform .6s var(--ease)}
+.c3 .card.active .art{transform:translate(-50%,-52%) rotate(-6deg)}
+.c3 .card h2{font-size:34px;line-height:1;position:relative}
+.c3 .card p{font-size:15px;font-weight:600;opacity:.75;margin-top:6px;position:relative}
+.c3 .card .tag{position:absolute;top:18px;left:18px;font:700 10.5px 'JetBrains Mono';letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.7);backdrop-filter:blur(6px)}
+.c3 .k-food{background:linear-gradient(170deg,#ffe48a,#f7c234)}
+.c3 .k-sushi{background:linear-gradient(170deg,#ffb39f,#f26a4b)}
+.c3 .k-golf{background:linear-gradient(170deg,#24457a,#13294b);color:#fff}
+.c3 .k-golf h2{color:var(--gold)}
+.c3 .k-golf .tag{background:rgba(255,255,255,.14);color:#cfe7f3}
+.c3 .dots{display:flex;justify-content:center;gap:6px;padding:8px 0 2px;flex-shrink:0}
+.c3 .dots i{width:6px;height:6px;border-radius:99px;background:#d9d3cb;transition:width .3s var(--ease),background .3s}
+.c3 .dots i.on{width:20px;background:var(--ink)}
+.c3 .ctas{display:flex;gap:10px;padding:12px 22px calc(20px + env(safe-area-inset-bottom));flex-shrink:0}
+.c3 .ctas button{height:54px;border-radius:16px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.c3 .host{flex:1;background:var(--ink);color:#fff}
+.c3 .join{width:120px;background:#f2eee8}
+.c3 .ctas svg{width:18px;height:18px}
+
+/* ========== 4 · BENTO ========== */
+.c4{background:#f1ede5}
+.c4 .head{padding:18px 20px 12px;flex-shrink:0;display:flex;align-items:flex-end;justify-content:space-between}
+.c4 h1{font:800 32px/1 'Bricolage Grotesque';letter-spacing:-.035em}
+.c4 .head small{font:700 10.5px 'JetBrains Mono';letter-spacing:.12em;text-transform:uppercase;color:#988e82;display:block;margin-bottom:6px}
+.c4 .bento{flex:1;min-height:0;display:grid;grid-template-columns:1.08fr 1fr;grid-template-rows:1fr 1fr auto;gap:10px;padding:0 16px calc(16px + env(safe-area-inset-bottom))}
+.c4 .b{border-radius:26px;position:relative;overflow:hidden;padding:16px;text-align:left;display:flex;flex-direction:column}
+.c4 .b h2{font-size:24px;line-height:1;position:relative;z-index:1}
+.c4 .b p{font-size:12.5px;font-weight:600;opacity:.72;margin-top:5px;position:relative;z-index:1;line-height:1.25}
+.c4 .b .go{position:absolute;right:12px;bottom:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center;z-index:1;transition:transform .25s var(--ease)}
+.c4 .b:hover .go{transform:translateX(3px)}
+.c4 .b .go svg{width:16px;height:16px}
+.c4 .b-food{grid-row:1/3;background:var(--food)}
+.c4 .b-food .art{position:absolute;left:-8%;bottom:-6%;width:105%;height:auto;aspect-ratio:1;transform:rotate(-10deg)}
+.c4 .b-food h2{font-size:28px}
+.c4 .b-sushi{background:var(--sushi)}
+.c4 .b-golf{background:var(--navy);color:#fff}
+.c4 .b-golf h2{color:var(--gold)}
+.c4 .b-golf .go{background:var(--sky)}
+.c4 .b-sushi .art,.c4 .b-golf .art{position:absolute;right:-14px;bottom:-12px;width:112px;height:112px;transform:rotate(-10deg)}
+.c4 .b-join{grid-column:1/3;background:#fff;flex-direction:row;align-items:center;gap:12px;padding:12px 12px 12px 16px;border:1.5px solid rgba(27,23,20,.08)}
+.c4 .b-join .k{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;flex-shrink:0}
+.c4 .b-join .k svg{width:19px;height:19px}
+.c4 .boxes{flex:1;min-width:0;display:flex;gap:5px;justify-content:flex-end}
+.c4 .boxes input{flex:1 1 0;min-width:0;max-width:34px;width:auto;height:42px;border-radius:10px;background:#f4f1ea;text-align:center;font:800 18px 'JetBrains Mono';text-transform:uppercase;outline:none;border:1.5px solid transparent;transition:border-color .15s,background .15s,transform .15s var(--ease)}
+.c4 .boxes input:focus{border-color:var(--ink);background:#fff;transform:translateY(-1px)}
+.c4 .b-join strong{font-size:14.5px;font-weight:800;line-height:1.15;white-space:nowrap}
+.c4 .b-join strong small{display:block;font-size:11.5px;font-weight:600;color:#8a8178}
+
+/* ========== 5 · AFTER DARK ========== */
+.c5{background:radial-gradient(120% 70% at 85% 0%,#3a2a6e 0%,rgba(58,42,110,0) 55%),linear-gradient(180deg,#141632 0%,#0c0d1d 100%);color:#f6efe3}
+.c5 .stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 32% 8%,#fff8 50%,transparent 51%),radial-gradient(1.4px 1.4px at 70% 22%,#fffa 50%,transparent 51%),radial-gradient(1px 1px at 88% 40%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 8% 52%,#fff6 50%,transparent 51%),radial-gradient(1.2px 1.2px at 55% 12%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 92% 70%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 22% 78%,#fff5 50%,transparent 51%);animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.55}}
+.c5 .moon{position:absolute;right:26px;top:66px;width:46px;height:46px;border-radius:50%;background:#fbe9b7;box-shadow:0 0 40px 8px rgba(251,233,183,.25);-webkit-mask:radial-gradient(circle 20px at 34px 14px,transparent 98%,#000);mask:radial-gradient(circle 20px at 34px 14px,transparent 98%,#000)}
+.c5 .topbar .logo{color:#fff}
+.c5 .avatar{background:#2a2c52;border-color:#4b4e85;color:#fff}
+.c5 .hero{padding:28px 24px 0;position:relative;flex-shrink:0}
+.c5 h1{font:400 54px/.92 'Instrument Serif';letter-spacing:-.01em}
+.c5 h1 i{color:var(--gold)}
+.c5 .hero p{margin-top:10px;font:600 14px 'DM Sans';color:#b9b3d6}
+.c5 .sheet{flex:1;min-height:0;position:relative;margin:6px 0 0;container-type:size}
+.sticker{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;transition:transform .35s var(--ease),filter .35s var(--ease)}
+.sticker .blob{width:min(var(--w,138px),27cqh);height:min(var(--w,138px),27cqh);border-radius:34%;display:grid;place-items:center;border:6px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:box-shadow .35s var(--ease)}
+.sticker .blob .art{width:76%;height:76%}
+.sticker h2{font-size:22px;line-height:1;margin-top:8px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.sticker small{font:700 10px 'JetBrains Mono';letter-spacing:.14em;text-transform:uppercase;color:#9d97c2}
+.sticker:active{transform:rotate(0) scale(1.04)!important}
+.sticker:active .blob{box-shadow:0 18px 36px rgba(0,0,0,.55)}
+.s-food{left:8%;top:3%;transform:rotate(-8deg)} .s-food .blob{background:var(--food)}
+.s-sushi{right:7%;top:20%;transform:rotate(7deg)} .s-sushi .blob{background:var(--sushi);border-radius:50%}
+.s-golf{left:17%;top:51%;transform:rotate(-3deg)} .s-golf .blob{background:var(--sky);border-radius:28px}
+.s-golf h2{color:var(--gold)}
+.c5 .glow{flex-shrink:0;margin:0 22px calc(20px + env(safe-area-inset-bottom));height:54px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;gap:9px;font:800 15px 'DM Sans';color:#fff;backdrop-filter:blur(8px)}
+.c5 .glow svg{width:18px;height:18px;color:var(--gold)}
+@media (max-width:350px){.c4 .b-join strong small{display:none}.c4 .boxes{gap:4px}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="pizza" viewBox="0 0 120 120">
+      <path d="M18 30 Q60 6 102 30 L62 110 Q60 114 58 110 Z" fill="#ffd24d" stroke="#1b1714" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M26 40 Q60 22 94 40 L60 106 Z" fill="#ffb648" opacity=".55"/>
+      <path d="M14 28 Q60 0 106 28" fill="none" stroke="#1b1714" stroke-width="18" stroke-linecap="round"/>
+      <path d="M14 28 Q60 0 106 28" fill="none" stroke="#d7913a" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="46" cy="44" r="8.5" fill="#e2553b" stroke="#1b1714" stroke-width="3.5"/>
+      <circle cx="74" cy="48" r="7.5" fill="#e2553b" stroke="#1b1714" stroke-width="3.5"/>
+      <circle cx="60" cy="74" r="7" fill="#e2553b" stroke="#1b1714" stroke-width="3.5"/>
+      <path d="M38 62 q4 6 0 12" fill="none" stroke="#1b1714" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="sushi" viewBox="0 0 120 120">
+      <rect x="18" y="58" width="84" height="38" rx="19" fill="#fffaf0" stroke="#1b1714" stroke-width="4.5"/>
+      <path d="M26 66 q34 -14 70 0" stroke="#e8dcc6" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M12 60 Q16 34 60 32 Q104 32 108 60 Q104 70 60 68 Q16 70 12 60 Z" fill="#ff8a6a" stroke="#1b1714" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M36 38 q-4 12 -2 26 M58 34 q-4 14 -2 32 M80 36 q-4 13 -2 30" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" opacity=".85"/>
+      <rect x="52" y="54" width="16" height="44" rx="3" fill="#24302a" stroke="#1b1714" stroke-width="3.5"/>
+    </symbol>
+    <symbol id="golf" viewBox="0 0 120 120">
+      <ellipse cx="60" cy="100" rx="46" ry="11" fill="#7ac38a" stroke="#1b1714" stroke-width="4"/>
+      <ellipse cx="66" cy="99" rx="8" ry="3" fill="#1b1714"/>
+      <path d="M66 99 V20" stroke="#1b1714" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M68 20 L100 31 L68 43 Z" fill="#ef4a3c" stroke="#1b1714" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="38" cy="86" r="13" fill="#fff" stroke="#1b1714" stroke-width="4"/>
+      <circle cx="34" cy="83" r="1.8" fill="#1b1714" opacity=".35"/><circle cx="41" cy="82" r="1.8" fill="#1b1714" opacity=".35"/><circle cx="37" cy="89" r="1.8" fill="#1b1714" opacity=".35"/><circle cx="43" cy="88" r="1.8" fill="#1b1714" opacity=".35"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M14 9l2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M8 20 15 4" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="7" cy="9" r="2.4" fill="#fff"/></symbol>
+  </defs>
+</svg>
+
+<header class="switcher">
+  <div class="label" id="label"><span>1/5</span>Poster</div>
+  <div class="pills" id="pills"><i class="thumb" id="thumb"></i></div>
+</header>
+
+<main class="stage">
+<div class="phone">
+
+  <!-- 1 POSTER -->
+  <section class="screen c1" data-name="Poster">
+    <div class="topbar rise"><div class="logo"><i><svg><use href="#i-logo"/></svg></i>sidequest</div><div class="avatar">K</div></div>
+    <div class="hero rise">
+      <div class="eyebrow"><b></b><span class="clock">Tonight</span></div>
+      <h1>Pick tonight's<br><em>side quest.</em></h1>
+    </div>
+    <div class="deck">
+      <button class="tile t-food press rise"><h2 class="f-food">Two Bites</h2><p>Rate every stop.</p><svg class="art"><use href="#pizza"/></svg></button>
+      <button class="tile t-sushi press rise"><h2 class="f-sushi">Roll Call</h2><p>Count every piece.</p><svg class="art"><use href="#sushi"/></svg></button>
+      <button class="tile t-golf press rise"><h2 class="f-golf">Pub Golf</h2><p>Par every drink.</p><svg class="art"><use href="#golf"/></svg></button>
+    </div>
+    <nav class="dock"><button class="on"><svg><use href="#i-home"/></svg></button><button><svg><use href="#i-hist"/></svg></button><button><svg><use href="#i-key"/></svg></button></nav>
+  </section>
+
+  <!-- 2 TICKETS -->
+  <section class="screen c2" data-name="Ticket stubs">
+    <div class="topbar rise"><div class="logo"><i><svg><use href="#i-logo"/></svg></i>sidequest</div><div class="avatar">K</div></div>
+    <div class="hero rise">
+      <h1>Admit the<br><i>whole crew.</i></h1>
+      <div class="sub">Three games · one room code</div>
+    </div>
+    <div class="stack">
+      <button class="ticket tk-food"><div class="main"><span class="no">No. 01 · Food crawl</span><h2 class="f-food">Two Bites</h2><p>Rate every stop.</p></div><div class="stub"><svg class="art"><use href="#pizza"/></svg></div></button>
+      <button class="ticket tk-sushi"><div class="main"><span class="no">No. 02 · AYCE sushi</span><h2 class="f-sushi">Roll Call</h2><p>Count every piece.</p></div><div class="stub"><svg class="art"><use href="#sushi"/></svg></div></button>
+      <button class="ticket tk-golf"><div class="main"><span class="no">No. 03 · Bar crawl</span><h2 class="f-golf">Pub Golf</h2><p>Par every drink.</p></div><div class="stub"><svg class="art"><use href="#golf"/></svg></div></button>
+    </div>
+    <div class="codebar rise"><span><small>Friends already in?</small>Join with a code</span><button class="press"><svg><use href="#i-key"/></svg>Join</button></div>
+  </section>
+
+  <!-- 3 SPOTLIGHT -->
+  <section class="screen c3" data-name="Spotlight">
+    <div class="topbar rise"><div class="logo"><i><svg><use href="#i-logo"/></svg></i>sidequest</div><div class="avatar">K</div></div>
+    <div class="greet rise"><small class="hello">Good evening, Ken</small><h1>What are we playing?</h1></div>
+    <div class="rail" id="rail">
+      <button class="card k-food"><span class="tag">Food crawl</span><svg class="art"><use href="#pizza"/></svg><h2 class="f-food">Two Bites</h2><p>Rate every stop on the crawl.</p></button>
+      <button class="card k-sushi"><span class="tag">AYCE sushi</span><svg class="art"><use href="#sushi"/></svg><h2 class="f-sushi">Roll Call</h2><p>Count every piece at the table.</p></button>
+      <button class="card k-golf"><span class="tag">Bar crawl</span><svg class="art"><use href="#golf"/></svg><h2 class="f-golf">Pub Golf</h2><p>Par for every drink, bar to bar.</p></button>
+    </div>
+    <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+    <div class="ctas"><button class="host press" id="hostBtn"><svg><use href="#i-plus"/></svg><span>Host Two Bites</span></button><button class="join press"><svg><use href="#i-key"/></svg>Join</button></div>
+  </section>
+
+  <!-- 4 BENTO -->
+  <section class="screen c4" data-name="Bento">
+    <div class="topbar rise"><div class="logo"><i><svg><use href="#i-logo"/></svg></i>sidequest</div><div class="avatar">K</div></div>
+    <div class="head rise"><div><small class="clock">Tonight</small><h1>Pick a game.</h1></div></div>
+    <div class="bento">
+      <button class="b b-food press rise"><h2 class="f-food">Two<br>Bites</h2><p>Rate every stop<br>on a food crawl.</p><svg class="art"><use href="#pizza"/></svg><span class="go"><svg><use href="#i-arrow"/></svg></span></button>
+      <button class="b b-sushi press rise"><h2 class="f-sushi">Roll Call</h2><p>Count every piece.</p><svg class="art"><use href="#sushi"/></svg></button>
+      <button class="b b-golf press rise"><h2 class="f-golf">Pub Golf</h2><p>Par every drink.</p><svg class="art"><use href="#golf"/></svg></button>
+      <div class="b b-join rise"><span class="k"><svg><use href="#i-key"/></svg></span><strong>Got a code?<small>Join friends</small></strong><div class="boxes" id="boxes"><input maxlength="1" aria-label="Code letter 1"><input maxlength="1" aria-label="Code letter 2"><input maxlength="1" aria-label="Code letter 3"><input maxlength="1" aria-label="Code letter 4"><input maxlength="1" aria-label="Code letter 5"></div></div>
+    </div>
+  </section>
+
+  <!-- 5 AFTER DARK -->
+  <section class="screen c5" data-name="After dark">
+    <div class="stars"></div><div class="moon"></div>
+    <div class="topbar rise"><div class="logo"><i><svg><use href="#i-logo"/></svg></i>sidequest</div><div class="avatar">K</div></div>
+    <div class="hero rise"><h1>Out<br><i>tonight?</i></h1><p>Pick a game. Send the code.</p></div>
+    <div class="sheet">
+      <button class="sticker s-food"><span class="blob"><svg class="art"><use href="#pizza"/></svg></span><h2 class="f-food">Two Bites</h2><small>Food crawl</small></button>
+      <button class="sticker s-sushi" style="--w:124px"><span class="blob"><svg class="art"><use href="#sushi"/></svg></span><h2 class="f-sushi">Roll Call</h2><small>AYCE sushi</small></button>
+      <button class="sticker s-golf" style="--w:128px"><span class="blob"><svg class="art"><use href="#golf"/></svg></span><h2 class="f-golf">Pub Golf</h2><small>Bar crawl</small></button>
+    </div>
+    <button class="glow press"><svg><use href="#i-key"/></svg>Join with a code</button>
+  </section>
+
+</div>
+</main>
+
+<script>
+const screens=[...document.querySelectorAll('.screen')];
+const pills=document.getElementById('pills'),thumb=document.getElementById('thumb'),label=document.getElementById('label');
+let cur=-1;
+screens.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>show(i);pills.appendChild(b)});
+function show(i){
+  if(i===cur)return;
+  const prev=cur;cur=i;
+  screens.forEach((s,j)=>{s.classList.toggle('on',j===i);s.classList.toggle('left',j<i)});
+  [...pills.querySelectorAll('button')].forEach((b,j)=>b.classList.toggle('on',j===i));
+  thumb.style.transform=`translateX(${i*36}px)`;
+  label.innerHTML=`<span>${i+1}/5</span>${screens[i].dataset.name}`;
+  history.replaceState(null,'','#'+(i+1));
+}
+show(Math.min(4,Math.max(0,(parseInt(location.hash.slice(1))||1)-1)));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(Math.min(4,cur+1));if(e.key==='ArrowLeft')show(Math.max(0,cur-1))});
+
+// live clock + greeting
+const d=new Date(),h=d.getHours();
+const day=d.toLocaleDateString('en-US',{weekday:'short'});
+const time=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+document.querySelectorAll('.clock').forEach(el=>el.textContent=`${day} · ${time}`);
+document.querySelector('.hello').textContent=`Good ${h<12?'morning':h<17?'afternoon':'evening'}, Ken`;
+
+// spotlight rail
+const rail=document.getElementById('rail'),cards=[...rail.children],dots=[...document.querySelectorAll('#dots i')];
+const names=['Two Bites','Roll Call','Pub Golf'];const hostLabel=document.querySelector('#hostBtn span');
+function onRail(){
+  const c=rail.scrollLeft+rail.clientWidth/2;let best=0,bd=1e9;
+  cards.forEach((k,i)=>{const m=k.offsetLeft+k.offsetWidth/2,dist=Math.abs(m-c);k.style.setProperty('--s',(1-Math.min(dist/rail.clientWidth,1)*0.08).toFixed(3));if(dist<bd){bd=dist;best=i}});
+  cards.forEach((k,i)=>k.classList.toggle('active',i===best));
+  dots.forEach((t,i)=>t.classList.toggle('on',i===best));
+  hostLabel.textContent='Host '+names[best];
+}
+rail.addEventListener('scroll',()=>requestAnimationFrame(onRail),{passive:true});onRail();
+dots.forEach((t,i)=>t.onclick=()=>cards[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}));
+
+// bento code boxes
+const boxes=[...document.querySelectorAll('#boxes input')];
+boxes.forEach((b,i)=>{b.addEventListener('input',()=>{b.value=b.value.replace(/[^a-z0-9]/gi,'').toUpperCase();if(b.value&&boxes[i+1])boxes[i+1].focus()});b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&boxes[i-1])boxes[i-1].focus()})});
+</script>
+</body>
+</html>
