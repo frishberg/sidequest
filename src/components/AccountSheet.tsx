@@ -16,7 +16,7 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({
   onReplayOnboarding,
   onSignOut,
 }) => {
-  const { closing, requestClose } = useClosingTransition(onClose, 140);
+  const { closing, requestClose } = useClosingTransition(onClose, 120);
 
   return (
     <div

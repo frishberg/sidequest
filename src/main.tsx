@@ -7,6 +7,8 @@ import './styles/motion.css';
 import './styles/onboarding.css';
 import App from './App';
 
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

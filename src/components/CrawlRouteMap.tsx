@@ -209,7 +209,7 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
   const [resolving, setResolving] = useState(false);
   const { closing: expansionClosing, requestClose: closeExpanded } = useClosingTransition(
     () => setExpanded(false),
-    140,
+    120,
     expanded
   );
 

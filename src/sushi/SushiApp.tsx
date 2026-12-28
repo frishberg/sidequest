@@ -51,12 +51,12 @@ export const SushiApp: React.FC<SushiAppProps> = ({
   const [setupOpen, setSetupOpen] = useState(false);
   const { closing: fullscreenClosing, requestClose: closeFullscreen } = useClosingTransition(
     () => setFullscreen(false),
-    140,
+    120,
     fullscreen
   );
   const { closing: setupClosing, requestClose: closeSetup } = useClosingTransition(
     () => setSetupOpen(false),
-    140,
+    120,
     setupOpen
   );
   const [confirmReset, setConfirmReset] = useState(false);

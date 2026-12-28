@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 export function useClosingTransition(
   onClose: () => void,
-  durationMs = 190,
+  durationMs = 120,
   isOpen = true
 ) {
   const [closing, setClosing] = useState(false);
   const timerRef = useRef<number | null>(null);
   const onCloseRef = useRef(onClose);
+  const closeDelay = Math.min(durationMs, 120);
   onCloseRef.current = onClose;
 
   useEffect(() => {
@@ -23,8 +24,8 @@ export function useClosingTransition(
       timerRef.current = null;
       setClosing(false);
       onCloseRef.current();
-    }, durationMs);
-  }, [closing, durationMs, isOpen]);
+    }, closeDelay);
+  }, [closing, closeDelay, isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;

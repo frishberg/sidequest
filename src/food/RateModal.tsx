@@ -45,7 +45,7 @@ export const RateModal: React.FC<RateModalProps> = ({
   const [actualDish, setActualDish] = useState('');
   const [notes, setNotes] = useState('');
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(undefined);
-  const { closing, requestClose } = useClosingTransition(onClose, 140, isOpen);
+  const { closing, requestClose } = useClosingTransition(onClose, 120, isOpen);
 
   useEffect(() => {
     if (!isOpen) return;

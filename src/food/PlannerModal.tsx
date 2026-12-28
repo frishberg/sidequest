@@ -19,7 +19,7 @@ export const PlannerModal: React.FC<PlannerModalProps> = ({ isOpen, onClose, onC
   const [stopCountInput, setStopCountInput] = useState<string>('');
   const [crewInput, setCrewInput] = useState('Aron, Josh, Maya');
   const [isPlanning, setIsPlanning] = useState(false);
-  const { closing, requestClose } = useClosingTransition(onClose, 140, isOpen);
+  const { closing, requestClose } = useClosingTransition(onClose, 120, isOpen);
 
   if (!isOpen) return null;
 

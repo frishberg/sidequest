@@ -81,7 +81,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
   const [setupOpen, setSetupOpen] = useState(false);
   const { closing: setupClosing, requestClose: closeSetup } = useClosingTransition(
     () => setSetupOpen(false),
-    140,
+    120,
     setupOpen
   );
   const [newArea, setNewArea] = useState('Williamsburg & Greenpoint');
@@ -206,7 +206,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
     window.setTimeout(() => {
       setBallSinking(false);
       setSelectedHoleId(nextHole?.id || null);
-    }, 330);
+    }, 120);
   };
 
   const handleRerollConstant = () => {
@@ -241,25 +241,26 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
     onUpdateCourse({ ...course, holes: nextHoles });
   };
 
-  const handleCreateCourse = (e: React.FormEvent) => {
+  const handleCreateCourse = async (e: React.FormEvent) => {
     e.preventDefault();
     setPlanning(true);
-    window.setTimeout(() => {
-      const names = newPlayers
-        .split(',')
-        .map((n) => n.trim())
-        .filter(Boolean);
-      const created = planAiPubGolf({
-        area: newArea,
-        holeCount: newHoleCount,
-        playerNames: names.length ? names : ['Aron', 'Josh'],
-        activityMode: newMode,
-      });
-      onUpdateCourse(created);
-      setPlanning(false);
-      closeSetup();
-      onToast(`AI planned ${created.title} (${created.holes.length} bars)!`);
-    }, 320);
+    await new Promise<void>((resolve) => {
+      window.requestAnimationFrame(() => window.setTimeout(resolve, 0));
+    });
+    const names = newPlayers
+      .split(',')
+      .map((n) => n.trim())
+      .filter(Boolean);
+    const created = planAiPubGolf({
+      area: newArea,
+      holeCount: newHoleCount,
+      playerNames: names.length ? names : ['Aron', 'Josh'],
+      activityMode: newMode,
+    });
+    onUpdateCourse(created);
+    setPlanning(false);
+    closeSetup();
+    onToast(`AI planned ${created.title} (${created.holes.length} bars)!`);
   };
 
   return (

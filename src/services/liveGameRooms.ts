@@ -247,21 +247,12 @@ export async function replaceLiveRoomPlayers(
   });
 }
 
-export async function startLiveGameRoom(code: string, playerId: string): Promise<void> {
-  await runTransaction(firebaseDb, async (transaction) => {
-    const ref = roomRef(code);
-    const snapshot = await transaction.get(ref);
-    if (!snapshot.exists()) throw new Error('Room not found.');
-    const room = snapshot.data() as LiveGameRoom;
-    if (room.hostId !== playerId) throw new Error('Only the host can start this game.');
-    if (room.status === 'ended') throw new Error('That game has ended.');
-    if (room.status === 'active') return;
-    transaction.update(ref, {
-      status: 'active',
-      config: cleanFirestoreData({ ...room.config, players: room.players.map((player) => player.name) }),
-      state: cleanFirestoreData(syncGameRoster(room.game, room.state, room.players)),
-      updatedAt: serverTimestamp(),
-    });
+export async function startLiveGameRoom(room: LiveGameRoom): Promise<void> {
+  await updateDoc(roomRef(room.code), {
+    status: 'active',
+    config: cleanFirestoreData({ ...room.config, players: room.players.map((player) => player.name) }),
+    state: cleanFirestoreData(syncGameRoster(room.game, room.state, room.players)),
+    updatedAt: serverTimestamp(),
   });
 }
 
@@ -332,15 +323,8 @@ export async function resetLiveSushiCounts(code: string, playerIds: string[]): P
   await batch.commit();
 }
 
-export async function endLiveGameRoom(code: string, playerId: string): Promise<void> {
-  await runTransaction(firebaseDb, async (transaction) => {
-    const ref = roomRef(code);
-    const snapshot = await transaction.get(ref);
-    if (!snapshot.exists()) throw new Error('Room not found.');
-    const room = snapshot.data() as LiveGameRoom;
-    if (room.hostId !== playerId) throw new Error('Only the host can end this game.');
-    transaction.update(ref, { status: 'ended', updatedAt: serverTimestamp() });
-  });
+export async function endLiveGameRoom(code: string): Promise<void> {
+  await updateDoc(roomRef(code), { status: 'ended', updatedAt: serverTimestamp() });
 }
 
 export function subscribeMemberRooms(

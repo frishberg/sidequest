@@ -21,7 +21,7 @@
 }
 
 .golf-score-ball.is-sinking {
-  animation: golfBallRollOff 330ms cubic-bezier(.55, .02, .85, .45) forwards;
+  animation: golfBallRollOff 150ms cubic-bezier(.55, .02, .85, .45) forwards;
 }
 
 .golf-score-result.is-popping {
@@ -30,15 +30,44 @@
 
 :where(button):not(.btn) {
   transition:
-    transform 120ms ease-out,
-    background-color 160ms ease,
-    box-shadow 160ms ease,
-    color 160ms ease,
-    opacity 160ms ease;
+    transform 80ms ease-out,
+    background-color 80ms ease,
+    box-shadow 80ms ease,
+    color 80ms ease,
+    opacity 80ms ease;
 }
 
 :where(button):not(.btn):active:not(:disabled) {
   transform: scale(.97);
+}
+
+button,
+a,
+[role="button"],
+label,
+input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+[role="button"] {
+  transition-duration: 80ms !important;
+  transition-delay: 0ms !important;
+}
+
+button:active:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+@keyframes sqSpin {
+  to { transform: rotate(360deg); }
+}
+
+.spin,
+.lobby-pending-spinner {
+  animation: sqSpin 0.8s linear infinite;
 }
 
 @keyframes sqConfirmFadeIn {
@@ -116,7 +145,7 @@
 .golf-shell,
 .gems-shell,
 .page-enter {
-  animation: sqPageReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: sqPageReveal 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* 2. Staggered Card Cascades across Home, Food, Palshi, Golf, and Hidden Gems */
@@ -128,7 +157,7 @@
 .lb-row,
 .detail-hero-card,
 .detail-sub-card {
-  animation: sqCardRise 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: sqCardRise 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .launcher-card:nth-child(1),
@@ -136,7 +165,7 @@
 .stop-card:nth-child(1),
 .hole-card:nth-child(1),
 .gem-stop-card:nth-child(1) {
-  animation-delay: 20ms;
+  animation-delay: 0ms;
 }
 
 .launcher-card:nth-child(2),
@@ -144,7 +173,7 @@
 .stop-card:nth-child(2),
 .hole-card:nth-child(2),
 .gem-stop-card:nth-child(2) {
-  animation-delay: 65ms;
+  animation-delay: 15ms;
 }
 
 .launcher-card:nth-child(3),
@@ -152,7 +181,7 @@
 .stop-card:nth-child(3),
 .hole-card:nth-child(3),
 .gem-stop-card:nth-child(3) {
-  animation-delay: 110ms;
+  animation-delay: 30ms;
 }
 
 .launcher-card:nth-child(4),
@@ -160,14 +189,14 @@
 .stop-card:nth-child(4),
 .hole-card:nth-child(4),
 .gem-stop-card:nth-child(4) {
-  animation-delay: 155ms;
+  animation-delay: 45ms;
 }
 
 .market-card:nth-child(n + 5),
 .stop-card:nth-child(n + 5),
 .hole-card:nth-child(n + 5),
 .gem-stop-card:nth-child(n + 5) {
-  animation-delay: 195ms;
+  animation-delay: 60ms;
 }
 
 
@@ -210,7 +239,7 @@
 
 .modal-backdrop.is-closing {
   pointer-events: none;
-  animation: sqConfirmFadeOut 140ms ease-in both;
+  animation: sqConfirmFadeOut 120ms ease-in both;
 }
 
 .modal-backdrop > .modal-sheet {
@@ -218,7 +247,7 @@
 }
 
 .modal-backdrop.is-closing .modal-sheet {
-  animation: sqConfirmScaleOut 140ms ease-in both;
+  animation: sqConfirmScaleOut 120ms ease-in both;
 }
 
 .sushi-fullscreen {
@@ -227,7 +256,7 @@
 
 .sushi-fullscreen.is-closing {
   pointer-events: none;
-  animation: sqConfirmScaleOut 140ms ease-in both;
+  animation: sqConfirmScaleOut 120ms ease-in both;
 }
 
 .sheet-backdrop {
@@ -236,7 +265,7 @@
 
 .sheet-backdrop.is-closing {
   pointer-events: none;
-  animation: sqConfirmFadeOut 140ms ease-in both;
+  animation: sqConfirmFadeOut 120ms ease-in both;
 }
 
 .sheet-backdrop > .account-sheet {
@@ -244,16 +273,16 @@
 }
 
 .sheet-backdrop.is-closing .account-sheet {
-  animation: sqBottomSheetOut 140ms ease-in both;
+  animation: sqBottomSheetOut 120ms ease-in both;
 }
 
 /* 4. Toast Notification Pop + Exit */
 .toast-pill {
-  animation: sqToastPop 0.26s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: sqToastPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .toast-pill.is-closing {
-  animation: sqToastOut 0.22s ease-in forwards;
+  animation: sqToastOut 0.14s ease-in forwards;
 }
 
 .lobby-player-chip,
@@ -463,33 +492,33 @@
 }
 
 .tab-panel-enter {
-  animation: sqTabPanelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: sqTabPanelIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .standings-list > *,
 .tape-list > *,
 .sushi-player-list > * {
-  animation: sqRowGlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: sqRowGlide 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .standings-list > *:nth-child(1),
 .tape-list > *:nth-child(1),
-.sushi-player-list > *:nth-child(1) { animation-delay: 25ms; }
+.sushi-player-list > *:nth-child(1) { animation-delay: 0ms; }
 .standings-list > *:nth-child(2),
 .tape-list > *:nth-child(2),
-.sushi-player-list > *:nth-child(2) { animation-delay: 55ms; }
+.sushi-player-list > *:nth-child(2) { animation-delay: 10ms; }
 .standings-list > *:nth-child(3),
 .tape-list > *:nth-child(3),
-.sushi-player-list > *:nth-child(3) { animation-delay: 85ms; }
+.sushi-player-list > *:nth-child(3) { animation-delay: 20ms; }
 .standings-list > *:nth-child(4),
 .tape-list > *:nth-child(4),
-.sushi-player-list > *:nth-child(4) { animation-delay: 115ms; }
+.sushi-player-list > *:nth-child(4) { animation-delay: 30ms; }
 .standings-list > *:nth-child(5),
 .tape-list > *:nth-child(5),
-.sushi-player-list > *:nth-child(5) { animation-delay: 145ms; }
+.sushi-player-list > *:nth-child(5) { animation-delay: 40ms; }
 .standings-list > *:nth-child(6),
 .tape-list > *:nth-child(6),
-.sushi-player-list > *:nth-child(6) { animation-delay: 175ms; }
+.sushi-player-list > *:nth-child(6) { animation-delay: 50ms; }
 
 /* =========================================================================
    HUGE MOBILE-FRIENDLY WAGER STEPPER (Palshi TradeDrawer)
@@ -885,7 +914,7 @@
   font-size: clamp(26px, 8vw, 32px);
   font-weight: 800;
   color: #1b1714;
-  animation: codeTilePop 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: codeTilePop 0.18s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   transition: transform 0.14s ease;
 }
 
@@ -969,7 +998,7 @@
   background: #faf6ee;
   border: 1.5px solid #d8cbb6;
   font-size: 15px;
-  animation: codeTilePop 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: codeTilePop 0.18s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .lobby-remove-player {
@@ -1535,7 +1564,7 @@
   border-radius: inherit;
   background: #fff;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
-  transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+  transition: transform 200ms cubic-bezier(.2,.8,.2,1);
 }
 
 .lobby-mode-toggle[data-active="join"]::before {
@@ -2715,16 +2744,16 @@ body.theme-sushi {
 
 .liquid-dock.anim-compress {
   transition: none !important;
-  animation: ldWaterDropFall 0.6s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  animation: ldWaterDropFall 0.15s cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
 .liquid-dock.anim-expand {
   transition: none !important;
-  animation: ldWaterDropRiseBloom 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ldWaterDropRiseBloom 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .liquid-dock.anim-expand .ld-btn {
-  animation: ldIconBloomIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.24s backwards;
+  animation: ldIconBloomIn 0.12s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes ldWaterDropFall {
@@ -2832,12 +2861,15 @@ body.theme-sushi {
 }
 
 .ld-btn:nth-child(2) {
-  animation-delay: 55ms;
+  animation-delay: 20ms;
 }
 
 .ld-btn:nth-child(3) {
-  animation-delay: 110ms;
+  animation-delay: 40ms;
 }
+
+.liquid-dock.anim-expand .ld-btn:nth-child(2) { animation-delay: 20ms; }
+.liquid-dock.anim-expand .ld-btn:nth-child(3) { animation-delay: 40ms; }
 
 @keyframes ldItemPop {
   0% {
@@ -2874,7 +2906,7 @@ body.theme-sushi {
   position: relative;
   z-index: 2;
   transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-  animation: ldDropIconPop 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s both;
+  animation: ldDropIconPop 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .liquid-droplet-btn:hover {
@@ -2963,19 +2995,19 @@ body.theme-sushi {
 }
 
 .screen-transition.dir-push {
-  animation: sqPagePush 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: sqPagePush 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .screen-transition.dir-pop {
-  animation: sqPagePop 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: sqPagePop 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .tab-glide-left {
-  animation: sqTabGlideLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: sqTabGlideLeft 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .tab-glide-right {
-  animation: sqTabGlideRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: sqTabGlideRight 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes sqPagePush {
@@ -4159,7 +4191,7 @@ body.theme-sushi {
 }
 
 .sq-route-map-shell.is-expanded.is-closing {
-  animation: sqConfirmScaleOut 140ms ease-in both;
+  animation: sqConfirmScaleOut 120ms ease-in both;
 }
 
 .sq-route-map-golf {
@@ -4485,6 +4517,12 @@ body.theme-sushi {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  button,
+  a,
+  [role="button"] {
+    transition-duration: 0.01ms !important;
+  }
+
   *,
   *::before,
   *::after {

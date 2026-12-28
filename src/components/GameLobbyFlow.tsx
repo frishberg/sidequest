@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { doc, onSnapshot } from 'firebase/firestore';
 import {
   ArrowLeft,
   ArrowRight,
@@ -30,7 +31,7 @@ import type { SushiUnit } from '../sushi/types';
 import { RouteTweakerBar } from './RouteTweakerBar';
 import { CrawlRouteMap } from './RouteMap';
 import { saveRoom } from '../utils/roomStore';
-import { firebaseAuth } from '../services/firebase';
+import { firebaseAuth, firebaseDb } from '../services/firebase';
 import { loadUser } from '../services/userIdentity';
 import {
   createGuestRoomPlayer,
@@ -215,6 +216,12 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [joinedAs, setJoinedAs] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [singlePhoneMode, setSinglePhoneMode] = useState(false);
+  const [openingRoom, setOpeningRoom] = useState(false);
+  const [joiningRoom, setJoiningRoom] = useState(false);
+  const [startingRoom, setStartingRoom] = useState(false);
+  const openingRoomRef = useRef(false);
+  const joiningRoomRef = useRef(false);
+  const startingRoomRef = useRef(false);
 
   // Saved AI-planned routes (for Food Crawl & Pub Golf)
   const [plannedFood, setPlannedFood] = useState<FoodCrawl | null>(null);
@@ -272,6 +279,11 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   useEffect(() => {
     handlersRef.current = { onStartGame, onLiveRoomChange, onToast };
   }, [onStartGame, onLiveRoomChange, onToast]);
+
+  useEffect(() => {
+    if (!authReady || !authUserId) return;
+    return onSnapshot(doc(firebaseDb, 'users', authUserId), () => {}, () => {});
+  }, [authReady, authUserId]);
 
   const startedRoomRef = useRef<string | null>(null);
   useEffect(() => {
@@ -370,7 +382,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   };
 
   const openRoomLobby = async (mode?: 'live' | 'local') => {
-    const config = buildCurrentConfig();
     const authUser = mode === 'local' ? null : firebaseAuth.currentUser;
     if (!authUser && mode !== 'local') {
       onRequireAuth?.((verified) => {
@@ -379,30 +390,35 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       return;
     }
     if (!authUser) {
+      const config = buildCurrentConfig();
       saveRoom(config);
       setLiveRoom(null);
       setSinglePhoneMode(true);
       setStep('lobby');
       return;
     }
+    if (openingRoomRef.current) return;
     const identity = loadUser();
     if (!identity?.firstName) {
       onToast('Finish signing in before creating a live room.');
       return;
     }
+    openingRoomRef.current = true;
+    setOpeningRoom(true);
     const hostName = identity.firstName.slice(0, 25);
-    const roomPlayers: LiveRoomPlayer[] = [
-      { id: authUser.uid, name: hostName },
-      ...players
-        .filter((name) => name.toLowerCase() !== hostName.toLowerCase())
-        .map((name) => createGuestRoomPlayer(name)),
-    ];
-    const liveConfig: GameLaunchConfig = {
-      ...config,
-      roomCode,
-      players: roomPlayers.map((player) => player.name),
-    };
     try {
+      const config = buildCurrentConfig();
+      const roomPlayers: LiveRoomPlayer[] = [
+        { id: authUser.uid, name: hostName },
+        ...players
+          .filter((name) => name.toLowerCase() !== hostName.toLowerCase())
+          .map((name) => createGuestRoomPlayer(name)),
+      ];
+      const liveConfig: GameLaunchConfig = {
+        ...config,
+        roomCode,
+        players: roomPlayers.map((player) => player.name),
+      };
       const room = await createLiveGameRoom({
         game: config.game as LiveGameRoom['game'],
         hostId: authUser.uid,
@@ -422,10 +438,14 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       });
     } catch (error) {
       onToast(liveRoomErrorMessage(error));
+    } finally {
+      openingRoomRef.current = false;
+      setOpeningRoom(false);
     }
   };
 
   const joinLiveByCode = async (code: string) => {
+    if (joiningRoomRef.current) return;
     const authUser = firebaseAuth.currentUser;
     if (!authUser) {
       onToast('Sign in to join a live room.');
@@ -436,6 +456,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       onToast('Finish signing in before joining a live room.');
       return;
     }
+    joiningRoomRef.current = true;
+    setJoiningRoom(true);
     try {
       const joinedRoom = await joinLiveGameRoom(code, {
         id: authUser.uid,
@@ -456,6 +478,9 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       handlersRef.current.onLiveRoomChange?.(joinedRoom);
     } catch (error) {
       onToast(liveRoomErrorMessage(error));
+    } finally {
+      joiningRoomRef.current = false;
+      setJoiningRoom(false);
     }
   };
 
@@ -576,12 +601,16 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       }
     };
 
+    setAiLoading(true);
     if (!hasLiveAiConfigured() || (game !== 'food' && game !== 'golf')) {
-      runFallback();
+      await new Promise<void>((resolve) => {
+        window.requestAnimationFrame(() => window.setTimeout(resolve, 0));
+      });
+      if (reqId === planReqRef.current) runFallback();
+      if (reqId === planReqRef.current) setAiLoading(false);
       return;
     }
 
-    setAiLoading(true);
     try {
       const res = await generateRouteWithGemini({
         game,
@@ -805,9 +834,14 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         onToast('Waiting for the host to start the game.');
         return;
       }
+      if (startingRoomRef.current) return;
+      startingRoomRef.current = true;
+      setStartingRoom(true);
       try {
-        await startLiveGameRoom(liveRoom.code, playerId);
+        await startLiveGameRoom(liveRoom);
       } catch (error) {
+        startingRoomRef.current = false;
+        setStartingRoom(false);
         onToast(liveRoomErrorMessage(error));
       }
       return;
@@ -979,14 +1013,16 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 <button
                   type="submit"
                   className="btn big full-width lobby-primary-cta"
-                  disabled={!authReady ||
+                  disabled={joiningRoom || !authReady ||
                     joinCode.trim().length < 4 ||
                     joinCode.trim().length > 5
                   }
                 >
-                  <KeyRound size={18} />
-                  <span>Join Lobby</span>
-                  <ArrowRight size={18} />
+                  {joiningRoom
+                    ? <RefreshCw size={18} className="lobby-pending-spinner" />
+                    : <KeyRound size={18} />}
+                  <span>{joiningRoom ? 'Joining…' : 'Join Lobby'}</span>
+                  {!joiningRoom && <ArrowRight size={18} />}
                 </button>
               </form>
             ) : (
@@ -1221,16 +1257,21 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 type="button"
                 className="btn big full-width lobby-primary-cta"
                 onClick={handleSetupContinue}
-            >
-              <Sparkles size={18} />
+                disabled={game === 'sushi' && openingRoom}
+              >
+              {game === 'sushi' && openingRoom
+                ? <RefreshCw size={18} className="lobby-pending-spinner" />
+                : <Sparkles size={18} />}
               <span>
-                {game === 'food'
+                {game === 'sushi' && openingRoom
+                  ? 'Opening…'
+                  : game === 'food'
                   ? 'Customize Rubric'
                   : hasRoutePlanner
                   ? 'Plan Route with AI'
                   : 'Create Room Lobby'}
               </span>
-              <ArrowRight size={18} />
+              {!(game === 'sushi' && openingRoom) && <ArrowRight size={18} />}
             </button>
             </div>
             )}
@@ -1349,15 +1390,17 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               <button
                 type="button"
                 className="btn big full-width lobby-primary-cta"
-                disabled={criteriaLoading}
+                disabled={criteriaLoading || aiLoading}
                 onClick={() => {
                   setStep('plan');
                   void buildFreshPlan(false);
                 }}
               >
-                <Sparkles size={18} />
-                <span>Plan Route with AI</span>
-                <ArrowRight size={18} />
+                {aiLoading
+                  ? <RefreshCw size={18} className="lobby-pending-spinner" />
+                  : <Sparkles size={18} />}
+                <span>{aiLoading ? 'Planning…' : 'Plan Route with AI'}</span>
+                {!aiLoading && <ArrowRight size={18} />}
               </button>
             </section>
           );
@@ -1534,10 +1577,13 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 type="button"
                 className="btn big full-width lobby-primary-cta"
                 onClick={() => void openRoomLobby()}
+                disabled={openingRoom}
               >
-                <Check size={18} />
-                <span>Save Route &amp; Open Lobby</span>
-                <ArrowRight size={18} />
+                {openingRoom
+                  ? <RefreshCw size={18} className="lobby-pending-spinner" />
+                  : <Check size={18} />}
+                <span>{openingRoom ? 'Opening…' : 'Save Route & Open Lobby'}</span>
+                {!openingRoom && <ArrowRight size={18} />}
               </button>
             ) : (
               <button
@@ -1674,11 +1720,17 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               type="button"
               className="btn big full-width lobby-primary-cta"
               onClick={handleLaunch}
-              disabled={Boolean(liveRoom && !isLiveHost)}
+              disabled={startingRoom || Boolean(liveRoom && !isLiveHost)}
             >
-              <Play size={18} />
+              {startingRoom
+                ? <RefreshCw size={18} className="lobby-pending-spinner" />
+                : <Play size={18} />}
               <span>
-                {liveRoom && !isLiveHost ? 'Waiting for host' : meta.ctaLabel}
+                {startingRoom
+                  ? 'Starting…'
+                  : liveRoom && !isLiveHost
+                  ? 'Waiting for host'
+                  : meta.ctaLabel}
               </span>
             </button>
           </section>

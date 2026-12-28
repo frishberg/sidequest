@@ -566,7 +566,7 @@ export function App() {
         showToast('Sign in to end this live game.');
         return;
       }
-      void endLiveGameRoom(liveRoom.code, playerId).then(() => {
+      void endLiveGameRoom(liveRoom.code).then(() => {
         showToast(`Immortalized "${liveEntry.title}" · all values locked.`);
       }).catch((error) => showToast(liveRoomErrorMessage(error)));
       return;
@@ -578,7 +578,7 @@ export function App() {
         showToast('This live game has already ended.');
         return;
       }
-      void endLiveGameRoom(entry.roomCode, firebaseAuth.currentUser?.uid || '').then(() => {
+      void endLiveGameRoom(entry.roomCode).then(() => {
         showToast(`Immortalized "${entry.title}" · all values locked.`);
       }).catch((error) => showToast(liveRoomErrorMessage(error)));
       return;
@@ -1051,7 +1051,7 @@ export function App() {
     if (prevHomeRef.current !== isHomeScreen) {
       setDockPulse(isHomeScreen ? 'expand' : 'compress');
       prevHomeRef.current = isHomeScreen;
-      const t = window.setTimeout(() => setDockPulse('idle'), 660);
+      const t = window.setTimeout(() => setDockPulse('idle'), 220);
       return () => window.clearTimeout(t);
     }
   }, [isHomeScreen]);
@@ -1065,11 +1065,11 @@ export function App() {
       setLobbyInitialMode('host');
       setTab('home');
     }
-    window.setTimeout(() => {
+    window.requestAnimationFrame(() => {
       const scroller = document.querySelector('.iphone-scroll');
       if (scroller) scroller.scrollTo({ top: 0, behavior: 'smooth' });
       else window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 30);
+    });
   };
 
   const handleDockHistory = () => {
@@ -1081,11 +1081,11 @@ export function App() {
       setLobbyInitialMode('host');
       setTab('home');
     }
-    window.setTimeout(() => {
+    window.requestAnimationFrame(() => {
       const scroller = document.querySelector('.iphone-scroll');
       if (scroller) scroller.scrollTo({ top: 0, behavior: 'smooth' });
       else window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 30);
+    });
   };
 
   const handleDockJoin = () => {
@@ -1102,10 +1102,6 @@ export function App() {
     setLobbyInitialMode('host');
     setHomeDockFocus(backToHomeViewRef.current);
     setTab('home');
-    window.setTimeout(() => {
-      const scroller = document.querySelector('.iphone-scroll');
-      if (scroller) scroller.scrollTo({ top: 0, behavior: 'auto' });
-    }, 10);
   };
 
   return (

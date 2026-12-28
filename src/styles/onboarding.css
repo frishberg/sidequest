@@ -450,7 +450,7 @@
 }
 
 .onb-screen.is-auth-gate.is-closing {
-  animation: sqConfirmScaleOut 140ms ease-in both;
+  animation: sqConfirmScaleOut 120ms ease-in both;
 }
 
 @media (max-width: 640px) {
