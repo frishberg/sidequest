@@ -1029,7 +1029,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         placeholder="NYC, Chicago, Brooklyn..."
                       />
                     </div>
-                    <div className="setup-group">
+                    <div className="setup-group setup-stepper-group">
                       <label>Stops</label>
                       <div className="setup-stepper" role="group" aria-label="Number of stops">
                         <button
@@ -1041,7 +1041,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         >
                           <Minus size={18} strokeWidth={2.6} />
                         </button>
-                        <strong className="mono setup-step-val">{stopCount}</strong>
+                        <strong key={stopCount} className="mono setup-step-val count-value-pop">{stopCount}</strong>
                         <button
                           type="button"
                           className="setup-step-btn"
@@ -1106,7 +1106,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         placeholder="West Village, Williamsburg..."
                       />
                     </div>
-                    <div className="setup-group">
+                    <div className="setup-group setup-stepper-group">
                       <label>Holes</label>
                       <div className="setup-stepper" role="group" aria-label="Number of holes">
                         <button
@@ -1118,7 +1118,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         >
                           <Minus size={18} strokeWidth={2.6} />
                         </button>
-                        <strong className="mono setup-step-val">{holeCount}</strong>
+                        <strong key={holeCount} className="mono setup-step-val count-value-pop">{holeCount}</strong>
                         <button
                           type="button"
                           className="setup-step-btn"
@@ -1380,7 +1380,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             <RouteTweakerBar
               accent={game === 'golf' ? 'golf' : 'warm'}
               defaultOpen
-              placeholder={game === 'food' ? 'Add a dessert stop' : 'Add a dive bar'}
+              placeholder={game === 'food' ? 'Add another stop' : 'Add a dive bar'}
               onSubmitPrompt={handleTweakPlannedRoute}
             />
 

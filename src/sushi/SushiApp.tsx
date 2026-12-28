@@ -283,7 +283,7 @@ export const SushiApp: React.FC<SushiAppProps> = ({
               </button>
 
               <div className="sushi-big-readout">
-                <strong key={`${activePlayer.id}-${bumpKey}`} className="mono">
+                <strong key={`${activePlayer.id}-${bumpKey}`} className="mono count-value-pop">
                   {activePlayer.count}
                 </strong>
                 <span className="mono">

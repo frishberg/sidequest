@@ -3677,21 +3677,32 @@ body.theme-sushi {
 }
 
 /* Compact numeric stepper & currency input in Setup */
+.setup-stepper-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .setup-stepper {
   display: grid;
-  grid-template-columns: 34px 1fr 34px;
+  grid-template-columns: 32px minmax(24px, auto) 32px;
+  gap: 4px;
   align-items: center;
-  height: 42px;
+  width: max-content;
+  max-width: 100%;
+  height: 40px;
   padding: 3px;
-  border-radius: 12px;
+  border-radius: 999px;
   border: 1.5px solid rgba(27, 23, 20, 0.18);
   background: #ffffff;
+  flex: 0 0 auto;
 }
 
 .setup-step-btn {
-  height: 34px;
-  width: 34px;
-  border-radius: 8px;
+  height: 32px;
+  width: 32px;
+  border-radius: 50%;
   border: none;
   background: rgba(27, 23, 20, 0.06);
   color: #1b1714;
@@ -3721,7 +3732,7 @@ body.theme-sushi {
 
 .setup-step-val {
   text-align: center;
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 800;
 }
 
@@ -4476,6 +4487,10 @@ body.theme-sushi {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .count-value-pop {
+    animation: none !important;
   }
 }
 

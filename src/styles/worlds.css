@@ -1527,6 +1527,9 @@ body.theme-sushi {
   color: #161917;
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1, 'zero' 0;
+}
+
+.count-value-pop {
   animation: sushiPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
