@@ -476,7 +476,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
 
                     <div className="stop-order-box">
                       <span className="order-tag">House rec</span>
-                      <span className="stop-order-text">{stop.order}</span>
+                      <span className="stop-order-text" title={stop.order}>{stop.order}</span>
                     </div>
                     <p className="stop-vibe">{stop.vibeNote}</p>
 

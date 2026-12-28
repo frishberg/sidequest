@@ -1271,8 +1271,9 @@
 
 .stop-order-box {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
+  min-width: 0;
   gap: 8px;
   padding: 10px 13px;
   border-radius: 12px;
@@ -1289,11 +1290,19 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  flex-shrink: 0;
+  line-height: 1;
 }
 
 .stop-order-text {
   font-weight: 500;
   color: var(--ink);
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
 }
 
 .stop-vibe {
