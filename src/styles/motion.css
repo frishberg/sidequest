@@ -2613,7 +2613,7 @@ body.theme-sushi {
    ========================================================================= */
 .liquid-dock {
   position: fixed;
-  left: 50vw;
+  left: 50%;
   bottom: 24px;
   transform: translateX(-50%);
   z-index: 85;
