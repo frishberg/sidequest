@@ -1078,9 +1078,9 @@
   opacity: 0.74;
 }
 
-.poster-tile p span {
-  display: block;
-  white-space: nowrap;
+.poster-tile p {
+  max-width: 190px;
+  text-wrap: balance;
 }
 
 .poster-art {

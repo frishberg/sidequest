@@ -146,19 +146,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <button type="button" className="poster-tile poster-food" onClick={onOpenFood} data-testid="launch-food-crawl">
                 <span className="poster-kicker">Food crawl</span>
                 <h2>Two Bites</h2>
-                <p><span>Rate every stop.</span> <span>Crown the best bite.</span></p>
+                <p>Two bites, everyone knows the rules.</p>
                 <PizzaArt className="poster-art" />
               </button>
               <button type="button" className="poster-tile poster-sushi" onClick={onOpenSushi} data-testid="launch-sushi">
                 <span className="poster-kicker">All-you-can-eat sushi</span>
                 <h2>Roll Call</h2>
-                <p><span>Count every piece.</span> <span>Settle the debate.</span></p>
+                <p>It&apos;s all‑you‑can‑eat.<br />Act like it.</p>
                 <SushiArt className="poster-art" />
               </button>
               <button type="button" className="poster-tile poster-golf" onClick={onOpenGolf} data-testid="launch-pub-golf">
                 <span className="poster-kicker">Bar crawl</span>
                 <h2>Pub Golf</h2>
-                <p><span>A par for every drink,</span> <span>bar to bar.</span></p>
+                <p>Like golf, minus the country club.</p>
                 <GolfArt className="poster-art" />
               </button>
             </section>
