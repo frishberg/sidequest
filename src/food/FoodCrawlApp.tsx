@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   MapPin,
@@ -13,7 +13,7 @@ import { TransitLeg } from '../components/TransitLeg';
 import { CrawlRouteMap } from '../components/RouteMap';
 import { tweakFoodCrawl } from './planner';
 import { PlannerModal } from './PlannerModal';
-import { RateModal } from './RateModal';
+import { RateModal, type RateModalHandle } from './RateModal';
 import { chooseRouteTravelMode, formatRouteLeg } from '../hooks/routeLegMath.mjs';
 import { useRouteLegs } from '../hooks/useRouteLegs';
 
@@ -23,7 +23,7 @@ interface FoodCrawlAppProps {
   onSelectCrawl: (id: string) => void;
   onCreateCrawl: (crawl: FoodCrawl) => void;
   onUpdateCrawl: (crawl: FoodCrawl) => void;
-  onSaveRating: (crawlId: string, stopId: string, rating: StopRating) => void;
+  onSaveRating: (crawlId: string, stopId: string, rating: StopRating) => boolean | void;
   onBackHome: () => void;
   onToast: (msg: string) => void;
   liveMode?: boolean;
@@ -52,10 +52,8 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
   const [plannerOpen, setPlannerOpen] = useState(false);
   const [tweakHistory, setTweakHistory] = useState<AiChatTurn[]>([]);
   const [standingsView, setStandingsView] = useState<string>('all');
-  const [rateTarget, setRateTarget] = useState<{
-    stopId: string | null;
-    reviewerId: string | null;
-  } | null>(null);
+  const rateModalRef = useRef<RateModalHandle>(null);
+  const ratePointerOpenedRef = useRef(false);
 
   const crawl = crawls.find((c) => c.id === activeCrawlId) || crawls[0];
   const routePoints = useMemo(
@@ -79,10 +77,28 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
     : crawl.crew.map((member) => member.id);
   const openRating = (stopId: string | null, reviewerId?: string | null) => {
     if (!canRate) return;
-    setRateTarget({
-      stopId,
-      reviewerId: liveMode ? livePlayerId || null : reviewerId || crawl.crew[0]?.id || null,
-    });
+    const targetStopId = stopId || crawl.stops[0]?.id;
+    if (!targetStopId) return;
+    rateModalRef.current?.open(
+      targetStopId,
+      liveMode ? livePlayerId || null : reviewerId || crawl.crew[0]?.id || null
+    );
+  };
+  const beginRatePointer = (stopId: string | null) => {
+    ratePointerOpenedRef.current = true;
+    openRating(stopId);
+  };
+  const completeRateClick = (stopId: string | null) => {
+    if (ratePointerOpenedRef.current) {
+      ratePointerOpenedRef.current = false;
+      return;
+    }
+    openRating(stopId);
+  };
+  const clearRatePointer = () => {
+    window.setTimeout(() => {
+      ratePointerOpenedRef.current = false;
+    }, 0);
   };
 
   const stats = useMemo(() => {
@@ -200,7 +216,10 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
             <button
               type="button"
               className="btn big"
-              onClick={() => openRating(stats.nextStop?.id || crawl.stops[0]?.id || null)}
+              onPointerDown={() => beginRatePointer(stats.nextStop?.id || crawl.stops[0]?.id || null)}
+              onPointerUp={clearRatePointer}
+              onPointerCancel={clearRatePointer}
+              onClick={() => completeRateClick(stats.nextStop?.id || crawl.stops[0]?.id || null)}
             >
               <Star size={17} />
               <span>Rate Next Stop</span>
@@ -467,7 +486,10 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                         <button
                           type="button"
                           className="btn small"
-                          onClick={() => openRating(stop.id)}
+                          onPointerDown={() => beginRatePointer(stop.id)}
+                          onPointerUp={clearRatePointer}
+                          onPointerCancel={clearRatePointer}
+                          onClick={() => completeRateClick(stop.id)}
                         >
                           Rate Stop
                         </button>
@@ -544,18 +566,20 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
       />
 
       <RateModal
-        isOpen={rateTarget !== null && canRate}
+        ref={rateModalRef}
         crawl={crawl}
-        initialStopId={rateTarget?.stopId ?? null}
-        initialReviewerId={rateTarget?.reviewerId ?? null}
         allowedReviewerIds={allowedReviewerIds}
         showReviewerSelect={!liveMode || (livePlayerIsHost && liveGuestIds.length > 0)}
-        onClose={() => setRateTarget(null)}
         onSaveRating={(stopId, rating) => {
           const next = crawl.stops.find((stop) => stop.id !== stopId && !Object.keys(stop.ratings).length);
-          setMapSelection({ crawlId: crawl.id, stopId: next?.id || stopId });
-          onSaveRating(crawl.id, stopId, rating);
-          if (!liveMode) onToast(`Saved ${rating.score10.toFixed(1)}`);
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => setMapSelection({ crawlId: crawl.id, stopId: next?.id || stopId }))
+            )
+          );
+          if (onSaveRating(crawl.id, stopId, rating) !== false) {
+            requestAnimationFrame(() => onToast(`Saved ${rating.score10.toFixed(1)}`));
+          }
         }}
       />
     </div>

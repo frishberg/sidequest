@@ -236,6 +236,7 @@ export function App() {
     !PALSHI_ENABLED && lobbyGame === 'palshi' ? null : lobbyGame;
   const [lobbyInitialMode, setLobbyInitialMode] = useState<'host' | 'join'>('host');
   const [crawls, setCrawls] = useState<FoodCrawl[]>(loadCrawls);
+  const deferredCrawlPersistRef = useRef<FoodCrawl[] | null>(null);
   const [activeCrawlId, setActiveCrawlId] = useState<string>(() => loadCrawls()[0].id);
   const [palshiNight, setPalshiNight] = useState<PalshiNight>(loadPalshi);
   const [golfCourse, setGolfCourse] = useState<PubGolfCourse>(loadGolf);
@@ -345,6 +346,10 @@ export function App() {
   }, [tab, lobbyGame, activeTab]);
 
   useEffect(() => {
+    if (deferredCrawlPersistRef.current === crawls) {
+      deferredCrawlPersistRef.current = null;
+      return;
+    }
     try {
       localStorage.setItem(STORAGE_CRAWLS_KEY, JSON.stringify(crawls));
     } catch {
@@ -706,17 +711,21 @@ export function App() {
     setCrawls((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
   };
 
-  const handleSaveRating = async (crawlId: string, stopId: string, rating: StopRating) => {
+  const handleSaveRating = (crawlId: string, stopId: string, rating: StopRating): boolean => {
     if (isGameImmortalized('food')) {
       showToast('This crawl is immortalized. Unimmortalize it in Game History to edit.');
-      return;
+      return false;
     }
+    let liveSave: {
+      code: string;
+      reviewerName: string;
+    } | null = null;
     if (liveRoom?.game === 'food' && liveRoomCode) {
       const playerId = firebaseAuth.currentUser?.uid;
       const player = liveRoom.players.find((item) => item.id === playerId);
       if (!playerId || !player || player.isGuest) {
         showToast('Sign in to rate this stop.');
-        return;
+        return false;
       }
       const reviewer = liveRoom.players.find((item) => item.id === rating.reviewerId);
       if (
@@ -724,36 +733,76 @@ export function App() {
         !(liveRoom.hostId === playerId && reviewer?.isGuest)
       ) {
         showToast('You can only rate for yourself or a guest.');
-        return;
+        return false;
       }
+      liveSave = {
+        code: liveRoomCode,
+        reviewerName: reviewer?.name || loadUser()?.firstName || player.name,
+      };
+    }
+    const previousRating = crawls.find((crawl) => crawl.id === crawlId)
+      ?.stops.find((stop) => stop.id === stopId)?.ratings[rating.reviewerId];
+    let optimisticCrawls: FoodCrawl[] | null = null;
+
+    const persist = async () => {
+      if (!optimisticCrawls) return;
       try {
         const photo = await resizeRatingPhoto(rating.photoDataUrl);
-        await saveLiveRoomRating(
-          liveRoomCode,
-          stopId,
-          { ...rating, photoDataUrl: photo.photoDataUrl },
-          rating.reviewerId,
-          reviewer?.name || loadUser()?.firstName || player.name
-        );
-        showToast(photo.tooLarge ? 'Photo too large' : `Saved ${rating.score10.toFixed(1)}`);
+        const savedRating = { ...rating, photoDataUrl: photo.photoDataUrl };
+        if (liveSave) {
+          await saveLiveRoomRating(
+            liveSave.code,
+            stopId,
+            savedRating,
+            rating.reviewerId,
+            liveSave.reviewerName
+          );
+        } else {
+          const savedCrawls = optimisticCrawls.map((crawl) => crawl.id !== crawlId ? crawl : {
+            ...crawl,
+            stops: crawl.stops.map((stop) => stop.id === stopId
+              ? { ...stop, ratings: { ...stop.ratings, [rating.reviewerId]: savedRating } }
+              : stop),
+          });
+          localStorage.setItem(STORAGE_CRAWLS_KEY, JSON.stringify(savedCrawls));
+          deferredCrawlPersistRef.current = savedCrawls;
+          setCrawls(savedCrawls);
+        }
+        if (photo.tooLarge) showToast('Photo too large');
       } catch (error) {
-        showToast(liveRoomErrorMessage(error));
+        setCrawls((current) => current.map((crawl) => crawl.id !== crawlId ? crawl : {
+          ...crawl,
+          stops: crawl.stops.map((stop) => {
+            if (stop.id !== stopId) return stop;
+            const ratings = { ...stop.ratings };
+            if (previousRating) ratings[rating.reviewerId] = previousRating;
+            else delete ratings[rating.reviewerId];
+            return { ...stop, ratings };
+          }),
+        }));
+        showToast(liveSave ? liveRoomErrorMessage(error) : 'Could not save rating. Try again.');
       }
-      return;
-    }
-    startTransition(() => setCrawls((prev) =>
-      prev.map((c) => {
-        if (c.id !== crawlId) return c;
-        return {
-          ...c,
-          stops: c.stops.map((s) =>
-            s.id === stopId
-              ? { ...s, ratings: { ...s.ratings, [rating.reviewerId]: rating } }
-              : s
-          ),
-        };
-      })
-    ));
+    };
+    const applyOptimisticRating = () => {
+      optimisticCrawls = crawls.map((crawl) => crawl.id !== crawlId ? crawl : {
+        ...crawl,
+        stops: crawl.stops.map((stop) => stop.id === stopId
+          ? { ...stop, ratings: { ...stop.ratings, [rating.reviewerId]: rating } }
+          : stop),
+      });
+      deferredCrawlPersistRef.current = optimisticCrawls;
+      startTransition(() => setCrawls(optimisticCrawls!));
+      requestAnimationFrame(() => {
+        const run = () => void persist();
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(run, { timeout: 500 });
+        } else {
+          window.setTimeout(run, 180);
+        }
+      });
+    };
+    requestAnimationFrame(() => requestAnimationFrame(applyOptimisticRating));
+    return true;
   };
 
   const handleStartFromLobby = (cfg: GameLaunchConfig, room?: LiveGameRoom) => {

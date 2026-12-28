@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { X, Minus, Plus, Camera, Check } from 'lucide-react';
 import { useClosingTransition } from '../hooks/useClosingTransition';
 import type { CrawlStop, FoodCrawl, StopRating } from './types';
@@ -16,73 +16,77 @@ function resolveReviewerId(crawl: FoodCrawl, fallbackId: string | null): string 
   return fallbackId || crawl.crew[0]?.id || '';
 }
 
+export interface RateModalHandle {
+  open: (stopId: string, reviewerId: string | null) => void;
+}
+
 interface RateModalProps {
-  isOpen: boolean;
   crawl: FoodCrawl;
-  initialStopId: string | null;
-  initialReviewerId: string | null;
   allowedReviewerIds: string[];
   showReviewerSelect: boolean;
-  onClose: () => void;
   onSaveRating: (stopId: string, rating: StopRating) => void;
 }
 
-export const RateModal: React.FC<RateModalProps> = ({
-  isOpen,
+export const RateModal = forwardRef<RateModalHandle, RateModalProps>(({
   crawl,
-  initialStopId,
-  initialReviewerId,
   allowedReviewerIds,
   showReviewerSelect,
-  onClose,
   onSaveRating,
-}) => {
-  const [stopId, setStopId] = useState<string>(initialStopId || crawl.stops[0]?.id || '');
-  const [reviewerId, setReviewerId] = useState<string>(() =>
-    resolveReviewerId(crawl, initialReviewerId)
+}, ref) => {
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [stopId, setStopId] = useState(crawl.stops[0]?.id || '');
+  const initialReviewer = resolveReviewerId(crawl, null);
+  const initialStop = crawl.stops.find((stop) => stop.id === stopId);
+  const initialRating = initialStop?.ratings[initialReviewer];
+  const initialScores = initialRating?.scores || Object.fromEntries(
+    crawl.criteria.map((criterion) => [criterion.key, Math.round(criterion.max * 0.8 * 10) / 10])
   );
-  const [scores, setScores] = useState<Record<string, number>>({});
+  const [reviewerId, setReviewerId] = useState<string>(initialReviewer);
+  const [scores, setScores] = useState<Record<string, number>>(initialScores);
   const [activeCriterionKey, setActiveCriterionKey] = useState(crawl.criteria[0]?.key ?? '');
-  const [actualDish, setActualDish] = useState('');
-  const [notes, setNotes] = useState('');
-  const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(undefined);
-  const { closing, requestClose } = useClosingTransition(onClose, 120, isOpen);
+  const [actualDish, setActualDish] = useState(initialRating?.actualDish || '');
+  const [notes, setNotes] = useState(initialRating?.notes || '');
+  const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(initialRating?.photoDataUrl);
+  const { closing, requestClose } = useClosingTransition(() => setIsOpen(false), 120, isOpen);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const sId = initialStopId || crawl.stops[0]?.id || '';
-    const rId = resolveReviewerId(crawl, initialReviewerId);
-    setStopId(sId);
-    setReviewerId(rId);
-    setActiveCriterionKey(crawl.criteria[0]?.key ?? '');
-  }, [isOpen, initialStopId, initialReviewerId, crawl]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const stop = crawl.stops.find((s) => s.id === stopId);
-    const existing = stop?.ratings[reviewerId];
-    if (existing) {
-      setScores({ ...existing.scores });
-      setActualDish(existing.actualDish || '');
-      setNotes(existing.notes);
-      setPhotoDataUrl(existing.photoDataUrl);
-    } else {
-      const defaults: Record<string, number> = {};
-      crawl.criteria.forEach((c) => {
-        defaults[c.key] = Math.round(c.max * 0.8 * 10) / 10;
-      });
-      setScores(defaults);
-      setActualDish('');
-      setNotes('');
-      setPhotoDataUrl(undefined);
-    }
-  }, [isOpen, stopId, reviewerId, crawl]);
-
-  if (!isOpen) return null;
+  useImperativeHandle(ref, () => ({
+    open: (nextStopId, requestedReviewerId) => {
+      backdropRef.current?.style.removeProperty('display');
+      backdropRef.current?.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const nextReviewerId = resolveReviewerId(crawl, requestedReviewerId);
+        const nextStop = crawl.stops.find((stop) => stop.id === nextStopId);
+        const rating = nextStop?.ratings[nextReviewerId];
+        setStopId(nextStopId);
+        setReviewerId(nextReviewerId);
+        setScores(rating?.scores || Object.fromEntries(
+          crawl.criteria.map((criterion) => [criterion.key, Math.round(criterion.max * 0.8 * 10) / 10])
+        ));
+        setActiveCriterionKey(crawl.criteria[0]?.key ?? '');
+        setActualDish(rating?.actualDish || '');
+        setNotes(rating?.notes || '');
+        setPhotoDataUrl(rating?.photoDataUrl);
+        setIsOpen(true);
+      }));
+    },
+  }), [crawl]);
 
   const activeStop: CrawlStop | undefined = crawl.stops.find((s) => s.id === stopId);
   const { raw, maxPossible, score10 } = computeRatingScore(crawl.criteria, scores);
   const activeCriterion = crawl.criteria.find((criterion) => criterion.key === activeCriterionKey) ?? crawl.criteria[0];
+
+  const selectReviewer = (nextReviewerId: string) => {
+    const rating = activeStop?.ratings[nextReviewerId];
+    setReviewerId(nextReviewerId);
+    setScores(rating?.scores || Object.fromEntries(
+      crawl.criteria.map((criterion) => [criterion.key, Math.round(criterion.max * 0.8 * 10) / 10])
+    ));
+    setActiveCriterionKey(crawl.criteria[0]?.key ?? '');
+    setActualDish(rating?.actualDish || '');
+    setNotes(rating?.notes || '');
+    setPhotoDataUrl(rating?.photoDataUrl);
+  };
 
   const updateCriterion = (key: string, val: number, max: number) => {
     const clamped = Math.min(max, Math.max(0, Math.round(val * 10) / 10));
@@ -102,6 +106,7 @@ export const RateModal: React.FC<RateModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeStop || !reviewerId || !allowedReviewerIds.includes(reviewerId)) return;
+    requestClose();
     onSaveRating(activeStop.id, {
       reviewerId,
       scores,
@@ -113,14 +118,16 @@ export const RateModal: React.FC<RateModalProps> = ({
       photoDataUrl,
       updatedAt: new Date().toISOString(),
     });
-    requestClose();
   };
 
   return (
     <div
+      ref={backdropRef}
       className={`modal-backdrop ${closing ? 'is-closing' : ''}`}
+      style={{ display: isOpen ? undefined : 'none' }}
       role="dialog"
       aria-modal="true"
+      aria-hidden={!isOpen}
       aria-labelledby="rate-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) requestClose();
@@ -149,7 +156,7 @@ export const RateModal: React.FC<RateModalProps> = ({
                   id="rate-reviewer-select"
                   className="text-input"
                   value={reviewerId}
-                  onChange={(e) => setReviewerId(e.target.value)}
+                  onChange={(e) => selectReviewer(e.target.value)}
                 >
                   {crawl.crew
                     .filter((member) => allowedReviewerIds.includes(member.id))
@@ -271,4 +278,4 @@ export const RateModal: React.FC<RateModalProps> = ({
       </div>
     </div>
   );
-};
+});
