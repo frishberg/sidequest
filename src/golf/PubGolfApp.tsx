@@ -12,11 +12,11 @@ import {
   Users,
   Sparkles,
 } from 'lucide-react';
-import { ACTIVITY_MODES } from './types';
 import type { ActivityMode, PubGolfCourse } from './types';
 import { parForDrink } from './par';
 import { TransitLeg } from '../components/TransitLeg';
 import { CrawlRouteMap } from '../components/RouteMap';
+import { RuleStylePicker } from '../components/RuleStylePicker';
 import { useClosingTransition } from '../hooks/useClosingTransition';
 import {
   CONSTANT_RULES,
@@ -833,23 +833,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
               </div>
 
               <div className="field-group">
-                <label>Bar Activities Mode</label>
-                <div className="mode-pill-grid compact">
-                  {(Object.keys(ACTIVITY_MODES) as ActivityMode[]).map((modeId) => {
-                    const m = ACTIVITY_MODES[modeId];
-                    return (
-                      <button
-                        key={modeId}
-                        type="button"
-                        className={`mode-choice-btn ${newMode === modeId ? 'active' : ''}`}
-                        onClick={() => setNewMode(modeId)}
-                      >
-                        <strong>{m.label}</strong>
-                        <span>{m.description}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <RuleStylePicker value={newMode} onChange={setNewMode} />
               </div>
 
               <div className="sheet-actions">

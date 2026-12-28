@@ -3,7 +3,7 @@ import type { CrawlRouteMapProps } from './CrawlRouteMap';
 
 const LazyMap = lazy(() => import('./CrawlRouteMap').then((m) => ({ default: m.CrawlRouteMap })));
 
-export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = (props) => (
+const RouteMapView: React.FC<CrawlRouteMapProps> = (props) => (
   <Suspense
     fallback={
       <div
@@ -16,4 +16,16 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = (props) => (
   >
     <LazyMap {...props} />
   </Suspense>
+);
+
+export const CrawlRouteMap = React.memo(RouteMapView, (a, b) =>
+  a.city === b.city && a.theme === b.theme && a.actionLabel === b.actionLabel &&
+  a.selectedStopId === b.selectedStopId && a.compact === b.compact &&
+  a.stops.length === b.stops.length && a.stops.every((stop, i) => {
+    const next = b.stops[i];
+    return stop.id === next.id && stop.number === next.number && stop.name === next.name &&
+      stop.address === next.address && stop.neighborhood === next.neighborhood &&
+      stop.subtitle === next.subtitle && stop.badgeText === next.badgeText &&
+      stop.isCompleted === next.isCompleted && stop.lat === next.lat && stop.lng === next.lng;
+  })
 );

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Home, History, KeyRound, Lock, Unlock } from 'lucide-react';
 import { HomeScreen } from './components/HomeScreen';
 import { formatHistoryDate, loadHistory, saveHistory } from './utils/historyStore';
@@ -53,6 +53,7 @@ import {
   mergeGolfScores,
   mergeSushiCounts,
   roomGameState,
+  syncGameRoster,
   type LiveGameRoom,
   type LiveRoomChildDocument,
 } from './services/liveRoomLogic';
@@ -288,6 +289,32 @@ export function App() {
     }
   });
   const [liveRoom, setLiveRoom] = useState<LiveGameRoom | null>(null);
+  const rosterReconcileKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!liveRoom || liveRoom.status !== 'active' || liveRoom.hostId !== firebaseUid) return;
+    const shared = roomGameState(liveRoom);
+    const roster = liveRoom.game === 'food'
+      ? (shared as FoodCrawl | null)?.crew
+      : liveRoom.game === 'golf'
+        ? (shared as PubGolfCourse | null)?.players
+        : (shared as SushiSession | null)?.players;
+    const missing = liveRoom.players.filter((player) => !roster?.some((member) => member.id === player.id));
+    if (!missing.length) {
+      rosterReconcileKeyRef.current = null;
+      return;
+    }
+    const key = `${liveRoom.code}:${missing.map((player) => player.id).sort().join(',')}`;
+    if (rosterReconcileKeyRef.current === key) return;
+    rosterReconcileKeyRef.current = key;
+    const synced = syncGameRoster(liveRoom.game, liveRoom.state, liveRoom.players, true);
+    const stateKey = liveRoom.game === 'food' ? 'crawl' : liveRoom.game === 'golf' ? 'course' : 'session';
+    void updateLiveGameState(liveRoom.code, liveRoom.game, synced[stateKey])
+      .catch((error) => {
+        rosterReconcileKeyRef.current = null;
+        showToast(liveRoomErrorMessage(error));
+      });
+  }, [liveRoom, firebaseUid]);
   const [initialLiveRoom, setInitialLiveRoom] = useState<LiveGameRoom | null>(null);
   const [cloudHistory, setCloudHistory] = useState<HistoryEntry[]>([]);
   const [authReady, setAuthReady] = useState<boolean>(() => Boolean(firebaseAuth.currentUser));
@@ -383,9 +410,9 @@ export function App() {
         })),
       };
       const merged = mergeFoodRatings(rostered, children);
-      setCrawls((previous) => previous.some((item) => item.id === merged.id)
+      startTransition(() => setCrawls((previous) => previous.some((item) => item.id === merged.id)
         ? previous.map((item) => item.id === merged.id ? merged : item)
-        : [merged, ...previous]);
+        : [merged, ...previous]));
       setActiveCrawlId(merged.id);
     } else if (shared && room.game === 'golf') {
       const course = normalizeGolfCourse(shared as PubGolfCourse);
@@ -714,7 +741,7 @@ export function App() {
       }
       return;
     }
-    setCrawls((prev) =>
+    startTransition(() => setCrawls((prev) =>
       prev.map((c) => {
         if (c.id !== crawlId) return c;
         return {
@@ -726,7 +753,7 @@ export function App() {
           ),
         };
       })
-    );
+    ));
   };
 
   const handleStartFromLobby = (cfg: GameLaunchConfig, room?: LiveGameRoom) => {
@@ -940,7 +967,7 @@ export function App() {
           }),
         }
       : normalizedCourse;
-    setGolfCourse(normalizedNext);
+    startTransition(() => setGolfCourse(normalizedNext));
     if (liveRoom?.game === 'golf' && liveRoomCode) {
       const shared = {
         ...normalizedNext,

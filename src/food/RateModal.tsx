@@ -42,6 +42,7 @@ export const RateModal: React.FC<RateModalProps> = ({
     resolveReviewerId(crawl, initialReviewerId)
   );
   const [scores, setScores] = useState<Record<string, number>>({});
+  const [activeCriterionKey, setActiveCriterionKey] = useState(crawl.criteria[0]?.key ?? '');
   const [actualDish, setActualDish] = useState('');
   const [notes, setNotes] = useState('');
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>(undefined);
@@ -53,6 +54,7 @@ export const RateModal: React.FC<RateModalProps> = ({
     const rId = resolveReviewerId(crawl, initialReviewerId);
     setStopId(sId);
     setReviewerId(rId);
+    setActiveCriterionKey(crawl.criteria[0]?.key ?? '');
   }, [isOpen, initialStopId, initialReviewerId, crawl]);
 
   useEffect(() => {
@@ -80,6 +82,7 @@ export const RateModal: React.FC<RateModalProps> = ({
 
   const activeStop: CrawlStop | undefined = crawl.stops.find((s) => s.id === stopId);
   const { raw, maxPossible, score10 } = computeRatingScore(crawl.criteria, scores);
+  const activeCriterion = crawl.criteria.find((criterion) => criterion.key === activeCriterionKey) ?? crawl.criteria[0];
 
   const updateCriterion = (key: string, val: number, max: number) => {
     const clamped = Math.min(max, Math.max(0, Math.round(val * 10) / 10));
@@ -171,20 +174,20 @@ export const RateModal: React.FC<RateModalProps> = ({
           </div>
 
           <div className="sliders-stack">
+            {activeCriterion && <p className="rate-active-hint" key={activeCriterion.key}><strong>{activeCriterion.label}</strong> — {activeCriterion.hint}</p>}
             {crawl.criteria.map((c) => {
               const val = scores[c.key] ?? 0;
               return (
-                <div key={c.key} className="slider-row">
+                <div key={c.key} className="slider-row" onPointerDown={() => setActiveCriterionKey(c.key)} onFocusCapture={() => setActiveCriterionKey(c.key)}>
                   <div className="slider-top">
                     <div>
                       <strong>{c.label}</strong>
-                      <span className="slider-hint">{c.hint}</span>
                     </div>
                     <div className="slider-controls">
                       <button
                         type="button"
                         className="nudge-btn"
-                        onClick={() => updateCriterion(c.key, val - c.nudge, c.max)}
+                        onClick={() => { setActiveCriterionKey(c.key); updateCriterion(c.key, val - c.nudge, c.max); }}
                         aria-label={`Decrease ${c.label}`}
                       >
                         <Minus size={13} />
@@ -196,7 +199,7 @@ export const RateModal: React.FC<RateModalProps> = ({
                       <button
                         type="button"
                         className="nudge-btn"
-                        onClick={() => updateCriterion(c.key, val + c.nudge, c.max)}
+                        onClick={() => { setActiveCriterionKey(c.key); updateCriterion(c.key, val + c.nudge, c.max); }}
                         aria-label={`Increase ${c.label}`}
                       >
                         <Plus size={13} />
@@ -209,7 +212,7 @@ export const RateModal: React.FC<RateModalProps> = ({
                     max={c.max}
                     step={c.step}
                     value={val}
-                    onChange={(e) => updateCriterion(c.key, parseFloat(e.target.value), c.max)}
+                    onChange={(e) => { setActiveCriterionKey(c.key); updateCriterion(c.key, parseFloat(e.target.value), c.max); }}
                     className="tactile-range"
                   />
                 </div>

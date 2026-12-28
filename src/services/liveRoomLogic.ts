@@ -79,7 +79,8 @@ export function roomGameState(room: Pick<LiveGameRoom, 'game' | 'state'>):
 export function syncGameRoster(
   game: LiveGameId,
   state: Record<string, unknown>,
-  players: LiveRoomPlayer[]
+  players: LiveRoomPlayer[],
+  preserveProgress = false
 ): Record<string, unknown> {
   if (game === 'food') {
     const crawl = state.crawl as FoodCrawl | undefined;
@@ -94,7 +95,7 @@ export function syncGameRoster(
           color: crawl.crew?.find((member) => member.id === player.id)?.color ||
             AVATAR_COLORS[index % AVATAR_COLORS.length],
         })),
-        stops: crawl.stops.map((stop) => ({ ...stop, ratings: {} })),
+        stops: crawl.stops.map((stop) => ({ ...stop, ratings: preserveProgress ? stop.ratings : {} })),
       },
     };
   }
@@ -112,7 +113,7 @@ export function syncGameRoster(
           color: course.players?.find((member) => member.id === player.id)?.color ||
             AVATAR_COLORS[index % AVATAR_COLORS.length],
         })),
-        holes: course.holes.map((hole) => ({ ...hole, scores: {} })),
+        holes: course.holes.map((hole) => ({ ...hole, scores: preserveProgress ? hole.scores : {} })),
       },
     };
   }

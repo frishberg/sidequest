@@ -24,6 +24,7 @@ import { generateAiFoodCrawl, getCriteriaForCuisine, tweakFoodCrawl } from '../f
 import type { ActivityMode, PubGolfCourse } from '../golf/types';
 import { ACTIVITY_MODES } from '../golf/types';
 import { parForDrink } from '../golf/par';
+import { RuleStylePicker } from './RuleStylePicker';
 import { planAiPubGolf, tweakGolfCourse } from '../golf/seedData';
 import type { WagerModeId } from '../palshi/types';
 import { WAGER_MODES } from '../palshi/types';
@@ -233,6 +234,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [confirmReplan, setConfirmReplan] = useState(false);
   const planReqRef = useRef(0);
   const [foodCriteria, setFoodCriteria] = useState<Criterion[]>(() => getCriteriaForCuisine('Pizza').criteria);
+  const [activeCriterionKey, setActiveCriterionKey] = useState(() => getCriteriaForCuisine('Pizza').criteria[0]?.key ?? '');
   const [criteriaCuisineLoaded, setCriteriaCuisineLoaded] = useState<string>('');
   const [criteriaLoading, setCriteriaLoading] = useState(false);
   const [newCritLabel, setNewCritLabel] = useState('');
@@ -1168,31 +1170,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                     </div>
                   </div>
 
-                  <div className="setup-group golf-rule-picker">
-                    <label>Rule style</label>
-                    <div className="golf-rule-options" role="group" aria-label="Rule style">
-                      {(Object.keys(ACTIVITY_MODES) as ActivityMode[]).map((id) => (
-                        <button
-                          key={id}
-                          type="button"
-                          className={`golf-rule-option ${activityMode === id ? 'active' : ''}`}
-                          aria-pressed={activityMode === id}
-                          onClick={() => setActivityMode(id)}
-                        >
-                          {id === 'none' ? 'None' : id === 'constant_random' ? 'One rule' : id === 'totally_random' ? 'Per bar' : 'Custom'}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="golf-rule-description">
-                      {activityMode === 'none'
-                        ? 'No extra rules.'
-                        : activityMode === 'constant_random'
-                          ? 'One house rule at every bar.'
-                          : activityMode === 'totally_random'
-                            ? 'A new challenge at each bar.'
-                            : 'Write a rule for each bar.'}
-                    </p>
-                  </div>
+                  <RuleStylePicker value={activityMode} onChange={setActivityMode} />
                 </div>
               )}
 
@@ -1302,6 +1280,12 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                     <span>{criteriaLoading ? 'Generating...' : 'Regenerate'}</span>
                   </button>
                 </div>
+                {foodCriteria.find((c) => c.key === activeCriterionKey) && (
+                  <div className="criteria-active-hint" key={activeCriterionKey}>
+                    <b>{foodCriteria.find((c) => c.key === activeCriterionKey)?.label}</b>
+                    {' — '}{foodCriteria.find((c) => c.key === activeCriterionKey)?.hint}
+                  </div>
+                )}
 
                 {criteriaLoading ? (
                   <div className="criteria-loading-list">
@@ -1316,13 +1300,15 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                       return (
                         <div
                           key={c.key}
-                          className={`criteria-editor-row ${isOverall ? 'is-overall' : ''}`}
+                          className={`criteria-editor-row ${isOverall ? 'is-overall' : ''} ${activeCriterionKey === c.key ? 'is-active' : ''}`}
+                          onPointerDown={() => setActiveCriterionKey(c.key)}
+                          onFocusCapture={() => setActiveCriterionKey(c.key)}
+                          onClick={() => setActiveCriterionKey(c.key)}
                         >
                           <div className="criteria-editor-info">
                             <div className="criteria-editor-title-line">
                               <strong>{c.label}</strong>
                             </div>
-                            <span className="criteria-editor-hint">{c.hint}</span>
                           </div>
 
                           <div className="criteria-editor-controls">
