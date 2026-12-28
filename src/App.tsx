@@ -1455,17 +1455,15 @@ export function App() {
             >
               <History size={19} strokeWidth={2.3} />
             </button>
-            {homeDockFocus === 'home' && (
-              <button
-                type="button"
-                className="ld-btn"
-                onClick={handleDockJoin}
-                aria-label="Join a game"
-                title="Join"
-              >
-                <KeyRound size={19} strokeWidth={2.3} />
-              </button>
-            )}
+            <button
+              type="button"
+              className="ld-btn"
+              onClick={handleDockJoin}
+              aria-label="Join a game"
+              title="Join"
+            >
+              <KeyRound size={19} strokeWidth={2.3} />
+            </button>
           </div>
         )}
       </nav>

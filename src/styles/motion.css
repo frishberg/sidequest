@@ -2614,7 +2614,7 @@ body.theme-sushi {
    ========================================================================= */
 .liquid-dock {
   position: fixed;
-  left: 50%;
+  left: 50vw;
   bottom: 24px;
   transform: translateX(-50%);
   z-index: 85;
