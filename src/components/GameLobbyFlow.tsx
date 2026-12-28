@@ -1225,7 +1225,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               <Sparkles size={18} />
               <span>
                 {game === 'food'
-                  ? 'Customize Scoring Rubric'
+                  ? 'Customize Rubric'
                   : hasRoutePlanner
                   ? 'Plan Route with AI'
                   : 'Create Room Lobby'}
