@@ -11,7 +11,8 @@ export const PizzaArt: React.FC<ArtProps> = ({ className }) => (
     <circle cx="82" cy="94" r="11" fill="#e2553a" {...line} />
     <circle cx="120" cy="98" r="10.5" fill="#e2553a" {...line} />
     <circle cx="100" cy="132" r="10" fill="#e2553a" {...line} />
-    <path d="M40 68 Q100 6 160 68 Q100 48 40 68 Z" fill="#e3a15b" {...line} />
+    <path d="M50 64 Q100 42 150 64" fill="none" stroke="#1b1714" strokeWidth="26" strokeLinecap="round" />
+    <path d="M50 64 Q100 42 150 64" fill="none" stroke="#e3a15b" strokeWidth="17" strokeLinecap="round" />
   </svg>
 );
 
