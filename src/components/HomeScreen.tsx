@@ -13,6 +13,7 @@ import {
   Check,
   X,
 } from 'lucide-react';
+import { PizzaArt, SushiArt, GolfArt } from './HomeArt';
 import { formatHistoryDate, type HistoryEntry } from '../utils/historyStore';
 import type { FoodCrawl } from '../food/types';
 import type { PubGolfCourse } from '../golf/types';
@@ -62,6 +63,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const visibleHistory = PALSHI_ENABLED
     ? history
     : history.filter((entry) => entry.game !== 'palshi');
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(t);
+  }, []);
+  const clockLabel = `${now.toLocaleDateString('en-US', { weekday: 'short' })} · ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [armedUnlockId, setArmedUnlockId] = useState<string | null>(null);
   const [armedDeleteId, setArmedDeleteId] = useState<string | null>(null);
@@ -136,59 +143,31 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       >
         {view === 'home' ? (
           <>
-            <section className="home-hero">
-              <h1 className="home-title">What&apos;s the move tonight?</h1>
-              <p className="home-lede">Pick a game and send the room code.</p>
+            <section className="home-hero poster-hero">
+              <p className="poster-eyebrow"><span className="poster-live" aria-hidden="true" />{clockLabel}</p>
+              <h1 className="poster-title">Pick tonight&apos;s <em>side quest.</em></h1>
+              <p className="poster-lede">Little games for big nights out.</p>
             </section>
 
-            <section className="app-launcher-grid" aria-label="Choose an activity">
-          {/* App 1: Food Crawl */}
-          <button
-            type="button"
-            className="box launcher-card launcher-food"
-            onClick={onOpenFood}
-            data-testid="launch-food-crawl"
-          >
-            <div className="launcher-inline-head">
-              <h2>Two Bites</h2>
-              <div className="launcher-icon-tile food-tile" aria-hidden="true">
-                <Utensils size={19} strokeWidth={2.3} />
-              </div>
-            </div>
-            <p className="launcher-desc">Rate every stop on a food crawl.</p>
-          </button>
-
-          {/* App 4: Roll Call (AYCE Sushi) — Hidden Gems archived in code for now */}
-          <button
-            type="button"
-            className="box launcher-card launcher-sushi"
-            onClick={onOpenSushi}
-            data-testid="launch-sushi"
-          >
-            <div className="launcher-inline-head">
-              <h2>Roll Call</h2>
-              <div className="launcher-icon-tile sushi-tile" aria-hidden="true">
-                <Fish size={19} strokeWidth={2.3} />
-              </div>
-            </div>
-            <p className="launcher-desc">Count every piece of sushi.</p>
-          </button>
-          {/* App 3: Pub Golf */}
-          <button
-            type="button"
-            className="box launcher-card launcher-golf"
-            onClick={onOpenGolf}
-            data-testid="launch-pub-golf"
-          >
-            <div className="launcher-inline-head">
-              <h2>Pub Golf</h2>
-              <div className="launcher-icon-tile golf-tile" aria-hidden="true">
-                <Flag size={18} strokeWidth={2.4} />
-              </div>
-            </div>
-            <p className="launcher-desc">Par for every drink, bar to bar.</p>
-          </button>
-
+            <section className="poster-deck" aria-label="Choose an activity">
+              <button type="button" className="poster-tile poster-food" onClick={onOpenFood} data-testid="launch-food-crawl">
+                <span className="poster-kicker">Food crawl</span>
+                <h2>Two Bites</h2>
+                <p><span>Rate every stop.</span> <span>Crown the best bite.</span></p>
+                <PizzaArt className="poster-art" />
+              </button>
+              <button type="button" className="poster-tile poster-sushi" onClick={onOpenSushi} data-testid="launch-sushi">
+                <span className="poster-kicker">All-you-can-eat sushi</span>
+                <h2>Roll Call</h2>
+                <p><span>Count every piece.</span> <span>Settle the debate.</span></p>
+                <SushiArt className="poster-art" />
+              </button>
+              <button type="button" className="poster-tile poster-golf" onClick={onOpenGolf} data-testid="launch-pub-golf">
+                <span className="poster-kicker">Bar crawl</span>
+                <h2>Pub Golf</h2>
+                <p><span>A par for every drink,</span> <span>bar to bar.</span></p>
+                <GolfArt className="poster-art" />
+              </button>
             </section>
           </>
         ) : (
