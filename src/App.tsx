@@ -1253,7 +1253,6 @@ export function App() {
             setLobbyInitialMode('host');
             setLobbyGame('sushi');
           }}
-          onQuickJoin={handleDockJoin}
           activeCrawl={activeCrawl}
           golfCourse={golfCourse}
           gemCrawl={gemCrawl}

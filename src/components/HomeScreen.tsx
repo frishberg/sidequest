@@ -5,7 +5,6 @@ import {
   Unlock,
   Flag,
   Fish,
-  KeyRound,
   MoreHorizontal,
   Share2,
   RotateCcw,
@@ -31,7 +30,6 @@ interface HomeScreenProps {
   onOpenGolf: () => void;
   onOpenGems: () => void;
   onOpenSushi: () => void;
-  onQuickJoin: () => void;
   activeCrawl: FoodCrawl;
   golfCourse: PubGolfCourse;
   gemCrawl: GemCrawl;
@@ -53,7 +51,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenFood,
   onOpenGolf,
   onOpenSushi,
-  onQuickJoin,
   history,
   onOpenHistoryGame,
   onToggleImmortalize,
@@ -116,10 +113,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <span className="sq-brand-name">sidequest</span>
           </button>
           <div className="home-nav-actions">
-            <button type="button" className="home-join-pill" onClick={onQuickJoin}>
-              <KeyRound size={12} strokeWidth={2.4} />
-              <span>Join</span>
-            </button>
             {onOpenAccount && (
               <button
                 type="button"

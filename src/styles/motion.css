@@ -2325,29 +2325,6 @@ body.theme-sushi {
   flex-shrink: 0 !important;
 }
 
-.home-join-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 32px;
-  padding: 0 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.14);
-  background: #222222;
-  color: #ffffff;
-  font-family: var(--font-home);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.home-join-pill:hover {
-  background: #000000;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
-}
-
 .home-main {
   padding-top: 22px !important;
 }
@@ -3640,12 +3617,6 @@ body.theme-sushi {
     height: 30px !important;
     padding: 0 8px !important;
     font-size: 10.5px !important;
-    gap: 4px !important;
-  }
-  .home-join-pill {
-    height: 30px !important;
-    padding: 0 10px !important;
-    font-size: 11.5px !important;
     gap: 4px !important;
   }
   .home-hero h1 {
