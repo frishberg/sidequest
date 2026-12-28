@@ -1017,62 +1017,6 @@
 }
 
 /* Home · Poster */
-.home-shell .poster-hero {
-  padding-top: 6px !important;
-  margin-bottom: 18px !important;
-}
-
-.poster-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 10px;
-  font: 700 11px var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #9a7650;
-}
-
-.poster-live {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #2fb36a;
-  animation: posterPing 2.2s ease-out infinite;
-}
-
-@keyframes posterPing {
-  0% { box-shadow: 0 0 0 0 rgba(47, 179, 106, 0.5); }
-  70%, 100% { box-shadow: 0 0 0 7px rgba(47, 179, 106, 0); }
-}
-
-.poster-title {
-  margin: 0;
-  font-family: var(--font-hero);
-  font-size: clamp(32px, 9.6vw, 38px);
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  color: #1b1714;
-}
-
-.poster-title em {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.14em;
-  letter-spacing: -0.01em;
-  padding: 0 3px 0 1px;
-  background: linear-gradient(transparent 58%, rgba(247, 194, 52, 0.6) 58%, rgba(247, 194, 52, 0.6) 88%, transparent 88%);
-}
-
-.poster-lede {
-  margin: 10px 0 0;
-  font-size: 15px;
-  font-weight: 500;
-  color: #6b625a;
-}
-
 .poster-deck {
   display: grid;
   gap: 12px;
@@ -1086,7 +1030,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  height: clamp(92px, 15.6svh, 136px);
+  height: clamp(92px, 17svh, 140px);
   padding: 0 38% 0 20px;
   border-radius: 24px;
   border: 1.5px solid #1b1714;
@@ -1146,7 +1090,7 @@
   top: 50%;
   width: clamp(118px, 36vw, 148px);
   height: clamp(118px, 36vw, 148px);
-  transform: translateY(-50%) rotate(-10deg);
+  transform: translateY(-50%) rotate(-8deg);
   transition: transform 0.45s cubic-bezier(.2, .8, .2, 1);
 }
 
@@ -1175,11 +1119,13 @@
 .poster-golf .poster-kicker { color: #8ecae6; opacity: 1; }
 
 @media (max-height: 600px) {
-  .home-shell .poster-hero { margin-bottom: 14px !important; }
+  .home-shell .home-hero { margin-bottom: 16px !important; }
   .poster-deck { gap: 10px; }
+  .poster-tile { height: 90px; }
+  .poster-kicker { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .poster-tile, .poster-live { animation: none; }
+  .poster-tile { animation: none; }
   .poster-art { transition: none; }
 }

@@ -63,12 +63,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const visibleHistory = PALSHI_ENABLED
     ? history
     : history.filter((entry) => entry.game !== 'palshi');
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(new Date()), 30000);
-    return () => window.clearInterval(t);
-  }, []);
-  const clockLabel = `${now.toLocaleDateString('en-US', { weekday: 'short' })} · ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [armedUnlockId, setArmedUnlockId] = useState<string | null>(null);
   const [armedDeleteId, setArmedDeleteId] = useState<string | null>(null);
@@ -143,10 +137,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       >
         {view === 'home' ? (
           <>
-            <section className="home-hero poster-hero">
-              <p className="poster-eyebrow"><span className="poster-live" aria-hidden="true" />{clockLabel}</p>
-              <h1 className="poster-title">Pick tonight&apos;s <em>side quest.</em></h1>
-              <p className="poster-lede">Little games for big nights out.</p>
+            <section className="home-hero">
+              <h1 className="home-title">What&apos;s the move tonight?</h1>
+              <p className="home-lede">Pick a game and send the room code.</p>
             </section>
 
             <section className="poster-deck" aria-label="Choose an activity">
