@@ -534,7 +534,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     setFoodCriteria((prev) =>
       prev.map((c) => {
         if (c.key !== key) return c;
-        const nextMax = Math.max(2, Math.min(60, c.max + delta));
+        const nextMax = Math.max(1, Math.min(60, c.max + delta));
         const nextStep = nextMax >= 20 ? 0.5 : 0.1;
         return { ...c, max: nextMax, step: nextStep, nudge: nextStep };
       })
@@ -560,7 +560,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     const added: Criterion = {
       key,
       label,
-      max: 8,
+      max: 10,
       step: 0.1,
       nudge: 0.1,
       hint: 'Taste & execution',
@@ -1316,8 +1316,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                               type="button"
                               className="criteria-step-btn"
                               aria-label={`Decrease ${c.label} weight`}
-                              onClick={() => adjustCriterionWeight(c.key, -2)}
-                              disabled={c.max <= 2}
+                              onClick={() => adjustCriterionWeight(c.key, -1)}
+                              disabled={c.max <= 1}
                             >
                               <Minus size={13} />
                             </button>
@@ -1326,7 +1326,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                               type="button"
                               className="criteria-step-btn"
                               aria-label={`Increase ${c.label} weight`}
-                              onClick={() => adjustCriterionWeight(c.key, 2)}
+                              onClick={() => adjustCriterionWeight(c.key, 1)}
                               disabled={c.max >= 60}
                             >
                               <Plus size={13} />

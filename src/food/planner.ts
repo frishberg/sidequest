@@ -1,3 +1,4 @@
+import { roundCriteriaWeights } from './criteriaWeights';
 import type { CrawlStop, CrewMember, Criterion, FoodCrawl } from './types';
 
 export const CREW_COLORS = ['#d9381e', '#2e7d47', '#2563eb', '#9333ea', '#c4742a', '#0d9488'];
@@ -12,7 +13,7 @@ export function computeRatingScore(
   return { raw: Math.round(raw * 10) / 10, maxPossible, score10 };
 }
 
-export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; criteria: Criterion[] } {
+function getRawCriteriaForCuisine(cuisineRaw: string): { emoji: string; criteria: Criterion[] } {
   const c = cuisineRaw.toLowerCase();
 
   if (c.includes('pizza') || c.includes('slice')) {
@@ -130,6 +131,11 @@ export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; crit
       { key: 'overall', label: 'Overall', max: 48, step: 0.5, nudge: 0.5, hint: 'How the whole bite comes together' },
     ],
   };
+}
+
+export function getCriteriaForCuisine(cuisineRaw: string): { emoji: string; criteria: Criterion[] } {
+  const preset = getRawCriteriaForCuisine(cuisineRaw);
+  return { ...preset, criteria: roundCriteriaWeights(preset.criteria) };
 }
 
 interface SpotTemplate {

@@ -1,4 +1,5 @@
 import type { Criterion, FoodCrawl } from '../food/types';
+import { roundCriteriaWeights } from '../food/criteriaWeights';
 import { getCriteriaForCuisine } from '../food/planner';
 import type { PubGolfCourse } from '../golf/types';
 import { parForDrink } from '../golf/par';
@@ -385,7 +386,7 @@ export async function generateCriteriaWithGemini(params: {
     if (!res.ok) return null;
     const data = (await res.json()) as { criteria?: Criterion[] };
     if (!Array.isArray(data?.criteria) || data.criteria.length < 2) return null;
-    return data.criteria;
+    return roundCriteriaWeights(data.criteria);
   } catch {
     return null;
   }
