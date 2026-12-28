@@ -3059,7 +3059,7 @@ body.theme-sushi {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 140ms ease, transform 140ms ease, visibility 0s linear 140ms;
+  transition: opacity 80ms ease-out, transform 80ms ease-out, visibility 0s linear 80ms;
 }
 
 .lobby-mode-panel--join {
@@ -3073,7 +3073,7 @@ body.theme-sushi {
   visibility: visible;
   pointer-events: auto;
   transform: translateX(0);
-  transition: opacity 200ms cubic-bezier(.2,.8,.2,1), transform 200ms cubic-bezier(.2,.8,.2,1), visibility 0s;
+  transition: opacity 180ms cubic-bezier(.2,.8,.2,1) 80ms, transform 220ms cubic-bezier(.2,.8,.2,1) 80ms, visibility 0s;
 }
 
 .lobby-mode-panels[data-active="host"] .lobby-mode-panel--join {
