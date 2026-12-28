@@ -8,7 +8,7 @@ export interface Criterion {
 }
 
 export interface TransitLeg {
-  mode: 'walk' | 'transit';
+  mode: 'walk' | 'transit' | 'drive';
   line?: string;
   text: string;
 }
@@ -53,6 +53,7 @@ export interface FoodCrawl {
   subtitle: string;
   cuisine: string;
   city: string;
+  travelMode?: 'walk_transit' | 'drive';
   emoji: string;
   createdAt: string;
   isAiPlanned: boolean;

@@ -1,6 +1,7 @@
 import type { Criterion, FoodCrawl } from '../food/types';
 import { roundCriteriaWeights } from '../food/criteriaWeights';
 import { getCriteriaForCuisine } from '../food/planner';
+import { chooseRouteTravelMode } from '../hooks/routeLegMath.mjs';
 import type { PubGolfCourse } from '../golf/types';
 import { parForDrink } from '../golf/par';
 import { AI_LIMIT_ENABLED, consumeAiQuota, getRateLimitStatus, loadUser } from './userIdentity';
@@ -73,6 +74,7 @@ export interface AiRouteResponse {
   borough: string;
   corridor: string;
   warning?: string;
+  travelMode?: 'walk_transit' | 'drive';
   stops: AiRouteStop[];
   backups: AiRouteBackup[];
   source: 'gemini' | 'proxy' | 'cache';
@@ -243,6 +245,7 @@ export interface AiTweakResponse {
   title?: string;
   reply: string;
   warning?: string;
+  travelMode?: 'walk_transit' | 'drive';
   stops: AiRouteStop[];
   backups?: AiRouteBackup[];
 }
@@ -411,7 +414,15 @@ export function aiResponseToFoodCrawl(
   return {
     id: `crawl_${Date.now()}`,
     title: ai.title || `${city} ${cuisine} Crawl`,
-    city: ai.borough || city,
+    city,
+    travelMode: chooseRouteTravelMode(
+      ai.travelMode,
+      ai.stops.map((stop) =>
+        typeof stop.lat === 'number' && typeof stop.lng === 'number'
+          ? { lat: stop.lat, lng: stop.lng }
+          : null
+      )
+    ),
     subtitle: `Curated ${cuisine} route in ${ai.corridor || ai.borough || city}.`,
     cuisine,
     emoji: fallbackMeta.emoji || '🍽️',
@@ -447,7 +458,15 @@ export function aiResponseToPubGolf(
   return {
     id: `golf_${Date.now()}`,
     title: ai.title || `${area} Pub Golf`,
-    city: ai.borough || area,
+    city: area,
+    travelMode: chooseRouteTravelMode(
+      ai.travelMode,
+      ai.stops.map((stop) =>
+        typeof stop.lat === 'number' && typeof stop.lng === 'number'
+          ? { lat: stop.lat, lng: stop.lng }
+          : null
+      )
+    ),
     activityMode: 'constant_random',
     constantRule: 'Left hand only: every sip must be with your non-dominant hand (+1 penalty if caught).',
     createdAt: new Date().toISOString(),

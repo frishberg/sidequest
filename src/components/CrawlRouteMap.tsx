@@ -20,6 +20,7 @@ import {
   outlierIds,
 } from '../services/routeGeometry';
 import { useClosingTransition } from '../hooks/useClosingTransition';
+import { useRouteLegs } from '../hooks/useRouteLegs';
 
 export interface RouteMapStop {
   id: string;
@@ -38,6 +39,7 @@ export interface CrawlRouteMapProps {
   stops: RouteMapStop[];
   city: string;
   theme: 'food' | 'golf';
+  travelMode?: 'walk_transit' | 'drive';
   actionLabel?: string;
   onStopAction?: (stopId: string) => void;
   selectedStopId?: string;
@@ -184,6 +186,7 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
   stops,
   city,
   theme,
+  travelMode = 'walk_transit',
   actionLabel,
   onStopAction,
   selectedStopId: selectedStopIdProp,
@@ -205,7 +208,28 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
   };
   const [expanded, setExpanded] = useState(false);
   const [locating, setLocating] = useState(false);
-  const [routeMeta, setRouteMeta] = useState<{ miles: number; mins: number } | null>(null);
+  const routePoints = useMemo(
+    () =>
+      stops.map((stop) =>
+        typeof stop.lat === 'number' && typeof stop.lng === 'number'
+          ? { lat: stop.lat, lng: stop.lng }
+          : null
+      ),
+    [stops]
+  );
+  const routeLegSummary = useRouteLegs(routePoints, travelMode);
+  const availableRouteLegs = routeLegSummary.legs.filter(
+    (leg): leg is NonNullable<typeof leg> => leg !== null
+  );
+  const routeModes = new Set(availableRouteLegs.map((leg) => leg.mode));
+  const routeModeLabel =
+    routeModes.size > 1
+      ? 'travel'
+      : availableRouteLegs[0]?.mode === 'drive'
+        ? 'drive'
+        : availableRouteLegs[0]?.mode === 'transit'
+          ? 'travel'
+          : 'walk';
   const [resolving, setResolving] = useState(false);
   const { closing: expansionClosing, requestClose: closeExpanded } = useClosingTransition(
     () => setExpanded(false),
@@ -294,11 +318,12 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
   // Initialize crisp vector map once
   useEffect(() => {
     if (!mapElRef.current || mapRef.current) return;
+    const firstStop = stops.find((stop) => typeof stop.lat === 'number' && typeof stop.lng === 'number');
     const map = new maplibregl.Map({
       container: mapElRef.current,
       style: MAP_STYLE_URL,
-      center: [-73.997, 40.7306],
-      zoom: 13,
+      center: firstStop ? [firstStop.lng!, firstStop.lat!] : [-73.997, 40.7306],
+      zoom: firstStop ? 14 : 13,
       maxZoom: 18,
       dragRotate: false,
       pitchWithRotate: false,
@@ -330,6 +355,12 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
         ?.querySelector('.maplibregl-ctrl-attrib')
         ?.classList.remove('maplibregl-compact-show');
       setMapReady(true);
+      if (!firstStop) {
+        void (async () => {
+          const center = (await lookupPhoton(city)) || (await lookupNominatim(city));
+          if (center) map.easeTo({ center: [center.lng, center.lat], zoom: 12, duration: 0 });
+        })();
+      }
     });
 
     mapRef.current = map;
@@ -417,14 +448,12 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
 
     if (orderedPoints.length < 2) {
       src.setData(routeFeature([]));
-      setRouteMeta(null);
       return;
     }
 
     const straight = orderedPoints.map((x) => [x.pt.lng, x.pt.lat] as [number, number]);
     src.setData(routeFeature(straight));
     map.setPaintProperty('sq-route-line', 'line-dasharray', [2, 2]);
-    setRouteMeta(null);
 
     let cancelled = false;
     const controller = new AbortController();
@@ -432,7 +461,7 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
 
     const osrmCoords = orderedPoints.map((x) => `${x.pt.lng},${x.pt.lat}`).join(';');
     fetch(
-      `https://router.project-osrm.org/route/v1/foot/${osrmCoords}?overview=full&geometries=geojson`,
+      `https://router.project-osrm.org/route/v1/${travelMode === 'drive' ? 'driving' : 'foot'}/${osrmCoords}?overview=full&geometries=geojson`,
       { signal: controller.signal }
     )
       .then((r) => (r.ok ? r.json() : null))
@@ -443,10 +472,6 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
         if (!isReasonableRouteDistance(distanceMeters, orderedPoints.map((point) => point.pt))) return;
         src.setData(routeFeature(route.geometry.coordinates as Array<[number, number]>));
         map.setPaintProperty('sq-route-line', 'line-dasharray', undefined);
-        const miles = Math.round((distanceMeters / 1609.34) * 10) / 10;
-        // ~3.0 mph human walking pace (public OSRM durations aren't pedestrian-accurate)
-        const mins = Math.max(1, Math.round((distanceMeters / 1609.34) * 20));
-        setRouteMeta({ miles, mins });
       })
       .catch(() => {
         // keep dashed straight-line fallback
@@ -459,7 +484,7 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
       controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pointsSig, mapReady]);
+  }, [pointsSig, mapReady, travelMode]);
 
   const handleFitRoute = () => fitToPoints(true);
 
@@ -505,14 +530,22 @@ export const CrawlRouteMap: React.FC<CrawlRouteMapProps> = ({
       <div className="sq-route-map-topbar">
         <div className="sq-route-map-meta">
           <span className="sq-route-map-dot" />
-          <span>
+          <span className="sq-route-map-count">
             {orderedPoints.length === stops.length && theme !== 'golf'
               ? `${stops.length} stops`
-              : `${orderedPoints.length}/${stops.length} pinned`}
-            {routeMeta
-              ? ` · ${routeMeta.miles} mi${routeMeta.mins <= 60 ? ` · ${routeMeta.mins} min${compact ? '' : ' walk'}` : ''}`
+              : `${orderedPoints.length}/${stops.length}`}
+          </span>
+          <span
+            className={`sq-route-map-summary ${
+              routeLegSummary.totalMiles || resolving ? 'has-value' : ''
+            }`}
+          >
+            {routeLegSummary.totalMiles
+              ? `${routeLegSummary.totalMiles.toFixed(1)} mi · ${routeLegSummary.totalMins >= 60 ? `${Math.floor(routeLegSummary.totalMins / 60)}h ${routeLegSummary.totalMins % 60}m` : `${routeLegSummary.totalMins}m`} ${
+                  routeModeLabel
+                }`
               : resolving
-                ? ' · locating...'
+                ? 'locating...'
                 : ''}
           </span>
         </div>

@@ -1,7 +1,8 @@
 import React from 'react';
+import { Car, Train } from 'lucide-react';
 
 export interface TransitLegItem {
-  mode: 'walk' | 'transit' | 'subway';
+  mode: 'walk' | 'transit' | 'subway' | 'drive';
   line?: string;
   text: string;
 }
@@ -61,6 +62,7 @@ export const TransitLeg: React.FC<TransitLegProps> = ({ legs, compact = false })
       <div className="pizza-transit-pills">
         {legs.map((leg, i) => {
           const isSubway = leg.mode === 'transit' || leg.mode === 'subway';
+          const isDrive = leg.mode === 'drive';
           if (isSubway && leg.line) {
             const { bg, fg } = getMtaColor(leg.line);
             return (
@@ -77,7 +79,13 @@ export const TransitLeg: React.FC<TransitLegProps> = ({ legs, compact = false })
           }
           return (
             <span key={i} className="pizza-transit-pill">
-              <WalkingIcon />
+              {isSubway ? (
+                <Train size={14} aria-hidden="true" />
+              ) : isDrive ? (
+                <Car size={14} aria-hidden="true" />
+              ) : (
+                <WalkingIcon />
+              )}
               <span>{cleanWalkLabel(leg.text)}</span>
             </span>
           );

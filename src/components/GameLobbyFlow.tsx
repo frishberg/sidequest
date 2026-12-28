@@ -31,6 +31,8 @@ import { WAGER_MODES } from '../palshi/types';
 import type { SushiUnit } from '../sushi/types';
 import { RouteTweakerBar } from './RouteTweakerBar';
 import { CrawlRouteMap } from './RouteMap';
+import { chooseRouteTravelMode, formatRouteLeg } from '../hooks/routeLegMath.mjs';
+import { useRouteLegs } from '../hooks/useRouteLegs';
 import { saveRoom } from '../utils/roomStore';
 import { firebaseAuth, firebaseDb } from '../services/firebase';
 import { loadUser } from '../services/userIdentity';
@@ -227,6 +229,17 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   // Saved AI-planned routes (for Food Crawl & Pub Golf)
   const [plannedFood, setPlannedFood] = useState<FoodCrawl | null>(null);
   const [plannedGolf, setPlannedGolf] = useState<PubGolfCourse | null>(null);
+  const plannedRoutePoints = useMemo(() => {
+    const stops = game === 'food' ? plannedFood?.stops : plannedGolf?.holes;
+    return (stops || []).map((stop) =>
+      typeof stop.lat === 'number' && typeof stop.lng === 'number'
+        ? { lat: stop.lat, lng: stop.lng }
+        : null
+    );
+  }, [game, plannedFood, plannedGolf]);
+  const plannedRouteTravelMode =
+    (game === 'food' ? plannedFood?.travelMode : plannedGolf?.travelMode) || 'walk_transit';
+  const plannedRouteLegs = useRouteLegs(plannedRoutePoints, plannedRouteTravelMode);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiWarning, setAiWarning] = useState<string | null>(null);
   const [aiHistory, setAiHistory] = useState<AiChatTurn[]>([]);
@@ -786,24 +799,52 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
               setPlannedFood({
                 ...plannedFood,
                 title: aiRes.title?.trim() || plannedFood.title,
+                travelMode: chooseRouteTravelMode(
+                  aiRes.travelMode || plannedFood.travelMode,
+                  nextStops.map((stop) =>
+                    typeof stop.lat === 'number' && typeof stop.lng === 'number'
+                      ? { lat: stop.lat, lng: stop.lng }
+                      : null
+                  )
+                ),
                 stops: nextStops,
               });
               setRouteBump((n) => n + 1);
               return aiRes.reply || 'Route updated.';
             }
             if (game === 'golf' && plannedGolf) {
-              const nextHoles = aiRes.stops.map((s, idx) => ({
-                id: `hole_${Date.now()}_${idx}`,
-                number: idx + 1,
-                barName: s.name,
-                neighborhood: s.neighborhood || plannedGolf.city,
-                drink: s.order,
-                par: parForDrink(s.order),
-                randomActivity: plannedGolf.holes[idx]?.randomActivity || 'Cheers the whole table before the first sip.',
-                presetActivity: '',
-                scores: {},
-              }));
-              setPlannedGolf({ ...plannedGolf, holes: nextHoles });
+              const nextHoles = aiRes.stops.map((s, idx) => {
+                const prev = plannedGolf.holes.find((hole) => hole.barName.toLowerCase() === s.name.toLowerCase());
+                return {
+                  id: prev?.id || `hole_${Date.now()}_${idx}`,
+                  number: idx + 1,
+                  barName: s.name,
+                  neighborhood: s.neighborhood || plannedGolf.city,
+                  address: (s.address || '').trim() || prev?.address,
+                  ...(typeof s.lat === 'number' && typeof s.lng === 'number'
+                    ? { lat: s.lat, lng: s.lng }
+                    : prev?.lat != null && prev?.lng != null
+                      ? { lat: prev.lat, lng: prev.lng }
+                      : {}),
+                  drink: s.order,
+                  par: parForDrink(s.order),
+                  randomActivity: prev?.randomActivity || 'Cheers the whole table before the first sip.',
+                  presetActivity: prev?.presetActivity || '',
+                  scores: prev?.scores || {},
+                };
+              });
+              setPlannedGolf({
+                ...plannedGolf,
+                travelMode: chooseRouteTravelMode(
+                  aiRes.travelMode || plannedGolf.travelMode,
+                  nextHoles.map((hole) =>
+                    typeof hole.lat === 'number' && typeof hole.lng === 'number'
+                      ? { lat: hole.lat, lng: hole.lng }
+                      : null
+                  )
+                ),
+                holes: nextHoles,
+              });
               setRouteBump((n) => n + 1);
               return aiRes.reply || 'Course updated.';
             }
@@ -1459,7 +1500,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 <CrawlRouteMap
                   compact
                   theme="food"
-                  city={plannedFood.city || city}
+                  city={city.trim() || plannedFood.city || 'NYC'}
+                  travelMode={plannedFood.travelMode}
                   stops={plannedFood.stops.map((s) => ({
                     id: s.id,
                     number: s.number,
@@ -1476,7 +1518,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 <CrawlRouteMap
                   compact
                   theme="golf"
-                  city={plannedGolf.city || 'NYC'}
+                  city={golfArea.trim() || plannedGolf.city || 'NYC'}
+                  travelMode={plannedGolf.travelMode}
                   stops={plannedGolf.holes.map((h) => ({
                     id: h.id,
                     number: h.number,
@@ -1503,15 +1546,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 {game === 'food' &&
                   plannedFood?.stops.map((stop, idx) => {
                     const isLast = idx === plannedFood.stops.length - 1;
-                    const legs =
-                      stop.transitToNext && stop.transitToNext.length > 0
-                        ? stop.transitToNext
-                        : [
-                            {
-                              mode: 'walk' as const,
-                              text: `${4 + ((idx * 3) % 7)} min walk`,
-                            },
-                          ];
+                    const routeLeg = plannedRouteLegs.legs[idx];
+                    const legs = routeLeg ? [{ mode: routeLeg.mode, text: formatRouteLeg(routeLeg) }] : [];
                     return (
                       <React.Fragment key={stop.id}>
                         <div
@@ -1532,7 +1568,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 {game === 'golf' &&
                   plannedGolf?.holes.map((hole, idx) => {
                     const isLast = idx === plannedGolf.holes.length - 1;
-                    const mins = 3 + ((idx * 2) % 6);
+                    const routeLeg = plannedRouteLegs.legs[idx];
                     return (
                       <React.Fragment key={hole.id}>
                         <div
@@ -1546,11 +1582,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                           </div>
                           <span className="plan-par-pill mono">Par {hole.par}</span>
                         </div>
-                        {!isLast && (
-                          <TransitLeg
-                            legs={[{ mode: 'walk', text: `${mins} min walk` }]}
-                            compact
-                          />
+                        {!isLast && routeLeg && (
+                          <TransitLeg legs={[{ mode: routeLeg.mode, text: formatRouteLeg(routeLeg) }]} compact />
                         )}
                       </React.Fragment>
                     );

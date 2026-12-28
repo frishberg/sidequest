@@ -14,6 +14,8 @@ import { CrawlRouteMap } from '../components/RouteMap';
 import { tweakFoodCrawl } from './planner';
 import { PlannerModal } from './PlannerModal';
 import { RateModal } from './RateModal';
+import { chooseRouteTravelMode, formatRouteLeg } from '../hooks/routeLegMath.mjs';
+import { useRouteLegs } from '../hooks/useRouteLegs';
 
 interface FoodCrawlAppProps {
   crawls: FoodCrawl[];
@@ -56,6 +58,16 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
   } | null>(null);
 
   const crawl = crawls.find((c) => c.id === activeCrawlId) || crawls[0];
+  const routePoints = useMemo(
+    () =>
+      crawl.stops.map((stop) =>
+        typeof stop.lat === 'number' && typeof stop.lng === 'number'
+          ? { lat: stop.lat, lng: stop.lng }
+          : null
+      ),
+    [crawl.stops]
+  );
+  const routeLegs = useRouteLegs(routePoints, crawl.travelMode || 'walk_transit');
   const nextUnratedStopId = crawl.stops.find((stop) => !Object.keys(stop.ratings).length)?.id || crawl.stops[0]?.id;
   const [mapSelection, setMapSelection] = useState<{ crawlId: string; stopId: string } | null>(null);
   const selectedMapStopId = mapSelection?.crawlId === crawl.id ? mapSelection.stopId : nextUnratedStopId;
@@ -357,7 +369,18 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                         ratings: prev?.ratings || {},
                       };
                     });
-                    onUpdateCrawl({ ...crawl, stops: nextStops });
+                    onUpdateCrawl({
+                      ...crawl,
+                      travelMode: chooseRouteTravelMode(
+                        aiRes.travelMode || crawl.travelMode,
+                        nextStops.map((stop) =>
+                          typeof stop.lat === 'number' && typeof stop.lng === 'number'
+                            ? { lat: stop.lat, lng: stop.lng }
+                            : null
+                        )
+                      ),
+                      stops: nextStops,
+                    });
                     onToast('Updated crawl route!');
                     return aiRes.reply || 'Updated route.';
                   }
@@ -375,6 +398,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
           <CrawlRouteMap
             theme="food"
             city={crawl.city}
+            travelMode={crawl.travelMode}
             selectedStopId={selectedMapStopId}
             onSelectedStopChange={(stopId) => setMapSelection({ crawlId: crawl.id, stopId })}
             stops={crawl.stops.map((s) => {
@@ -396,7 +420,8 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
           />
 
           <div className="stops-timeline">
-            {crawl.stops.map((stop) => {
+            {crawl.stops.map((stop, idx) => {
+              const routeLeg = routeLegs.legs[idx];
               const ratingVals = Object.values(stop.ratings);
               const avg =
                 ratingVals.length > 0
@@ -494,9 +519,14 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                     </div>
                   </article>
 
-                  {stop.transitToNext && stop.transitToNext.length > 0 && (
-                    <TransitLeg legs={stop.transitToNext} />
-                  )}
+                  {idx < crawl.stops.length - 1 &&
+                    (routeLeg ? (
+                      <TransitLeg
+                        legs={[{ mode: routeLeg.mode, text: formatRouteLeg(routeLeg) }]}
+                      />
+                    ) : !crawl.isAiPlanned && stop.transitToNext && stop.transitToNext.length > 0 ? (
+                      <TransitLeg legs={stop.transitToNext} />
+                    ) : null)}
                 </React.Fragment>
               );
             })}

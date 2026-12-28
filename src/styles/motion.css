@@ -4263,6 +4263,17 @@ body.theme-sushi {
   text-overflow: ellipsis;
 }
 
+.sq-route-map-summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sq-route-map-summary.has-value::before {
+  content: '·';
+  margin-right: 4px;
+}
+
 .sq-route-map-dot {
   width: 8px;
   height: 8px;
@@ -4302,6 +4313,17 @@ body.theme-sushi {
   border-color: #5da9cf;
   background: #f4f7f2;
   color: #13294b;
+}
+
+@media (max-width: 400px) {
+  .sq-route-map-dot,
+  .sq-route-map-count {
+    display: none;
+  }
+
+  .sq-route-map-summary.has-value::before {
+    content: none;
+  }
 }
 
 .sq-route-map-stage {

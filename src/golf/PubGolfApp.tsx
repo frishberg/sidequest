@@ -29,6 +29,8 @@ import {
 } from './seedData';
 import { RouteTweakerBar } from '../components/RouteTweakerBar';
 import { hasLiveAiConfigured, tweakRouteWithGemini, type AiChatTurn } from '../services/geminiPlanner';
+import { chooseRouteTravelMode, formatRouteLeg } from '../hooks/routeLegMath.mjs';
+import { useRouteLegs } from '../hooks/useRouteLegs';
 
 interface PubGolfAppProps {
   course: PubGolfCourse;
@@ -64,6 +66,16 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
   const [ballSinking, setBallSinking] = useState(false);
   const [resultPopping, setResultPopping] = useState(false);
   const [armedAction, setArmedAction] = useState<string | null>(null);
+  const routePoints = useMemo(
+    () =>
+      course.holes.map((hole) =>
+        typeof hole.lat === 'number' && typeof hole.lng === 'number'
+          ? { lat: hole.lat, lng: hole.lng }
+          : null
+      ),
+    [course.holes]
+  );
+  const routeLegs = useRouteLegs(routePoints, course.travelMode || 'walk_transit');
 
   const runWithConfirm = (key: string, label: string, fn: () => void) => {
     if (armedAction !== key) {
@@ -597,7 +609,18 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                         scores: prev?.scores || {},
                       };
                     });
-                    onUpdateCourse({ ...course, holes: nextHoles });
+                    onUpdateCourse({
+                      ...course,
+                      travelMode: chooseRouteTravelMode(
+                        aiRes.travelMode || course.travelMode,
+                        nextHoles.map((hole) =>
+                          typeof hole.lat === 'number' && typeof hole.lng === 'number'
+                            ? { lat: hole.lat, lng: hole.lng }
+                            : null
+                        )
+                      ),
+                      holes: nextHoles,
+                    });
                     onToast('Updated Pub Golf course!');
                     return aiRes.reply || 'Updated course.';
                   }
@@ -615,6 +638,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
           <CrawlRouteMap
             theme="golf"
             city={course.city}
+            travelMode={course.travelMode}
             actionLabel={readOnly ? undefined : 'Log Score'}
             stops={course.holes.map((h) => {
               const scored = Object.keys(h.scores).length > 0;
@@ -640,7 +664,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
           <div className="holes-grid">
             {course.holes.map((hole, idx) => {
               const isLast = idx === course.holes.length - 1;
-              const mins = 3 + ((idx * 2) % 6);
+              const routeLeg = routeLegs.legs[idx];
               return (
               <React.Fragment key={hole.id}>
               <article className="box hole-card">
@@ -728,9 +752,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                   })}
                 </div>
               </article>
-              {!isLast && (
-                <TransitLeg legs={[{ mode: 'walk', text: `${mins} min walk` }]} compact />
-              )}
+              {!isLast && routeLeg && <TransitLeg legs={[{ mode: routeLeg.mode, text: formatRouteLeg(routeLeg) }]} compact />}
               </React.Fragment>
               );
             })}

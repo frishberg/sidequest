@@ -20,6 +20,7 @@ const RouteMapView: React.FC<CrawlRouteMapProps> = (props) => (
 
 export const CrawlRouteMap = React.memo(RouteMapView, (a, b) =>
   a.city === b.city && a.theme === b.theme && a.actionLabel === b.actionLabel &&
+  a.travelMode === b.travelMode &&
   a.selectedStopId === b.selectedStopId && a.compact === b.compact &&
   a.stops.length === b.stops.length && a.stops.every((stop, i) => {
     const next = b.stops[i];
