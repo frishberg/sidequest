@@ -216,6 +216,8 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const [roomCode, setRoomCode] = useState<string>(() => generateRoomCode());
   const [liveRoom, setLiveRoom] = useState<LiveGameRoom | null>(initialRoom);
   const [joinCode, setJoinCode] = useState('');
+  const joinCodeInputRef = useRef<HTMLInputElement>(null);
+  const joinFocusTimeoutRef = useRef<number | null>(null);
   const [joinedAs, setJoinedAs] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [singlePhoneMode, setSinglePhoneMode] = useState(false);
@@ -225,6 +227,26 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const openingRoomRef = useRef(false);
   const joiningRoomRef = useRef(false);
   const startingRoomRef = useRef(false);
+
+  const changeEntryMode = (mode: 'host' | 'join') => {
+    setEntryMode(mode);
+    if (joinFocusTimeoutRef.current !== null) {
+      window.clearTimeout(joinFocusTimeoutRef.current);
+      joinFocusTimeoutRef.current = null;
+    }
+    if (mode === 'join') {
+      joinFocusTimeoutRef.current = window.setTimeout(() => {
+        joinFocusTimeoutRef.current = null;
+        joinCodeInputRef.current?.focus();
+      }, 200);
+    }
+  };
+
+  useEffect(() => () => {
+    if (joinFocusTimeoutRef.current !== null) {
+      window.clearTimeout(joinFocusTimeoutRef.current);
+    }
+  }, []);
 
   // Saved AI-planned routes (for Food Crawl & Pub Golf)
   const [plannedFood, setPlannedFood] = useState<FoodCrawl | null>(null);
@@ -1009,7 +1031,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 role="tab"
                 aria-selected={entryMode === 'host'}
                 className={entryMode === 'host' ? 'active' : ''}
-                onClick={() => setEntryMode('host')}
+                onClick={() => changeEntryMode('host')}
               >
                 <Crown size={15} strokeWidth={2.3} />
                 <span>Host Game</span>
@@ -1019,7 +1041,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                 role="tab"
                 aria-selected={entryMode === 'join'}
                 className={entryMode === 'join' ? 'active' : ''}
-                onClick={() => setEntryMode('join')}
+                onClick={() => changeEntryMode('join')}
               >
                 <KeyRound size={15} strokeWidth={2.3} />
                 <span>Join Code</span>
@@ -1027,12 +1049,19 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             </div>
             )}
 
-            {entryMode === 'join' ? (
-              <form key="join-panel" onSubmit={handleJoinByCode} className="lobby-mode-panel tab-panel-enter">
+            <div className="lobby-mode-panels" data-active={entryMode}>
+            {(!isStandaloneJoin || entryMode === 'join') && (
+              <form
+                onSubmit={handleJoinByCode}
+                className="lobby-mode-panel lobby-mode-panel--join"
+                aria-hidden={!isStandaloneJoin && entryMode !== 'join'}
+                inert={!isStandaloneJoin && entryMode !== 'join'}
+              >
                 <div className="lobby-card">
                   <div className="setup-stack">
                     <div className="setup-group">
                       <input
+                        ref={joinCodeInputRef}
                         id="join-code-input"
                         type="text"
                         maxLength={5}
@@ -1043,7 +1072,6 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         }
                         placeholder="WXYZ2"
                         autoComplete="off"
-                        autoFocus
                         spellCheck={false}
                         autoCorrect="off"
                         autoCapitalize="characters"
@@ -1068,8 +1096,13 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                   {!joiningRoom && <ArrowRight size={18} />}
                 </button>
               </form>
-            ) : (
-            <div key="host-panel" className="lobby-mode-panel tab-panel-enter">
+            )}
+            {(!isStandaloneJoin || entryMode === 'host') && (
+            <div
+              className="lobby-mode-panel lobby-mode-panel--host"
+              aria-hidden={entryMode !== 'host'}
+              inert={entryMode !== 'host'}
+            >
             <div className="lobby-card">
               {/* FOOD CRAWL SETTINGS */}
               {game === 'food' && (
@@ -1294,6 +1327,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             </button>
             </div>
             )}
+            </div>
           </section>
         ) : step === 'criteria' ? (() => {
           const totalPts = foodCriteria.reduce((sum, c) => sum + c.max, 0) || 1;

@@ -1588,7 +1588,7 @@ button:active:not(:disabled) {
   font-size: 13.5px;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform 0.14s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.14s ease, background-color 0.16s ease, color 200ms cubic-bezier(.2,.8,.2,1);
 }
 
 .lobby-mode-toggle button svg {
@@ -1602,7 +1602,6 @@ button:active:not(:disabled) {
 .lobby-mode-toggle button.active {
   background: transparent;
   color: #1b1714;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
 }
 
 .join-code-input {
@@ -3047,18 +3046,44 @@ body.theme-sushi {
   padding-bottom: 52px !important;
 }
 
+.lobby-mode-panels {
+  display: grid;
+  min-width: 0;
+}
+
 .lobby-mode-panel {
+  grid-area: 1 / 1;
   display: grid;
   gap: 12px;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 140ms ease, transform 140ms ease, visibility 0s linear 140ms;
 }
 
-.lobby-mode-panel.tab-panel-enter {
-  animation: lobbyModePanelIn 200ms cubic-bezier(.2,.8,.2,1) both;
+.lobby-mode-panel--join {
+  align-self: start;
 }
 
-@keyframes lobbyModePanelIn {
-  from { opacity: 0; transform: translateX(8px); }
-  to { opacity: 1; transform: translateX(0); }
+.lobby-mode-panels[data-active="host"] .lobby-mode-panel--host,
+.lobby-mode-panels[data-active="join"] .lobby-mode-panel--join {
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+  transition: opacity 200ms cubic-bezier(.2,.8,.2,1), transform 200ms cubic-bezier(.2,.8,.2,1), visibility 0s;
+}
+
+.lobby-mode-panels[data-active="host"] .lobby-mode-panel--join {
+  z-index: 1;
+  transform: translateX(10px);
+}
+
+.lobby-mode-panels[data-active="join"] .lobby-mode-panel--host {
+  z-index: 1;
+  transform: translateX(-10px);
 }
 
 .golf-rule-options {
@@ -4620,11 +4645,16 @@ body.theme-sushi {
   .lobby-mode-toggle::before {
     opacity: 0;
     transform: none !important;
-    transition: opacity 1ms linear;
+    transition: opacity 0s linear;
   }
 
-  .lobby-mode-panel.tab-panel-enter {
-    animation: sqConfirmFadeIn 1ms linear both !important;
+  .lobby-mode-toggle button {
+    transition: none;
+  }
+
+  .lobby-mode-panels .lobby-mode-panel {
+    transform: none !important;
+    transition: opacity 0s linear, visibility 0s linear !important;
   }
 
   .sushi-fullscreen {
