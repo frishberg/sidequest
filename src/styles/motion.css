@@ -3473,8 +3473,16 @@ body.theme-sushi {
 }
 
 .history-menu-item.is-armed-danger {
-  background: #dc2626;
-  color: #ffffff;
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--ink);
+}
+
+.history-menu-item.is-armed-danger:hover {
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.history-menu-item.is-armed-danger svg {
+  color: #dc2626;
 }
 
 .history-menu-divider {
