@@ -3736,30 +3736,27 @@ body.theme-sushi {
 
 .setup-stepper {
   display: grid;
-  grid-template-columns: 32px minmax(24px, auto) 32px;
-  gap: 4px;
+  grid-template-columns: 34px minmax(30px, auto) 34px;
+  gap: 8px;
   align-items: center;
   width: max-content;
   max-width: 100%;
-  height: 40px;
-  padding: 3px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(27, 23, 20, 0.18);
-  background: #ffffff;
+  height: 38px;
   flex: 0 0 auto;
 }
 
 .setup-step-btn {
-  height: 32px;
-  width: 32px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(27, 23, 20, 0.06);
-  color: #1b1714;
+  height: 34px;
+  width: 34px;
+  border-radius: 10px;
+  border: 1.5px solid #161917;
+  box-shadow: 0 2px 0 #161917;
+  background: #ffffff;
+  color: #161917;
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 0.12s ease, background-color 0.14s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 .setup-step-btn svg {
@@ -3767,17 +3764,39 @@ body.theme-sushi {
   height: 15px;
 }
 
-.setup-step-btn:hover:not(:disabled) {
-  background: rgba(27, 23, 20, 0.12);
+.setup-step-btn.minus {
+  background: #f2eadc;
+}
+
+.setup-step-btn.plus {
+  background: var(--cheese);
 }
 
 .setup-step-btn:active:not(:disabled) {
-  transform: scale(0.94);
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #161917;
 }
 
 .setup-step-btn:disabled {
   opacity: 0.35;
-  cursor: not-allowed;
+}
+
+.lobby-theme-golf .setup-step-btn {
+  border-color: #13294b;
+  box-shadow: 0 2px 0 #13294b;
+  color: #13294b;
+}
+
+.lobby-theme-golf .setup-step-btn.minus {
+  background: #ffffff;
+}
+
+.lobby-theme-golf .setup-step-btn.plus {
+  background: #8ecae6;
+}
+
+.lobby-theme-golf .setup-step-btn:active:not(:disabled) {
+  box-shadow: 0 0 0 #13294b;
 }
 
 .setup-step-val {

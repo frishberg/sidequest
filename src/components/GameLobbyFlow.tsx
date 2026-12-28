@@ -1072,7 +1072,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                       <div className="setup-stepper" role="group" aria-label="Number of stops">
                         <button
                           type="button"
-                          className="setup-step-btn"
+                          className="setup-step-btn minus"
                           onClick={() => setStopCount((n) => Math.max(2, n - 1))}
                           disabled={stopCount <= 2}
                           aria-label="Fewer stops"
@@ -1082,7 +1082,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         <strong key={stopCount} className="mono setup-step-val count-value-pop">{stopCount}</strong>
                         <button
                           type="button"
-                          className="setup-step-btn"
+                          className="setup-step-btn plus"
                           onClick={() => setStopCount((n) => Math.min(12, n + 1))}
                           disabled={stopCount >= 12}
                           aria-label="More stops"
@@ -1149,7 +1149,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                       <div className="setup-stepper" role="group" aria-label="Number of holes">
                         <button
                           type="button"
-                          className="setup-step-btn"
+                          className="setup-step-btn minus"
                           onClick={() => setHoleCount((n) => Math.max(3, n - 1))}
                           disabled={holeCount <= 3}
                           aria-label="Fewer holes"
@@ -1159,7 +1159,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         <strong key={holeCount} className="mono setup-step-val count-value-pop">{holeCount}</strong>
                         <button
                           type="button"
-                          className="setup-step-btn"
+                          className="setup-step-btn plus"
                           onClick={() => setHoleCount((n) => Math.min(18, n + 1))}
                           disabled={holeCount >= 18}
                           aria-label="More holes"
