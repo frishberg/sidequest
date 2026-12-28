@@ -1276,20 +1276,24 @@
   gap: 8px;
   padding: 10px 13px;
   border-radius: 12px;
-  background: var(--paper);
-  border: 1.5px solid var(--line);
+  background: #fff7e0;
+  border: 1.5px dashed #ecd08a;
   margin-bottom: 10px;
   font-size: 14.5px;
 }
 
 .order-tag {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
+  font-family: var(--mono);
+  color: var(--crust);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .stop-order-text {
-  font-weight: 400;
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .stop-vibe {

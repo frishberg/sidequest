@@ -1437,7 +1437,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                     name: s.name,
                     address: s.address,
                     neighborhood: s.neighborhood,
-                    subtitle: `Rec: ${s.order}`,
+                    subtitle: `House rec: ${s.order}`,
                     lat: s.lat,
                     lng: s.lng,
                   }))}

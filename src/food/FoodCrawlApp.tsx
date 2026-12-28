@@ -386,7 +386,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                 name: s.name,
                 address: s.address,
                 neighborhood: s.neighborhood,
-                subtitle: `Rec: ${s.order}`,
+                subtitle: `House rec: ${s.order}`,
                 badgeText: avg !== null ? avg.toFixed(1) : undefined,
                 isCompleted: vals.length > 0,
                 lat: s.lat,
@@ -450,7 +450,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                     </div>
 
                     <div className="stop-order-box">
-                      <span className="order-tag">Recommended</span>
+                      <span className="order-tag">House rec</span>
                       <span className="stop-order-text">{stop.order}</span>
                     </div>
                     <p className="stop-vibe">{stop.vibeNote}</p>

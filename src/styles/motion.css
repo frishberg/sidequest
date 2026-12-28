@@ -4404,6 +4404,9 @@ body.theme-sushi {
   font-weight: 700;
   color: #1b1714;
   margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sq-route-map-card-badge {
