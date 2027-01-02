@@ -566,7 +566,8 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
 
           {!readOnly && <RouteTweakerBar
             accent="golf"
-            placeholder="Add a dive bar"
+            sheet
+            placeholder="e.g. keep it walkable, cheaper bars, swap hole 3"
             onSubmitPrompt={async (prompt) => {
               if (hasLiveAiConfigured()) {
                 try {
@@ -580,6 +581,7 @@ export const PubGolfApp: React.FC<PubGolfAppProps> = ({
                       order: h.drink,
                     })),
                     instruction: prompt,
+                    notes: course.notes || '',
                     history: tweakHistory,
                   });
                   if (aiRes && aiRes.stops?.length) {

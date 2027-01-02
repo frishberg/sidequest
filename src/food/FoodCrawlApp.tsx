@@ -341,7 +341,8 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
 
           {!readOnly && <RouteTweakerBar
             accent="warm"
-            placeholder="Add a dessert stop"
+            sheet
+            placeholder="e.g. keep it walkable, cheaper spots, swap stop 3"
             onSubmitPrompt={async (prompt) => {
               if (hasLiveAiConfigured()) {
                 try {
@@ -356,6 +357,7 @@ export const FoodCrawlApp: React.FC<FoodCrawlAppProps> = ({
                       order: s.order,
                     })),
                     instruction: prompt,
+                    notes: crawl.notes || '',
                     history: tweakHistory,
                   });
                   if (aiRes && aiRes.stops?.length) {

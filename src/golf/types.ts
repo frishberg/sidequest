@@ -66,6 +66,7 @@ export interface PubGolfCourse {
   id: string;
   title: string;
   city: string;
+  notes?: string;
   travelMode?: 'walk_transit' | 'drive';
   activityMode: ActivityMode;
   constantRule: string;

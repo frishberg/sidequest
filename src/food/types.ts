@@ -53,6 +53,7 @@ export interface FoodCrawl {
   subtitle: string;
   cuisine: string;
   city: string;
+  notes?: string;
   travelMode?: 'walk_transit' | 'drive';
   emoji: string;
   createdAt: string;

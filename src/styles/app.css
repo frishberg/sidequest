@@ -3429,6 +3429,17 @@
   color: var(--muted);
 }
 
+.tweaker-inline-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
 .tweaker-form {
   display: flex;
   gap: 4px;
@@ -3505,6 +3516,84 @@
   margin: 0;
   font-size: 13.5px;
   line-height: 1.4;
+}
+
+.route-edit-submit {
+  justify-content: center;
+}
+
+.route-edit-submit.route-edit-warm {
+  border-color: #b83c26;
+  background: #e14c2e;
+  color: #fff;
+}
+
+.route-edit-submit.route-edit-golf {
+  border-color: #13294b;
+  background: #8ecae6;
+  color: #13294b;
+}
+
+.route-edit-submit.route-edit-gems {
+  border-color: #14161b;
+  background: #d9ff4d;
+  color: #14161b;
+}
+
+.route-tweaker-sheet {
+  max-height: calc(100% - 12px);
+  overflow-y: auto;
+}
+
+.route-tweaker-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.route-tweaker-sheet-head h2 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.route-tweaker-sheet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.route-tweaker-sheet-input {
+  min-height: 82px;
+  height: auto;
+  padding: 12px 14px;
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.route-tweaker-sheet-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.setup-notes-optional {
+  margin-left: 5px;
+  color: #9b9288;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: lowercase;
+}
+
+.setup-notes-group {
+  gap: 6px;
+}
+
+.setup-notes-group .setup-big-input {
+  height: 44px;
 }
 
 .tweaker-dismiss {

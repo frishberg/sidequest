@@ -33,6 +33,7 @@ import {
   subscribeFirebaseAuth,
 } from './services/firebase';
 import { PALSHI_ENABLED } from './services/featureFlags';
+import { findRestorableSetupDraftGame } from './services/setupDraft';
 import {
   clearPersistedActiveRoom,
   endLiveGameRoom,
@@ -230,7 +231,14 @@ export function App() {
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => !loadUser());
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
   const [tab, setTab] = useState<AppTab>('home');
-  const [lobbyGame, setLobbyGame] = useState<LobbyGameId | null>(null);
+  const [lobbyGame, setLobbyGame] = useState<LobbyGameId | null>(() => {
+    try {
+      if (localStorage.getItem('sidequest_active_room_v1')) return null;
+    } catch {
+      // ignore
+    }
+    return findRestorableSetupDraftGame();
+  });
   const activeTab = !PALSHI_ENABLED && tab === 'palshi' ? 'home' : tab;
   const activeLobbyGame =
     !PALSHI_ENABLED && lobbyGame === 'palshi' ? null : lobbyGame;

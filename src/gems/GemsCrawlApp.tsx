@@ -196,12 +196,6 @@ export const GemsCrawlApp: React.FC<GemsCrawlAppProps> = ({
           <RouteTweakerBar
             accent="gems"
             placeholder={`Try "I don't like ${crawl.stops[1]?.name || 'Stop 2'}", "${crawl.stops[2]?.name || 'Stop 3'} is too far", or "more secret entrances"`}
-            suggestions={[
-              `Swap #${Math.min(2, crawl.stops.length)}`,
-              'Too far, tighten walk',
-              'More secret entrances',
-              'More game / pinball bars',
-            ]}
             onSubmitPrompt={(prompt) => {
               const res = tweakGemCrawl(crawl, prompt);
               onUpdateCrawl(res.updated);

@@ -48,6 +48,7 @@ import {
 } from '../services/liveGameRooms';
 import { generateLiveRoomCode, type LiveGameRoom, type LiveRoomPlayer } from '../services/liveRoomLogic';
 import { createSeedSushiSession, makeSushiPlayer } from '../sushi/types';
+import { clearSetupDraft, readSetupDraft, saveSetupDraft } from '../services/setupDraft';
 import {
   aiResponseToFoodCrawl,
   aiResponseToPubGolf,
@@ -209,8 +210,13 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
 }) => {
   const meta = game === 'palshi' ? undefined : GAME_META[game];
   const hasRoutePlanner = game === 'food' || game === 'golf';
-  const [step, setStep] = useState<'setup' | 'criteria' | 'plan' | 'lobby'>(
-    initialRoom ? 'lobby' : 'setup'
+  const [setupDraft] = useState(() =>
+    initialMode === 'host' && !initialRoom && (game === 'food' || game === 'golf')
+      ? readSetupDraft(game)
+      : null
+  );
+  const [step, setStep] = useState<'setup' | 'criteria' | 'plan' | 'lobby'>(() =>
+    initialRoom ? 'lobby' : setupDraft?.step || 'setup'
   );
   const [entryMode, setEntryMode] = useState<'host' | 'join'>(initialMode);
   const [roomCode, setRoomCode] = useState<string>(() => generateRoomCode());
@@ -249,8 +255,12 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   }, []);
 
   // Saved AI-planned routes (for Food Crawl & Pub Golf)
-  const [plannedFood, setPlannedFood] = useState<FoodCrawl | null>(null);
-  const [plannedGolf, setPlannedGolf] = useState<PubGolfCourse | null>(null);
+  const [plannedFood, setPlannedFood] = useState<FoodCrawl | null>(() =>
+    setupDraft?.game === 'food' ? setupDraft.plannedFood || null : null
+  );
+  const [plannedGolf, setPlannedGolf] = useState<PubGolfCourse | null>(() =>
+    setupDraft?.game === 'golf' ? setupDraft.plannedGolf || null : null
+  );
   const plannedRoutePoints = useMemo(() => {
     const stops = game === 'food' ? plannedFood?.stops : plannedGolf?.holes;
     return (stops || []).map((stop) =>
@@ -263,22 +273,36 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
     (game === 'food' ? plannedFood?.travelMode : plannedGolf?.travelMode) || 'walk_transit';
   const plannedRouteLegs = useRouteLegs(plannedRoutePoints, plannedRouteTravelMode);
   const [aiLoading, setAiLoading] = useState(false);
-  const [aiWarning, setAiWarning] = useState<string | null>(null);
-  const [aiHistory, setAiHistory] = useState<AiChatTurn[]>([]);
+  const [aiWarning, setAiWarning] = useState<string | null>(() => setupDraft?.aiWarning || null);
+  const [aiHistory, setAiHistory] = useState<AiChatTurn[]>(() =>
+    Array.isArray(setupDraft?.aiHistory) ? setupDraft.aiHistory : []
+  );
   const [routeBump, setRouteBump] = useState(0);
   const [confirmReplan, setConfirmReplan] = useState(false);
   const planReqRef = useRef(0);
-  const [foodCriteria, setFoodCriteria] = useState<Criterion[]>(() => getCriteriaForCuisine('Pizza').criteria);
-  const [activeCriterionKey, setActiveCriterionKey] = useState(() => getCriteriaForCuisine('Pizza').criteria[0]?.key ?? '');
+  const [foodCriteria, setFoodCriteria] = useState<Criterion[]>(() =>
+    setupDraft?.game === 'food' && Array.isArray(setupDraft.foodCriteria) && setupDraft.foodCriteria.length
+      ? setupDraft.foodCriteria
+      : getCriteriaForCuisine('Pizza').criteria
+  );
+  const [activeCriterionKey, setActiveCriterionKey] = useState(() =>
+    setupDraft?.game === 'food'
+      ? setupDraft.activeCriterionKey
+      : getCriteriaForCuisine('Pizza').criteria[0]?.key ?? ''
+  );
   const [criteriaCuisineLoaded, setCriteriaCuisineLoaded] = useState<string>('');
   const [criteriaLoading, setCriteriaLoading] = useState(false);
   const [newCritLabel, setNewCritLabel] = useState('');
   const criteriaReqRef = useRef(0);
 
   // Shared Lobby Roster
-  const [players, setPlayers] = useState<string[]>(() => {
-    return currentUserName ? [currentUserName] : [];
-  });
+  const [players, setPlayers] = useState<string[]>(() =>
+    Array.isArray(setupDraft?.players) && setupDraft.players.length
+      ? setupDraft.players
+      : currentUserName
+        ? [currentUserName]
+        : []
+  );
   const authRosterInitializedRef = useRef(false);
   useEffect(() => {
     if (!authReady || !authUserId || authRosterInitializedRef.current) return;
@@ -289,24 +313,88 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
   const newPlayerInputRef = useRef<HTMLInputElement>(null);
 
   // Food Crawl Setup
-  const [cuisine, setCuisine] = useState('Pizza');
-  const [city, setCity] = useState('NYC');
-  const [stopCount, setStopCount] = useState(5);
+  const [cuisine, setCuisine] = useState(() => setupDraft?.game === 'food' ? setupDraft.cuisine : 'Pizza');
+  const [city, setCity] = useState(() => setupDraft?.game === 'food' ? setupDraft.city : 'NYC');
+  const [foodNotes, setFoodNotes] = useState(() =>
+    setupDraft?.game === 'food' ? setupDraft.notes.slice(0, 140) : ''
+  );
+  const [stopCount, setStopCount] = useState(() => setupDraft?.game === 'food' ? setupDraft.stopCount : 5);
 
   // Palshi Setup
   const [nightTitle, setNightTitle] = useState('Friday in West Village');
   const [wagerMode, setWagerMode] = useState<WagerModeId>('drinks');
 
   // Pub Golf Setup
-  const [golfArea, setGolfArea] = useState('West Village to LES');
-  const [holeCount, setHoleCount] = useState(9);
-  const [activityMode, setActivityMode] = useState<ActivityMode>('constant_random');
+  const [golfArea, setGolfArea] = useState(() =>
+    setupDraft?.game === 'golf' ? setupDraft.golfArea : 'West Village to LES'
+  );
+  const [golfNotes, setGolfNotes] = useState(() =>
+    setupDraft?.game === 'golf' ? setupDraft.notes.slice(0, 140) : ''
+  );
+  const [holeCount, setHoleCount] = useState(() => setupDraft?.game === 'golf' ? setupDraft.holeCount : 9);
+  const [activityMode, setActivityMode] = useState<ActivityMode>(() =>
+    setupDraft?.game === 'golf' ? setupDraft.activityMode : 'constant_random'
+  );
 
   // Roll Call Setup (no hardcoded price presets - clean numeric input)
   const [restaurant, setRestaurant] = useState('Shinju Sushi');
   const [sushiPriceInput, setSushiPriceInput] = useState('38');
   const [sushiUnit, setSushiUnit] = useState<SushiUnit>('pieces');
   const sushiPrice = Math.max(1, Number(sushiPriceInput) || 0);
+
+  useEffect(() => {
+    if (!hasRoutePlanner) return;
+    if (initialRoom || step === 'lobby') {
+      if (game === 'food' || game === 'golf') clearSetupDraft(game);
+      return;
+    }
+    if (initialMode !== 'host') return;
+    const common = { step, players, aiWarning, aiHistory };
+    if (game === 'food') {
+      saveSetupDraft('food', {
+        ...common,
+        game: 'food',
+        cuisine,
+        city,
+        stopCount,
+        notes: foodNotes,
+        foodCriteria,
+        activeCriterionKey,
+        plannedFood,
+      });
+    } else if (game === 'golf') {
+      saveSetupDraft('golf', {
+        ...common,
+        game: 'golf',
+        golfArea,
+        holeCount,
+        activityMode,
+        notes: golfNotes,
+        plannedGolf,
+      });
+    }
+  }, [
+    hasRoutePlanner,
+    initialRoom,
+    step,
+    game,
+    initialMode,
+    players,
+    aiWarning,
+    aiHistory,
+    cuisine,
+    city,
+    stopCount,
+    foodNotes,
+    foodCriteria,
+    activeCriterionKey,
+    plannedFood,
+    golfArea,
+    holeCount,
+    activityMode,
+    golfNotes,
+    plannedGolf,
+  ]);
 
   useEffect(() => {
     if (!meta) onBackHome();
@@ -624,7 +712,11 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
           stopCount,
           crewNames: players,
         });
-        setPlannedFood({ ...draft, criteria: foodCriteria.length ? foodCriteria : draft.criteria });
+        setPlannedFood({
+          ...draft,
+          criteria: foodCriteria.length ? foodCriteria : draft.criteria,
+          notes: foodNotes.trim() || undefined,
+        });
         setRouteBump((n) => n + 1);
       } else if (game === 'golf') {
         const draft = planAiPubGolf({
@@ -633,7 +725,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
           playerNames: players,
           activityMode,
         });
-        setPlannedGolf(draft);
+        setPlannedGolf({ ...draft, notes: golfNotes.trim() || undefined });
         setRouteBump((n) => n + 1);
       }
     };
@@ -654,6 +746,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         category: game === 'food' ? cuisine.trim() || 'Pizza' : 'Bars & Pubs',
         area: game === 'food' ? city.trim() || 'NYC' : golfArea.trim() || 'West Village to LES',
         count: game === 'food' ? stopCount : holeCount,
+        notes: game === 'food' ? foodNotes : golfNotes,
         bypassCache: force,
       });
       if (reqId !== planReqRef.current) return;
@@ -665,9 +758,15 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
       if (!res.stops?.length) {
         if (res.warning?.trim()) {
           if (game === 'food') {
-            setPlannedFood(aiResponseToFoodCrawl(res, cuisine.trim() || 'Pizza', city.trim() || 'NYC', players, foodCriteria));
+            setPlannedFood({
+              ...aiResponseToFoodCrawl(res, cuisine.trim() || 'Pizza', city.trim() || 'NYC', players, foodCriteria),
+              notes: foodNotes.trim() || undefined,
+            });
           } else {
-            setPlannedGolf(aiResponseToPubGolf(res, golfArea.trim() || 'West Village to LES', players));
+            setPlannedGolf({
+              ...aiResponseToPubGolf(res, golfArea.trim() || 'West Village to LES', players),
+              notes: golfNotes.trim() || undefined,
+            });
           }
           setRouteBump((n) => n + 1);
           return;
@@ -676,9 +775,15 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
         return;
       }
       if (game === 'food') {
-        setPlannedFood(aiResponseToFoodCrawl(res, cuisine.trim() || 'Pizza', city.trim() || 'NYC', players, foodCriteria));
+        setPlannedFood({
+          ...aiResponseToFoodCrawl(res, cuisine.trim() || 'Pizza', city.trim() || 'NYC', players, foodCriteria),
+          notes: foodNotes.trim() || undefined,
+        });
       } else {
-        setPlannedGolf(aiResponseToPubGolf(res, golfArea.trim() || 'West Village to LES', players));
+        setPlannedGolf({
+          ...aiResponseToPubGolf(res, golfArea.trim() || 'West Village to LES', players),
+          notes: golfNotes.trim() || undefined,
+        });
       }
       const planSummary = (res.stops || [])
         .map((s, i) => `${i + 1}. ${s.name} (${s.neighborhood}) - ${s.order}`)
@@ -773,6 +878,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
             area: game === 'food' ? city.trim() || 'NYC' : golfArea.trim() || 'West Village to LES',
             currentStops,
             instruction: prompt,
+            notes: game === 'food' ? foodNotes : golfNotes,
             history: aiHistory,
           });
           if (aiRes && (aiRes.stops?.length || aiRes.warning?.trim())) {
@@ -1166,6 +1272,19 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                       </div>
                     </div>
                   </div>
+                  <div className="setup-group setup-notes-group">
+                    <label className="setup-notes-label">
+                      NOTES <span className="setup-notes-optional">optional</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="text-input setup-big-input"
+                      value={foodNotes}
+                      onChange={(e) => setFoodNotes(e.target.value)}
+                      placeholder="Not too pricey, cash is fine"
+                      maxLength={140}
+                    />
+                  </div>
                 </div>
               )}
 
@@ -1242,6 +1361,19 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                         </button>
                       </div>
                     </div>
+                  </div>
+                  <div className="setup-group setup-notes-group">
+                    <label className="setup-notes-label">
+                      NOTES <span className="setup-notes-optional">optional</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="text-input setup-big-input"
+                      value={golfNotes}
+                      onChange={(e) => setGolfNotes(e.target.value)}
+                      placeholder="Cheap dive bars, nothing fancy"
+                      maxLength={140}
+                    />
                   </div>
 
                   <RuleStylePicker value={activityMode} onChange={setActivityMode} />
@@ -1515,7 +1647,7 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                   onClick={() => {
                     if (!confirmReplan) {
                       setConfirmReplan(true);
-                      onToast('Tap Re-plan again to replace this route');
+                      onToast('Tap again to replace this route');
                       window.setTimeout(() => setConfirmReplan(false), 4000);
                       return;
                     }
@@ -1523,10 +1655,10 @@ export const GameLobbyFlow: React.FC<GameLobbyFlowProps> = ({
                     void buildFreshPlan(true);
                   }}
                   disabled={aiLoading}
-                  title="Generate a fresh route"
+                  title="Generate a new route"
                 >
                   <RefreshCw size={13} className={aiLoading ? 'spin' : ''} />
-                  <span>{aiLoading ? 'Planning...' : confirmReplan ? 'Confirm?' : 'Re-plan'}</span>
+                  <span>{aiLoading ? 'Planning...' : confirmReplan ? 'Replace?' : 'New route'}</span>
                 </button>
               </div>
 

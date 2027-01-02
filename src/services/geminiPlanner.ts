@@ -17,7 +17,7 @@ export const MASTER_ROUTE_SYSTEM_PROMPT = `You are a sharp, opinionated local fo
 STRICT RULES:
 1. REAL, CURRENTLY-OPEN SPOTS IN THE EXACT NEIGHBORHOOD: Every stop AND every backup must genuinely exist in that exact neighborhood and specialize in the exact requested category. Never put an unrelated venue type in stops or backups. Never repeat the same venue under a short name and full name (e.g. "Los Hermanos" and "Tortilleria Mexicana Los Hermanos"). If you are not 100% certain a spot is real, open, and in that neighborhood, skip it.
 2. ICONIC + CRAWL-FRIENDLY: Pick undisputed local favorites where 4-6 friends can walk in, share bites/drinks, and keep moving. Skip sit-down-only 2-hour waits or impossible reservations (e.g. Lucali, Carbone) and tourist traps (e.g. Grimaldi's, Times Square chains).
-3. ONE TIGHT WALKING CORRIDOR: Pick ONE cohesive pocket of the requested area and order stops sequentially along a natural walking line so every leg is ~3-12 min walk (zero zig-zagging).
+3. COHESIVE GEOGRAPHIC FLOW: Pick ONE cohesive pocket of the requested area and order stops sequentially along a natural line (zero zig-zagging).
 4. SPECIFIC SIGNATURE ORDER: Name the exact 1-2 iconic items or drinks to split at each stop (never generic like "slice of pizza" or "draft beer").
 5. BACKUPS: Include 3 backup swaps in the EXACT SAME category and walking corridor for instant swaps.
 
@@ -33,6 +33,12 @@ Return ONLY valid JSON:
     { "name": "Venue", "neighborhood": "Neighborhood", "order": "Exact signature item(s)" }
   ]
 }`;
+
+function routeTravelGuidance(game: 'food' | 'golf'): string {
+  return game === 'golf'
+    ? 'Walking is the point of the night. Keep most hops to a 5-15 minute walk, ideally under 20. A hop over 25-30 minutes of walking should usually become a closer bar instead. Use at most 1-2 subway hops in NYC, or 1-2 short Uber rides in car-oriented towns, where you should still pick a walkable cluster such as a downtown strip. This is a strong preference, not a hard rule: an exceptional bar can justify one longer hop. Maximize time at bars with friends, minimize transit and stress.'
+    : 'Food quality comes first: pick the genuinely best spots. When quality is comparable, prefer the walkable option. Quick transit hops to acclaimed spots are fine.';
+}
 
 export interface AiRouteStop {
   number: number;
@@ -161,13 +167,15 @@ export async function generateRouteWithGemini(params: {
   category: string;
   area: string;
   count: number;
+  notes?: string;
   bypassCache?: boolean;
 }): Promise<AiRouteResponse | null> {
   const proxyUrl = getAiProxyUrl();
   const apiKey = getGeminiApiKey();
   if (!proxyUrl && !apiKey) return null;
 
-  const cacheKey = `${params.game}:${params.category.toLowerCase().trim()}:${params.area.toLowerCase().trim()}:${params.count}`;
+  const notes = params.notes?.trim().slice(0, 200) || '';
+  const cacheKey = `${params.game}:${params.category.toLowerCase().trim()}:${params.area.toLowerCase().trim()}:${params.count}:${notes}`;
   if (!params.bypassCache) {
     const cached = readCache(cacheKey);
     if (cached) return cached;
@@ -180,10 +188,11 @@ export async function generateRouteWithGemini(params: {
     throw new Error(`Daily AI limit reached (${quota.limit}/${quota.limit}). Resets tomorrow.`);
   }
 
-  const userPrompt =
+  const basePrompt =
     params.game === 'food'
       ? `Game: Two Bites (Food Crawl). Category: ${params.category}. Area: ${params.area}. EXACT stops required: ${params.count}. Return EXACTLY ${params.count} stops.`
       : `Game: Pub Golf (Bar Crawl). Category: Bars, Dives & Cocktail Spots. Area: ${params.area}. EXACT stops required: ${params.count}. Return EXACTLY ${params.count} stops.`;
+  const userPrompt = `${basePrompt}\n\n${routeTravelGuidance(params.game)}${notes ? `\n\nGroup notes (honor these): ${notes}` : ''}`;
 
   if (proxyUrl) {
     const res = await fetch(`${proxyUrl}/plan`, {
@@ -192,7 +201,7 @@ export async function generateRouteWithGemini(params: {
         'Content-Type': 'application/json',
         'X-Sidequest-User': userId,
       },
-      body: JSON.stringify({ ...params, prompt: userPrompt }),
+      body: JSON.stringify({ ...params, notes, prompt: userPrompt }),
     });
     if (!res.ok) throw new Error(`Proxy error (${res.status})`);
     const data = (await res.json()) as AiRouteResponse;
@@ -277,11 +286,13 @@ export async function tweakRouteWithGemini(params: {
   area: string;
   currentStops: Array<{ name: string; address?: string; neighborhood: string; order: string }>;
   instruction: string;
+  notes?: string;
   history?: AiChatTurn[];
 }): Promise<AiTweakResponse | null> {
   const proxyUrl = getAiProxyUrl();
   const apiKey = getGeminiApiKey();
   if (!proxyUrl && !apiKey) return null;
+  const notes = params.notes?.trim().slice(0, 200) || '';
 
   const user = loadUser();
   const userId = user?.userId || 'guest';
@@ -293,7 +304,7 @@ export async function tweakRouteWithGemini(params: {
         'Content-Type': 'application/json',
         'X-Sidequest-User': userId,
       },
-      body: JSON.stringify({ ...params, action: 'tweak' }),
+      body: JSON.stringify({ ...params, notes, action: 'tweak' }),
     });
     if (!res.ok) throw new Error(`Proxy error (${res.status})`);
     const data = (await res.json()) as AiTweakResponse;
@@ -304,7 +315,7 @@ export async function tweakRouteWithGemini(params: {
   const stopsList = params.currentStops
     .map((s, i) => `${i + 1}. ${s.name} (${s.neighborhood}) - ${s.order}`)
     .join('\n');
-  const prompt = `Edit this ${params.game === 'golf' ? 'Pub Golf bar crawl' : 'Two Bites food crawl'} (${params.category} in ${params.area}):\n${stopsList}\n\nRequest: "${params.instruction}"\nReturn ONLY JSON: {"reply":"1 sentence summary","stops":[{"number":1,"name":"","neighborhood":"","order":"","walkToNextMins":6}]}`;
+  const prompt = `Edit this ${params.game === 'golf' ? 'Pub Golf bar crawl' : 'Two Bites food crawl'} (${params.category} in ${params.area}):\n${stopsList}\n\nRequest: "${params.instruction}"\n\n${routeTravelGuidance(params.game)}${notes ? `\n\nGroup notes (honor these): ${notes}` : ''}\nReturn ONLY JSON: {"reply":"1 sentence summary","stops":[{"number":1,"name":"","neighborhood":"","order":"","walkToNextMins":6}]}`;
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${DEFAULT_GEMINI_MODEL}:generateContent?key=${apiKey}`,
     {

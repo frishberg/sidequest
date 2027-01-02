@@ -1628,48 +1628,53 @@ button:active:not(:disabled) {
 /* Compact collapsible AI route button inside live games */
 .tweaker-collapsed-row {
   display: flex;
-  justify-content: flex-end;
+  justify-content: stretch;
   margin-bottom: 10px;
 }
 
-.tweaker-pill-btn {
+.route-edit-open {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1.5px solid #1b1714;
-  background: #fffdf8;
-  color: #1b1714;
-  font-weight: 700;
-  font-size: 13px;
-  cursor: pointer;
-  box-shadow: 0 3px 0 #1b1714;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(27, 23, 20, 0.24);
 }
 
-.tweaker-pill-btn:hover {
-  transform: translateY(-1px);
-  background: #fff6dc;
+.route-edit-open:hover:not(:disabled) {
+  filter: brightness(1.04);
 }
 
-.tweaker-pill-btn:active {
-  transform: translateY(1px) scale(0.97);
-  box-shadow: 0 1px 0 #1b1714;
+.route-edit-open:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(27, 23, 20, 0.24);
 }
 
-.tweaker-pill-golf {
+.route-edit-warm {
+  border-color: #b83c26;
+  background: #e14c2e;
+  color: #fff;
+  box-shadow: 0 3px 0 #b83c26;
+}
+
+.route-edit-warm:hover:not(:disabled) {
+  background: #ef5b3d;
+}
+
+.route-edit-golf {
   border-color: #13294b;
-  background: #ffffff;
+  background: #8ecae6;
   color: #13294b;
   box-shadow: 0 2px 0 #13294b;
 }
 
-.tweaker-pill-golf:hover {
-  background: #eef6fb;
+.route-edit-golf:hover:not(:disabled) {
+  background: #b5e3f5;
 }
 
-.tweaker-pill-gems {
+.route-edit-gems {
   border-color: rgba(217, 255, 77, 0.45);
   background: #14161b;
   color: #d9ff4d;
@@ -3678,6 +3683,9 @@ body.theme-sushi {
 
   .lobby-main {
     padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .lobby-main.is-setup {
+    padding-bottom: 15px !important;
   }
   .lobby-topbar {
     padding-top: max(10px, env(safe-area-inset-top)) !important;
