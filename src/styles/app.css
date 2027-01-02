@@ -3568,7 +3568,7 @@
   min-height: 82px;
   height: auto;
   padding: 12px 14px;
-  resize: vertical;
+  resize: none;
   line-height: 1.4;
 }
 

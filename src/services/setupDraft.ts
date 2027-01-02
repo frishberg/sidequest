@@ -69,7 +69,7 @@ export function readSetupDraft(game: SetupDraftGame): SetupDraft | null {
 export function findRestorableSetupDraftGame(): SetupDraftGame | null {
   const drafts = (['food', 'golf'] as const)
     .map((game) => readSetupDraft(game))
-    .filter((draft): draft is SetupDraft => Boolean(draft))
+    .filter((draft): draft is SetupDraft => Boolean(draft) && draft!.step !== 'setup')
     .sort((a, b) => b.savedAt - a.savedAt);
   return drafts[0]?.game || null;
 }
